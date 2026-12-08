@@ -4,6 +4,8 @@ import dev.pulsefx.config.ConfigManager;
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -87,7 +89,10 @@ public final class PulseScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
         int x = width/2-205, y = height/2-150;
         int rowY = y+94;
         if (button == 0 && selected != null && selected.name().equals("Hit Sounds")) {
@@ -111,7 +116,7 @@ public final class PulseScreen extends Screen {
             }
         }
         if (button == 2 && selected != null) { waitingForBind = true; return true; }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
@@ -122,7 +127,10 @@ public final class PulseScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyInput input) {
+        int keyCode = input.key();
+        int scanCode = input.scancode();
+        int modifiers = input.modifiers();
         if (waitingForBind && selected != null) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) selected.setKeyCode(0);
             else selected.setKeyCode(keyCode);
@@ -150,7 +158,7 @@ public final class PulseScreen extends Screen {
             else if (keyCode == GLFW.GLFW_KEY_F2) selected.setShowPing(!selected.showPing());
             else if (keyCode == GLFW.GLFW_KEY_F3) selected.setShowName(!selected.showName());
             else if (keyCode == GLFW.GLFW_KEY_F4) selected.setShowTarget(!selected.showTarget());
-            else return super.keyPressed(keyCode, scanCode, modifiers);
+            else return super.keyPressed(input);
             ConfigManager.save(); return true;
         }
         if (selected != null && keyCode == GLFW.GLFW_KEY_LEFT_BRACKET) {
@@ -165,7 +173,7 @@ public final class PulseScreen extends Screen {
         if (selected != null && (keyCode == GLFW.GLFW_KEY_MINUS || keyCode == GLFW.GLFW_KEY_KP_SUBTRACT)) {
             selected.setSize(selected.size()-0.1); ConfigManager.save(); return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override public boolean shouldPause() { return false; }
