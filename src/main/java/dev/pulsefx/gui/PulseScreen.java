@@ -46,10 +46,10 @@ public final class PulseScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
         var matrices = ctx.getMatrices();
-        matrices.push();
-        matrices.translate(width / 2.0, height / 2.0, 0.0);
-        matrices.scale(UI_SCALE, UI_SCALE, 1.0f);
-        matrices.translate(-width / 2.0, -height / 2.0, 0.0);
+        matrices.pushMatrix();
+        matrices.translate(width / 2.0f, height / 2.0f);
+        matrices.scale(UI_SCALE, UI_SCALE);
+        matrices.translate(-width / 2.0f, -height / 2.0f);
         int x = left(), y = top(), a = accent();
         ctx.fill(0, 0, width, height, 0x99000000);
         ctx.fill(x, y, x + WW, y + WH, 0xF0141419);
@@ -109,7 +109,7 @@ public final class PulseScreen extends Screen {
             ctx.drawTextWithShadow(textRenderer, Text.literal("НАЖМИ КЛАВИШУ ДЛЯ БИНДА — ESC ОТМЕНА"),
                     x + 151, y + WH - 29, 0xFFFFFF55);
         }
-        matrices.pop();
+        matrices.popMatrix();
         super.render(ctx, mx, my, delta);
     }
 
