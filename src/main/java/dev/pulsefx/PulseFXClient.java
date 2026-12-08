@@ -10,6 +10,7 @@ import dev.pulsefx.friends.FriendsManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -22,6 +23,7 @@ import java.util.Set;
 
 public final class PulseFXClient implements ClientModInitializer {
     public static final String MOD_ID = "pulsefx";
+    private static final KeyBinding.Category CATEGORY = KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
     private static KeyBinding menuKey;
     private static final Set<Integer> heldBinds = new HashSet<>();
 
@@ -53,8 +55,10 @@ public final class PulseFXClient implements ClientModInitializer {
                                     return 1;
                                 }))))) ;
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.pulsefx.open_menu", InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT, "category.pulsefx"
+                "key.pulsefx.open_menu",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_RIGHT_SHIFT,
+                CATEGORY
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.wasPressed()) {
