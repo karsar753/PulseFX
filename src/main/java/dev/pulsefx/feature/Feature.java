@@ -1,0 +1,41 @@
+package dev.pulsefx.feature;
+
+public final class Feature {
+    private final String name, description, category;
+    private boolean enabled;
+    private int keyCode;
+    private double size = 1.0, speed = 1.0, amount = 12.0, thickness = 1.0;
+    private String mode = "stars";
+    private boolean showFps = true, showPing = true, showName = true, showTarget = true;
+
+    public Feature(String name, String description, String category) {
+        this.name = name; this.description = description; this.category = category;
+    }
+    public String name() { return name; }
+    public String description() { return description; }
+    public String category() { return category; }
+    public boolean enabled() { return enabled; }
+    public void setEnabled(boolean value) { enabled = value; }
+    public void toggle() { enabled = !enabled; }
+    public int keyCode() { return keyCode; }
+    public void setKeyCode(int value) { keyCode = value; }
+    public double size() { return size; }
+    public void setSize(double value) { size = clamp(value, 0.1, 5.0); }
+    public double speed() { return speed; }
+    public void setSpeed(double value) { speed = clamp(value, 0.1, 5.0); }
+    public double amount() { return amount; }
+    public void setAmount(double value) { amount = clamp(value, 1, 100); }
+    public double thickness() { return thickness; }
+    public void setThickness(double value) { thickness = clamp(value, 0.5, 5); }
+    public String mode() { return mode; }
+    public void setMode(String value) { mode = value; }
+    public boolean showFps() { return showFps; }
+    public void setShowFps(boolean value) { showFps = value; }
+    public boolean showPing() { return showPing; }
+    public void setShowPing(boolean value) { showPing = value; }
+    public boolean showName() { return showName; }
+    public void setShowName(boolean value) { showName = value; }
+    public boolean showTarget() { return showTarget; }
+    public void setShowTarget(boolean value) { showTarget = value; }
+    private static double clamp(double v, double min, double max) { return Math.max(min, Math.min(max, v)); }
+}
