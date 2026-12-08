@@ -21,8 +21,8 @@ public final class HitSoundManager {
 
             SoundEvent sound = switch (feature.mode().toLowerCase(java.util.Locale.ROOT)) {
                 case "pop" -> SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP;
-                case "bell" -> SoundEvents.BLOCK_NOTE_BLOCK_PLING;
-                case "click" -> SoundEvents.UI_BUTTON_CLICK;
+                case "bell" -> SoundEvents.BLOCK_NOTE_BLOCK_PLING.value();
+                case "click" -> SoundEvents.UI_BUTTON_CLICK.value();
                 default -> SoundEvents.ENTITY_PLAYER_ATTACK_STRONG;
             };
             float volume = (float) Math.max(0.05, Math.min(1.0, feature.size() * 0.20));
