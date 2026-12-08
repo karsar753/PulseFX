@@ -6,17 +6,13 @@
   "description": "Visual client-side effects for Minecraft",
   "environment": "client",
   "entrypoints": {
-    "client": [
-      "dev.pulsefx.PulseFXClient"
-    ]
+    "client": ["dev.pulsefx.PulseFXClient"]
   },
+  "mixins": ["pulsefx.mixins.json"],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "1.21.10",
     "java": ">=21",
     "fabric-api": "*"
-  },
-  "mixins": [
-    "pulsefx.mixins.json"
-  ]
+  }
 }
