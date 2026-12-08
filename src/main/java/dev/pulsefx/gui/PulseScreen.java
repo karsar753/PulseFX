@@ -9,188 +9,243 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
-
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class PulseScreen extends Screen {
+    private static final String[] CATEGORIES = {"VISUALS", "HUD", "RENDER"};
+    private static final String[] THEMES = {"Красно-чёрная", "Оранжево-жёлтая", "Красно-белая", "Лаймово-зелёная"};
+    private static final int WW = 780, WH = 420;
+    private String activeCategory = "VISUALS";
     private Feature selected;
     private boolean waitingForBind;
     private int scroll;
-    private static final String[] THEMES = {"Красно-чёрная", "Оранжево-жёлтая", "Красно-белая", "Лаймово-зелёная"};
 
     public PulseScreen() { super(Text.literal("PulseFX")); }
-
-    @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0x99000000); // Затемнение без blur: предотвращает конфликт размытия в 1.21.10
-        int x = width / 2 - 205, y = height / 2 - 150, w = 410, h = 300;
-        int accent = accent();
-        ctx.fill(x, y, x+w, y+h, 0xF018181D);
-        ctx.fill(x, y, x+w, y+3, accent);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("PULSEFX"), x+14, y+12, 0xFFFFFFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("VISUAL CLIENT  •  1.21.10"), x+100, y+14, 0xFFAAAAAA);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("ТЕМА: " + ConfigManager.theme), x+14, y+34, accent);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("[T] тема  [S] сохранить  [+/-] размер  [,/.] скорость  [M] тип"), x+14, y+49, 0xFFBBBBBB);
-        if (selected != null) {
-            ctx.fill(x+10, y+61, x+w-10, y+84, 0xEE101014);
-            ctx.drawTextWithShadow(textRenderer, Text.literal(selected.description()), x+16, y+68, 0xFFFFFFFF);
-        }
-
-        List<Feature> list = FeatureManager.all();
-        int rowY = y + 94;
-        for (int i = scroll; i < Math.min(list.size(), scroll + 8); i++) {
-            Feature f = list.get(i);
-            int ry = rowY + (i-scroll)*22;
-            boolean hover = mouseX >= x+12 && mouseX <= x+205 && mouseY >= ry-3 && mouseY <= ry+16;
-            ctx.fill(x+10, ry-4, x+208, ry+16, hover ? 0xFF303039 : 0xFF222229);
-            ctx.drawTextWithShadow(textRenderer, Text.literal((f.enabled() ? "● " : "○ ") + f.name()), x+16, ry, f.enabled()?accent:0xFFBBBBBB);
-            if (hover) selected = f;
-        }
-        int sx = x+222;
-        ctx.drawTextWithShadow(textRenderer, Text.literal("НАСТРОЙКИ"), sx, y+73, accent);
-        if (selected != null) {
-            ctx.drawTextWithShadow(textRenderer, Text.literal(selected.name()), sx, y+91, 0xFFFFFFFF);
-            ctx.drawTextWithShadow(textRenderer, Text.literal("Размер: " + String.format("%.1f", selected.size()) + "  [- / +]"), sx, y+110, 0xFFDDDDDD);
-            ctx.drawTextWithShadow(textRenderer, Text.literal("Скорость: " + String.format("%.1f", selected.speed()) + "  [< / >]"), sx, y+128, 0xFFDDDDDD);
-            ctx.drawTextWithShadow(textRenderer, Text.literal("Количество: " + (int)selected.amount() + "  [[ / ]]"), sx, y+146, 0xFFDDDDDD);
-            ctx.drawTextWithShadow(textRenderer, Text.literal("Тип: " + selected.mode() + "  [M]"), sx, y+164, 0xFFDDDDDD);
-            ctx.drawTextWithShadow(textRenderer, Text.literal("Бинд: " + (selected.keyCode()==0 ? "нет" : keyName(selected.keyCode()))), sx, y+182, 0xFFDDDDDD);
-            if (selected.name().equals("HUD")) {
-                ctx.drawTextWithShadow(textRenderer, Text.literal("F1 FPS: " + onOff(selected.showFps()) + "  F2 Ping: " + onOff(selected.showPing())), sx, y+201, 0xFFBBBBBB);
-                ctx.drawTextWithShadow(textRenderer, Text.literal("F3 Nick: " + onOff(selected.showName()) + "  F4 Target: " + onOff(selected.showTarget())), sx, y+218, 0xFFBBBBBB);
-            } else if (selected.name().equals("Target ESP")) {
-                ctx.drawTextWithShadow(textRenderer, Text.literal("Режим: " + selected.mode() + " [M]"), sx, y+201, 0xFFBBBBBB);
-            } else if (selected.name().equals("China Hat")) {
-                ctx.drawTextWithShadow(textRenderer, Text.literal("Отображается только на друзьях"), sx, y+201, 0xFFBBBBBB);
-            } else if (selected.name().equals("Hit Sounds")) {
-                ctx.drawTextWithShadow(textRenderer, Text.literal("Громкость: " + String.format("%.0f%%", Math.min(100, selected.size() * 20))), sx, y+199, 0xFFBBBBBB);
-                ctx.drawTextWithShadow(textRenderer, Text.literal("Тон: " + String.format("%.2f", 0.75 + selected.speed() * 0.25)), sx, y+216, 0xFFBBBBBB);
-                ctx.drawTextWithShadow(textRenderer, Text.literal("ВЫБОР ЗВУКА — НАЖМИ"), sx, y+233, accent);
-                String[] sounds = {"classic", "pop", "bell", "click"};
-                String[] labels = {"Classic", "Pop", "Bell", "Click"};
-                for (int i = 0; i < sounds.length; i++) {
-                    int bx = sx + (i % 2) * 84;
-                    int by = y + 249 + (i / 2) * 21;
-                    boolean hover = mouseX >= bx && mouseX <= bx + 79 && mouseY >= by && mouseY <= by + 17;
-                    boolean active = selected.mode().equalsIgnoreCase(sounds[i]);
-                    int fill = active ? accent : (hover ? 0xFF41414B : 0xFF292930);
-                    ctx.fill(bx, by, bx + 79, by + 17, fill);
-                    ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(labels[i]), bx + 39, by + 4, active ? 0xFF101014 : 0xFFFFFFFF);
-                }
-            }
-            ctx.drawTextWithShadow(textRenderer, Text.literal("СКМ по функции → клавиша"),
-                    selected.name().equals("Hit Sounds") ? x+14 : sx,
-                    y+276, 0xFFAAAAAA);
-        } else {
-            ctx.drawTextWithShadow(textRenderer, Text.literal("Наведи курсор на функцию"), sx, y+100, 0xFFBBBBBB);
-        }
-        if (waitingForBind) ctx.drawTextWithShadow(textRenderer, Text.literal("НАЖМИ КЛАВИШУ ДЛЯ БИНДА (ESC — отмена)"), x+14, y+h-23, 0xFFFFFF55);
-        super.render(ctx, mouseX, mouseY, delta);
-    }
-
-    @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
-        double mouseX = click.x();
-        double mouseY = click.y();
-        int button = click.button();
-        int x = width/2-205, y = height/2-150;
-        int rowY = y+94;
-        if (button == 0 && selected != null && selected.name().equals("Hit Sounds")) {
-            int sx = x + 222;
-            String[] sounds = {"classic", "pop", "bell", "click"};
-            for (int i = 0; i < sounds.length; i++) {
-                int bx = sx + (i % 2) * 84;
-                int by = y + 249 + (i / 2) * 21;
-                if (mouseX >= bx && mouseX <= bx + 79 && mouseY >= by && mouseY <= by + 17) {
-                    selected.setMode(sounds[i]);
-                    ConfigManager.save();
-                    return true;
-                }
-            }
-        }
-        if (button == 0 && mouseX >= x+10 && mouseX <= x+208) {
-            int index = (int)((mouseY-(rowY-4))/22)+scroll;
-            if (index >= 0 && index < FeatureManager.all().size()) {
-                selected = FeatureManager.all().get(index);
-                selected.toggle(); ConfigManager.save(); return true;
-            }
-        }
-        if (button == 2 && selected != null) { waitingForBind = true; return true; }
-        return super.mouseClicked(click, doubled);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        int maxScroll = Math.max(0, FeatureManager.all().size() - 8);
-        scroll = Math.max(0, Math.min(maxScroll, scroll + (verticalAmount < 0 ? 1 : -1)));
-        return true;
-    }
-
-    @Override
-    public boolean keyPressed(KeyInput input) {
-        int keyCode = input.key();
-        int scanCode = input.scancode();
-        int modifiers = input.modifiers();
-        if (waitingForBind && selected != null) {
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE) selected.setKeyCode(0);
-            else selected.setKeyCode(keyCode);
-            waitingForBind = false; ConfigManager.save(); return true;
-        }
-        if (keyCode == GLFW.GLFW_KEY_T) {
-            int i = java.util.Arrays.asList(THEMES).indexOf(ConfigManager.theme);
-            ConfigManager.theme = THEMES[(i+1)%THEMES.length]; ConfigManager.save(); return true;
-        }
-        if (keyCode == GLFW.GLFW_KEY_S) { ConfigManager.save(); return true; }
-        if (selected != null && (keyCode == GLFW.GLFW_KEY_PERIOD)) {
-            selected.setSpeed(selected.speed()+0.1); ConfigManager.save(); return true;
-        }
-        if (selected != null && (keyCode == GLFW.GLFW_KEY_COMMA)) {
-            selected.setSpeed(selected.speed()-0.1); ConfigManager.save(); return true;
-        }
-        if (selected != null && keyCode == GLFW.GLFW_KEY_M) {
-            if (selected.name().equals("Target ESP")) selected.setMode(selected.mode().equalsIgnoreCase("souls") ? "client" : "souls");
-            else if (selected.name().equals("Hit Sounds")) return true;
-            else selected.setMode(selected.mode().equalsIgnoreCase("stars") ? "snow" : "stars");
-            ConfigManager.save(); return true;
-        }
-        if (selected != null && selected.name().equals("HUD")) {
-            if (keyCode == GLFW.GLFW_KEY_F1) selected.setShowFps(!selected.showFps());
-            else if (keyCode == GLFW.GLFW_KEY_F2) selected.setShowPing(!selected.showPing());
-            else if (keyCode == GLFW.GLFW_KEY_F3) selected.setShowName(!selected.showName());
-            else if (keyCode == GLFW.GLFW_KEY_F4) selected.setShowTarget(!selected.showTarget());
-            else return super.keyPressed(input);
-            ConfigManager.save(); return true;
-        }
-        if (selected != null && keyCode == GLFW.GLFW_KEY_LEFT_BRACKET) {
-            selected.setAmount(selected.amount()-1); ConfigManager.save(); return true;
-        }
-        if (selected != null && keyCode == GLFW.GLFW_KEY_RIGHT_BRACKET) {
-            selected.setAmount(selected.amount()+1); ConfigManager.save(); return true;
-        }
-        if (selected != null && (keyCode == GLFW.GLFW_KEY_EQUAL || keyCode == GLFW.GLFW_KEY_KP_ADD)) {
-            selected.setSize(selected.size()+0.1); ConfigManager.save(); return true;
-        }
-        if (selected != null && (keyCode == GLFW.GLFW_KEY_MINUS || keyCode == GLFW.GLFW_KEY_KP_SUBTRACT)) {
-            selected.setSize(selected.size()-0.1); ConfigManager.save(); return true;
-        }
-        return super.keyPressed(input);
-    }
-
-    @Override public boolean shouldPause() { return false; }
-
-    private static String onOff(boolean value) { return value ? "ON" : "OFF"; }
-    private static String keyName(int key) {
-        String name = GLFW.glfwGetKeyName(key, 0);
-        if (name != null) return name.toUpperCase(java.util.Locale.ROOT);
-        return "KEY " + key;
-    }
-
+    private int left() { return width / 2 - WW / 2; }
+    private int top() { return height / 2 - WH / 2; }
     private int accent() {
         return switch (ConfigManager.theme) {
-            case "Оранжево-жёлтая" -> 0xFFFFB52E;
+            case "Оранжево-жёлтая" -> 0xFFFFA12B;
             case "Красно-белая" -> 0xFFFF5555;
             case "Лаймово-зелёная" -> 0xFF9BEA35;
             default -> 0xFFE53945;
         };
     }
+    private List<Feature> visible() {
+        List<Feature> list = new ArrayList<>();
+        for (Feature f : FeatureManager.all())
+            if (f.category().equalsIgnoreCase(activeCategory)) list.add(f);
+        return list;
+    }
+
+    @Override
+    public void render(DrawContext ctx, int mx, int my, float delta) {
+        int x = left(), y = top(), a = accent();
+        ctx.fill(0, 0, width, height, 0x99000000);
+        ctx.fill(x, y, x + WW, y + WH, 0xF0141419);
+        ctx.fill(x, y, x + WW, y + 3, a);
+        ctx.fill(x, y + 3, x + 126, y + WH, 0xFF101014);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("PULSEFX"), x + 18, y + 19, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("VISUAL CLIENT"), x + 18, y + 35, 0xFF85858D);
+
+        for (int i = 0; i < CATEGORIES.length; i++) {
+            int by = y + 82 + i * 48;
+            boolean active = activeCategory.equals(CATEGORIES[i]);
+            if (active) ctx.fill(x + 10, by - 7, x + 116, by + 25, a);
+            else if (mx >= x + 10 && mx <= x + 116 && my >= by - 7 && my <= by + 25)
+                ctx.fill(x + 10, by - 7, x + 116, by + 25, 0xFF292930);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(CATEGORIES[i]), x + 22, by + 4,
+                    active ? 0xFFFFFFFF : 0xFFB9B9C1);
+        }
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Right Shift  •  Close"),
+                x + 13, y + WH - 27, 0xFF777780);
+
+        ctx.drawTextWithShadow(textRenderer, Text.literal(activeCategory), x + 146, y + 20, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Тема: " + ConfigManager.theme + " [T]"),
+                x + 350, y + 20, a);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Клик по названию — настройки"),
+                x + 146, y + 43, 0xFF85858D);
+
+        List<Feature> features = visible();
+        int listX = x + 143, listY = y + 76, colW = 190, rowH = 51, rows = 6;
+        int maxScroll = Math.max(0, (features.size() + 1) / 2 - rows);
+        scroll = Math.min(scroll, maxScroll);
+        for (int i = scroll * 2; i < features.size() && i < (scroll + rows) * 2; i++) {
+            Feature f = features.get(i);
+            int local = i - scroll * 2, col = local / rows, row = local % rows;
+            int rx = listX + col * (colW + 8), ry = listY + row * rowH;
+            boolean hover = mx >= rx && mx <= rx + colW && my >= ry && my <= ry + 43;
+            ctx.fill(rx, ry, rx + colW, ry + 43,
+                    selected == f ? 0xFF303039 : hover ? 0xFF292930 : 0xFF202026);
+            if (selected == f) ctx.fill(rx, ry, rx + 2, ry + 43, a);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(f.name()), rx + 10, ry + 9, 0xFFFFFFFF);
+            String desc = f.description();
+            if (desc.length() > 25) desc = desc.substring(0, 22) + "...";
+            ctx.drawTextWithShadow(textRenderer, Text.literal(desc), rx + 10, ry + 25, 0xFF85858D);
+            int sx = rx + colW - 42, sy = ry + 12;
+            ctx.fill(sx, sy, sx + 30, sy + 16, f.enabled() ? a : 0xFF55555E);
+            ctx.fill(sx + (f.enabled() ? 17 : 2), sy + 2,
+                    sx + (f.enabled() ? 28 : 13), sy + 14, 0xFFFFFFFF);
+        }
+        if (features.isEmpty())
+            ctx.drawTextWithShadow(textRenderer, Text.literal("В этом разделе пока нет функций"),
+                    listX + 10, listY + 12, 0xFFAAAAAA);
+
+        if (selected != null && selected.category().equalsIgnoreCase(activeCategory))
+            drawSettings(ctx, x + 545, y + 76, selected, a);
+
+        if (waitingForBind) {
+            ctx.fill(x + 140, y + WH - 38, x + WW - 12, y + WH - 12, 0xFF292930);
+            ctx.drawTextWithShadow(textRenderer, Text.literal("НАЖМИ КЛАВИШУ ДЛЯ БИНДА — ESC ОТМЕНА"),
+                    x + 151, y + WH - 29, 0xFFFFFF55);
+        }
+        super.render(ctx, mx, my, delta);
+    }
+
+    private void drawSettings(DrawContext ctx, int px, int py, Feature f, int a) {
+        ctx.fill(px, py, px + 222, py + 300, 0xFF19191F);
+        ctx.fill(px, py, px + 222, py + 2, a);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("НАСТРОЙКИ"), px + 12, py + 12, a);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(f.name()), px + 12, py + 30, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal(f.enabled() ? "Включено" : "Выключено"),
+                px + 12, py + 47, f.enabled() ? 0xFF8DE28D : 0xFFAAAAAA);
+        slider(ctx, px, py + 78, "Размер", f.size(), 0.1, 5, a);
+        slider(ctx, px, py + 125, "Скорость", f.speed(), 0.1, 5, a);
+        slider(ctx, px, py + 172, "Количество", f.amount(), 1, 100, a);
+        slider(ctx, px, py + 219, "Толщина", f.thickness(), 0.5, 5, a);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Режим: " + f.mode() + " [клик]"),
+                px + 12, py + 270, 0xFFCCCCD2);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("СКМ по функции: бинд"),
+                px + 12, py + 286, 0xFF85858D);
+    }
+
+    private void slider(DrawContext ctx, int px, int py, String label,
+                        double value, double min, double max, int a) {
+        int bx = px + 12, by = py + 24, bw = 196;
+        ctx.drawTextWithShadow(textRenderer,
+                Text.literal(label + ": " + String.format(Locale.ROOT, "%.1f", value)),
+                px + 12, py + 5, 0xFFE0E0E5);
+        ctx.fill(bx, by, bx + bw, by + 5, 0xFF45454E);
+        int fw = (int) (bw * Math.max(0, Math.min(1, (value - min) / (max - min))));
+        ctx.fill(bx, by, bx + fw, by + 5, a);
+        ctx.fill(bx + fw - 4, by - 3, bx + fw + 4, by + 8, 0xFFFFFFFF);
+    }
+
+    private void updateSlider(double mx, double my) {
+        if (selected == null) return;
+        int px = left() + 545, py = top() + 76;
+        int[] offsets = {78, 125, 172, 219};
+        for (int i = 0; i < offsets.length; i++) {
+            int by = py + offsets[i] + 24;
+            if (my >= by - 7 && my <= by + 10) {
+                double r = Math.max(0, Math.min(1, (mx - (px + 12)) / 196.0));
+                switch (i) {
+                    case 0 -> selected.setSize(0.1 + r * 4.9);
+                    case 1 -> selected.setSpeed(0.1 + r * 4.9);
+                    case 2 -> selected.setAmount(1 + r * 99);
+                    case 3 -> selected.setThickness(0.5 + r * 4.5);
+                }
+                ConfigManager.save();
+                return;
+            }
+        }
+    }
+
+    private boolean inSettings(int mx, int my) {
+        int px = left() + 545, py = top() + 76;
+        return mx >= px && mx <= px + 222 && my >= py && my <= py + 300;
+    }
+
+    @Override
+    public boolean mouseClicked(Click click, boolean doubled) {
+        int mx = (int) click.x(), my = (int) click.y(), button = click.button();
+        int x = left(), y = top();
+        if (waitingForBind) return true;
+
+        if (button == 0 && mx >= x + 10 && mx <= x + 116) {
+            for (int i = 0; i < CATEGORIES.length; i++) {
+                int by = y + 82 + i * 48;
+                if (my >= by - 7 && my <= by + 25) {
+                    activeCategory = CATEGORIES[i]; selected = null; scroll = 0; return true;
+                }
+            }
+        }
+
+        List<Feature> features = visible();
+        int lx = x + 143, ly = y + 76, cw = 190, rh = 51, rows = 6;
+        if (button == 0 && mx >= lx && mx <= lx + cw * 2 + 8) {
+            int col = (mx - lx) / (cw + 8), row = (my - ly) / rh;
+            if (col >= 0 && col < 2 && row >= 0 && row < rows) {
+                int index = scroll * 2 + col * rows + row;
+                if (index < features.size()) {
+                    Feature f = features.get(index);
+                    int rx = lx + col * (cw + 8), switchX = rx + cw - 42;
+                    if (mx >= switchX && mx <= switchX + 34 && my >= ly + row * rh && my <= ly + row * rh + 43) {
+                        f.toggle(); ConfigManager.save();
+                    } else selected = selected == f ? null : f;
+                    return true;
+                }
+            }
+        }
+
+        if (button == 0 && selected != null && inSettings(mx, my)) {
+            int px = x + 545, py = y + 76;
+            for (int off : new int[]{78, 125, 172, 219}) {
+                int by = py + off + 24;
+                if (my >= by - 7 && my <= by + 10 && mx >= px + 8 && mx <= px + 214) {
+                    updateSlider(mx, my); return true;
+                }
+            }
+            if (my >= py + 263 && my <= py + 294) {
+                if (selected.name().equals("Target ESP"))
+                    selected.setMode(selected.mode().equalsIgnoreCase("souls") ? "client" : "souls");
+                else selected.setMode(selected.mode().equalsIgnoreCase("stars") ? "snow" : "stars");
+                ConfigManager.save(); return true;
+            }
+            return true;
+        }
+
+        if (button == 2) {
+            int row = (my - (y + 76)) / 51, col = (mx - (x + 143)) / 198;
+            int index = scroll * 2 + col * 6 + row;
+            if (col >= 0 && col < 2 && row >= 0 && row < 6 && index >= 0 && index < features.size()) {
+                selected = features.get(index); waitingForBind = true; return true;
+            }
+        }
+        if (button == 0 && selected != null && !inSettings(mx, my)) selected = null;
+        return super.mouseClicked(click, doubled);
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (button == 0 && selected != null) { updateSlider(mx, my); return true; }
+        return super.mouseDragged(mx, my, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
+        int max = Math.max(0, (visible().size() + 1) / 2 - 6);
+        scroll = Math.max(0, Math.min(max, scroll + (vertical < 0 ? 1 : -1)));
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(KeyInput input) {
+        int key = input.key();
+        if (waitingForBind && selected != null) {
+            if (key == GLFW.GLFW_KEY_ESCAPE) selected.setKeyCode(0);
+            else selected.setKeyCode(key);
+            waitingForBind = false; ConfigManager.save(); return true;
+        }
+        if (key == GLFW.GLFW_KEY_T) {
+            int i = java.util.Arrays.asList(THEMES).indexOf(ConfigManager.theme);
+            ConfigManager.theme = THEMES[(i + 1) % THEMES.length]; ConfigManager.save(); return true;
+        }
+        if (key == GLFW.GLFW_KEY_S) { ConfigManager.save(); return true; }
+        return super.keyPressed(input);
+    }
+
+    @Override public boolean shouldPause() { return false; }
 }
