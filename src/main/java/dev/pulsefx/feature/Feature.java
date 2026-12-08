@@ -6,6 +6,7 @@ public final class Feature {
     private int keyCode;
     private double size = 1.0, speed = 1.0, amount = 12.0, thickness = 1.0;
     private String mode = "stars";
+    private int intervalTicks = 10;
     private boolean showFps = true, showPing = true, showName = true, showTarget = true;
 
     public Feature(String name, String description, String category) {
@@ -22,12 +23,14 @@ public final class Feature {
     public double size() { return size; }
     public void setSize(double value) { size = clamp(value, 0.1, 5.0); }
     public double speed() { return speed; }
-    public void setSpeed(double value) { speed = clamp(value, 0.1, 5.0); }
+    public void setSpeed(double value) { speed = clamp(value, 0.1, 10.0); }
     public double amount() { return amount; }
-    public void setAmount(double value) { amount = clamp(value, 1, 100); }
+    public void setAmount(double value) { amount = clamp(value, 1, 250); }
     public double thickness() { return thickness; }
     public void setThickness(double value) { thickness = clamp(value, 0.5, 5); }
     public String mode() { return mode; }
+    public int intervalTicks() { return intervalTicks; }
+    public void setIntervalTicks(int value) { intervalTicks = Math.max(1, Math.min(100, value)); }
     public void setMode(String value) { mode = value; }
     public boolean showFps() { return showFps; }
     public void setShowFps(boolean value) { showFps = value; }
