@@ -7,7 +7,7 @@
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.pulsefx.PulseFX"
+      "dev.pulsefx.PulseFXClient"
     ]
   },
   "depends": {
