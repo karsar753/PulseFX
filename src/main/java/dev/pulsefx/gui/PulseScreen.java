@@ -3,6 +3,7 @@ package dev.pulsefx.gui;
 import dev.pulsefx.config.ConfigManager;
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
+import dev.pulsefx.render.PulseColors;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.input.KeyInput;
@@ -24,18 +25,13 @@ public final class PulseScreen extends Screen {
     private Feature selected;
     private boolean waitingForBind;
     private int scroll;
+    private boolean namingConfig;
+    private String configNameInput = "";
 
     public PulseScreen() { super(Text.literal("PulseFX")); }
     private int left() { return width / 2 - WW / 2; }
     private int top() { return height / 2 - WH / 2; }
-    private int accent() {
-        return switch (ConfigManager.theme) {
-            case "Оранжево-жёлтая" -> 0xFFFFA12B;
-            case "Красно-белая" -> 0xFFFF5555;
-            case "Лаймово-зелёная" -> 0xFF9BEA35;
-            default -> 0xFFE53945;
-        };
-    }
+    private int accent() { return PulseColors.accent(); }
     private List<Feature> visible() {
         List<Feature> list = new ArrayList<>();
         for (Feature f : FeatureManager.all())
@@ -101,8 +97,18 @@ public final class PulseScreen extends Screen {
             ctx.drawTextWithShadow(textRenderer, Text.literal("В этом разделе пока нет функций"),
                     listX + 10, listY + 12, 0xFFAAAAAA);
 
-        if (selected != null && selected.category().equalsIgnoreCase(activeCategory))
-            drawSettings(ctx, x + 545, y + 76, selected, a);
+        if (selected != null && selected.category().equalsIgnoreCase(activeCategory)) {
+            if (selected.name().equals("Configs")) drawConfigs(ctx, x + 545, y + 76, a);
+            else if (selected.name().equals("Friends")) drawFriends(ctx, x + 545, y + 76, a);
+            else if (selected.name().equals("HUD")) drawHudSettings(ctx, x + 545, y + 76, a, selected);
+            else drawSettings(ctx, x + 545, y + 76, selected, a);
+        }
+        if (namingConfig) {
+            ctx.fill(x + 180, y + 145, x + WW - 180, y + 250, 0xFF19191F);
+            ctx.drawTextWithShadow(textRenderer, Text.literal("ИМЯ КОНФИГА (ENTER — СОХРАНИТЬ)"), x + 195, y + 160, a);
+            ctx.fill(x + 195, y + 188, x + WW - 195, y + 220, 0xFF303039);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(configNameInput + "_"), x + 204, y + 198, 0xFFFFFFFF);
+        }
 
         if (waitingForBind) {
             ctx.fill(x + 140, y + WH - 38, x + WW - 12, y + WH - 12, 0xFF292930);
@@ -113,6 +119,55 @@ public final class PulseScreen extends Screen {
         super.render(ctx, mx, my, delta);
     }
 
+    private void drawConfigs(DrawContext ctx, int px, int py, int a) {
+        ctx.fill(px, py, px + 222, py + 300, 0xFF19191F);
+        ctx.fill(px, py, px + 222, py + 2, a);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("CONFIGS"), px + 12, py + 12, a);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Нажми N — сохранить именованный"), px + 12, py + 32, 0xFFCCCCD2);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Клик по имени — загрузить"), px + 12, py + 48, 0xFF85858D);
+        List<String> names = ConfigManager.namedConfigs();
+        for (int i = 0; i < names.size() && i < 10; i++) {
+            int yy = py + 70 + i * 21;
+            ctx.fill(px + 8, yy - 2, px + 214, yy + 17, 0xFF292930);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(names.get(i)), px + 14, yy + 3, 0xFFFFFFFF);
+        }
+        if (names.isEmpty()) ctx.drawTextWithShadow(textRenderer, Text.literal("Пока нет сохранённых конфигов"), px + 12, py + 76, 0xFF85858D);
+    }
+
+    private void drawHudSettings(DrawContext ctx, int px, int py, int a, Feature f) {
+        ctx.fill(px, py, px + 222, py + 300, 0xFF19191F);
+        ctx.fill(px, py, px + 222, py + 2, a);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("HUD НАСТРОЙКИ"), px + 12, py + 12, a);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Видимые строки"), px + 12, py + 32, 0xFFCCCCD2);
+        String[] labels = {"Ник", "Пинг", "FPS", "Таргет"};
+        boolean[] values = {f.showName(), f.showPing(), f.showFps(), f.showTarget()};
+        for (int i = 0; i < labels.length; i++) {
+            int yy = py + 58 + i * 35;
+            ctx.fill(px + 10, yy, px + 212, yy + 27, 0xFF292930);
+            ctx.drawTextWithShadow(textRenderer, Text.literal(labels[i]), px + 18, yy + 9, 0xFFFFFFFF);
+            ctx.fill(px + 174, yy + 6, px + 204, yy + 21, values[i] ? a : 0xFF55555E);
+            ctx.fill(px + 174 + (values[i] ? 17 : 2), yy + 8, px + 185 + (values[i] ? 17 : 2), yy + 19, 0xFFFFFFFF);
+        }
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Пустая строка после Target"), px + 12, py + 207, 0xFF85858D);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Перетащи HUD в открытом чате"), px + 12, py + 225, 0xFF85858D);
+    }
+
+    private void drawFriends(DrawContext ctx, int px, int py, int a) {
+        ctx.fill(px, py, px + 222, py + 300, 0xFF19191F);
+        ctx.fill(px, py, px + 222, py + 2, a);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("FRIENDS"), px + 12, py + 12, a);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("Команды в чате:"), px + 12, py + 34, 0xFFCCCCD2);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("/pulsefx friend add ник"), px + 12, py + 51, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("/pulsefx friend remove ник"), px + 12, py + 68, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("/pulsefx friend list"), px + 12, py + 85, 0xFFFFFFFF);
+        int i = 0;
+        for (String friend : dev.pulsefx.friends.FriendsManager.all()) {
+            if (i >= 9) break;
+            ctx.drawTextWithShadow(textRenderer, Text.literal("• " + friend), px + 12, py + 111 + i * 18, 0xFF8DE28D);
+            i++;
+        }
+    }
+
     private void drawSettings(DrawContext ctx, int px, int py, Feature f, int a) {
         ctx.fill(px, py, px + 222, py + 300, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
@@ -120,10 +175,17 @@ public final class PulseScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal(f.name()), px + 12, py + 30, 0xFFFFFFFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal(f.enabled() ? "Включено" : "Выключено"),
                 px + 12, py + 47, f.enabled() ? 0xFF8DE28D : 0xFFAAAAAA);
-        slider(ctx, px, py + 78, "Размер", f.size(), 0.1, 5, a);
-        slider(ctx, px, py + 125, "Скорость", f.speed(), 0.1, 5, a);
-        slider(ctx, px, py + 172, "Количество", f.amount(), 1, 100, a);
-        slider(ctx, px, py + 219, "Толщина", f.thickness(), 0.5, 5, a);
+        double sizeMin = (f.name().equals("China Hat") || f.name().equals("Jump Circle")) ? 1 : 0.1;
+        double sizeMax = (f.name().equals("China Hat") || f.name().equals("Jump Circle")) ? 3 : 5;
+        double speedMin = 1, speedMax = (f.name().equals("Target ESP") || f.name().equals("World Particle")) ? 10 : 5;
+        double amountMin = f.name().equals("World Particle") ? 25 : f.name().equals("Jump Circle") ? 2 : 1;
+        double amountMax = f.name().equals("World Particle") ? 250 : f.name().equals("Jump Circle") ? 5 : f.name().equals("Target ESP") ? 5 : 100;
+        String amountLabel = f.name().equals("Jump Circle") ? "Время жизни (сек)" : f.name().equals("Target ESP") ? "Призраки" : "Количество";
+        String thicknessLabel = f.name().equals("China Hat") ? "Высота" : f.name().equals("Tape Mouse") ? "Интервал (тики)" : "Толщина";
+        slider(ctx, px, py + 78, "Размер", f.size(), sizeMin, sizeMax, a);
+        slider(ctx, px, py + 125, "Скорость", f.speed(), speedMin, speedMax, a);
+        slider(ctx, px, py + 172, amountLabel, f.amount(), amountMin, amountMax, a);
+        slider(ctx, px, py + 219, thicknessLabel, f.name().equals("Tape Mouse") ? f.intervalTicks() : f.thickness(), 1, f.name().equals("Tape Mouse") ? 100 : 5, a);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Режим: " + f.mode() + " [клик]"),
                 px + 12, py + 270, 0xFFCCCCD2);
         ctx.drawTextWithShadow(textRenderer, Text.literal("СКМ по функции: бинд"),
@@ -150,11 +212,19 @@ public final class PulseScreen extends Screen {
             int by = py + offsets[i] + 24;
             if (my >= by - 7 && my <= by + 10) {
                 double r = Math.max(0, Math.min(1, (mx - (px + 12)) / 196.0));
+                double sizeMin = (selected.name().equals("China Hat") || selected.name().equals("Jump Circle")) ? 1 : 0.1;
+                double sizeMax = (selected.name().equals("China Hat") || selected.name().equals("Jump Circle")) ? 3 : 5;
+                double speedMax = (selected.name().equals("Target ESP") || selected.name().equals("World Particle")) ? 10 : 5;
+                double amountMin = selected.name().equals("World Particle") ? 25 : selected.name().equals("Jump Circle") ? 2 : 1;
+                double amountMax = selected.name().equals("World Particle") ? 250 : selected.name().equals("Jump Circle") ? 5 : selected.name().equals("Target ESP") ? 5 : 100;
                 switch (i) {
-                    case 0 -> selected.setSize(0.1 + r * 4.9);
-                    case 1 -> selected.setSpeed(0.1 + r * 4.9);
-                    case 2 -> selected.setAmount(1 + r * 99);
-                    case 3 -> selected.setThickness(0.5 + r * 4.5);
+                    case 0 -> selected.setSize(sizeMin + r * (sizeMax - sizeMin));
+                    case 1 -> selected.setSpeed(1 + r * (speedMax - 1));
+                    case 2 -> selected.setAmount(amountMin + r * (amountMax - amountMin));
+                    case 3 -> {
+                        if (selected.name().equals("Tape Mouse")) selected.setIntervalTicks(1 + (int) Math.round(r * 99));
+                        else selected.setThickness(1 + r * 4);
+                    }
                 }
                 ConfigManager.save();
                 return;
@@ -199,6 +269,27 @@ public final class PulseScreen extends Screen {
             }
         }
 
+        if (button == 0 && selected != null && selected.name().equals("HUD") && inSettings(mx, my)) {
+            int px = x + 545, py = y + 76;
+            int row = (my - (py + 58)) / 35;
+            if (row >= 0 && row < 4 && my >= py + 58 + row * 35 && my <= py + 85 + row * 35) {
+                switch (row) {
+                    case 0 -> selected.setShowName(!selected.showName());
+                    case 1 -> selected.setShowPing(!selected.showPing());
+                    case 2 -> selected.setShowFps(!selected.showFps());
+                    case 3 -> selected.setShowTarget(!selected.showTarget());
+                }
+                ConfigManager.save(); return true;
+            }
+            return true;
+        }
+        if (button == 0 && selected != null && selected.name().equals("Configs") && inSettings(mx, my)) {
+            int px = x + 545, py = y + 76;
+            int row = (my - (py + 68)) / 21;
+            List<String> names = ConfigManager.namedConfigs();
+            if (row >= 0 && row < names.size() && row < 10) ConfigManager.loadNamed(names.get(row));
+            return true;
+        }
         if (button == 0 && selected != null && inSettings(mx, my)) {
             int px = x + 545, py = y + 76;
             for (int off : new int[]{78, 125, 172, 219}) {
@@ -208,9 +299,20 @@ public final class PulseScreen extends Screen {
                 }
             }
             if (my >= py + 263 && my <= py + 294) {
-                if (selected.name().equals("Target ESP"))
-                    selected.setMode(selected.mode().equalsIgnoreCase("souls") ? "client" : "souls");
-                else selected.setMode(selected.mode().equalsIgnoreCase("stars") ? "snow" : "stars");
+                switch (selected.name()) {
+                    case "Target ESP" -> selected.setMode(selected.mode().equalsIgnoreCase("souls") ? "scanner" : "souls");
+                    case "World Particle" -> selected.setMode(switch (selected.mode().toLowerCase(Locale.ROOT)) {
+                        case "snow" -> "stars"; case "stars" -> "bubble"; default -> "snow";
+                    });
+                    case "World Time" -> selected.setMode(switch (selected.mode().toLowerCase(Locale.ROOT)) {
+                        case "morning" -> "day"; case "day" -> "evening"; case "evening" -> "night"; default -> "morning";
+                    });
+                    case "Client Color" -> selected.setMode(switch (selected.mode().toLowerCase(Locale.ROOT)) {
+                        case "red" -> "blue"; case "blue" -> "yellow"; case "yellow" -> "acid"; case "acid" -> "white";
+                        case "white" -> "black"; case "black" -> "burgundy"; case "burgundy" -> "orange"; case "orange" -> "ocean"; default -> "red";
+                    });
+                    default -> selected.setMode(selected.mode().equalsIgnoreCase("stars") ? "snow" : "stars");
+                }
                 ConfigManager.save(); return true;
             }
             return true;
@@ -248,6 +350,17 @@ public final class PulseScreen extends Screen {
     @Override
     public boolean keyPressed(KeyInput input) {
         int key = input.key();
+        if (namingConfig) {
+            if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+                if (!configNameInput.isBlank()) ConfigManager.saveNamed(configNameInput);
+                namingConfig = false; configNameInput = ""; return true;
+            }
+            if (key == GLFW.GLFW_KEY_ESCAPE) { namingConfig = false; configNameInput = ""; return true; }
+            if (key == GLFW.GLFW_KEY_BACKSPACE && !configNameInput.isEmpty()) {
+                configNameInput = configNameInput.substring(0, configNameInput.length() - 1); return true;
+            }
+            return true;
+        }
         if (waitingForBind && selected != null) {
             if (key == GLFW.GLFW_KEY_ESCAPE) selected.setKeyCode(0);
             else selected.setKeyCode(key);
@@ -258,7 +371,18 @@ public final class PulseScreen extends Screen {
             ConfigManager.theme = THEMES[(i + 1) % THEMES.length]; ConfigManager.save(); return true;
         }
         if (key == GLFW.GLFW_KEY_S) { ConfigManager.save(); return true; }
+        if (key == GLFW.GLFW_KEY_N && selected != null && selected.name().equals("Configs")) {
+            namingConfig = true; configNameInput = ""; return true;
+        }
         return super.keyPressed(input);
+    }
+
+    @Override
+    public boolean charTyped(char chr, int modifiers) {
+        if (namingConfig && !Character.isISOControl(chr) && configNameInput.length() < 32) {
+            configNameInput += chr; return true;
+        }
+        return super.charTyped(chr, modifiers);
     }
 
     @Override public boolean shouldPause() { return false; }
