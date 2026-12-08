@@ -17,7 +17,7 @@ public final class PulseScreen extends Screen {
     private static final String[] CATEGORIES = {"VISUALS", "HUD", "RENDER"};
     private static final String[] THEMES = {"Красно-чёрная", "Оранжево-жёлтая", "Красно-белая", "Лаймово-зелёная"};
     private static final int WW = 780, WH = 420;
-    private static final float UI_SCALE = 0.60f; // меню на 40% меньше
+    private static final float UI_SCALE = 0.60f; // на 40% меньше
     private double logicalX(double value) { return width / 2.0 + (value - width / 2.0) / UI_SCALE; }
     private double logicalY(double value) { return height / 2.0 + (value - height / 2.0) / UI_SCALE; }
     private String activeCategory = "VISUALS";
@@ -257,12 +257,6 @@ public final class PulseScreen extends Screen {
             int i = java.util.Arrays.asList(THEMES).indexOf(ConfigManager.theme);
             ConfigManager.theme = THEMES[(i + 1) % THEMES.length]; ConfigManager.save(); return true;
         }
-        if (key == GLFW.GLFW_KEY_S) { ConfigManager.save(); return true; }
-        return super.keyPressed(input);
-    }
-
-    @Override public boolean shouldPause() { return false; }
-}
         if (key == GLFW.GLFW_KEY_S) { ConfigManager.save(); return true; }
         return super.keyPressed(input);
     }
