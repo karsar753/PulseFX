@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "pulsefx",
-  "version": "0.1.0",
+  "version": "${version}",
   "name": "PulseFX",
   "description": "Visual client-side effects for Minecraft",
   "environment": "client",
@@ -15,5 +15,8 @@
     "minecraft": "1.21.10",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "pulsefx.mixins.json"
+  ]
 }
