@@ -16,7 +16,7 @@ public abstract class ClientDisplayMixin {
     private void pulsefx$appendClientBadge(PlayerListEntry entry, CallbackInfoReturnable<Text> cir) {
         if (!FeatureManager.find("Client Display").map(f -> f.enabled()).orElse(false)) return;
         MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player != null && entry.getProfile().getName().equalsIgnoreCase(client.player.getName().getString())) {
+        if (client.player != null && entry.getProfile().name().equalsIgnoreCase(client.player.getName().getString())) {
             cir.setReturnValue(cir.getReturnValue().copy().append(Text.literal(" ✦")));
         }
     }
