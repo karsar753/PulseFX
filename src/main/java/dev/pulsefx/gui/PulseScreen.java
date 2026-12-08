@@ -18,7 +18,6 @@ import java.util.Locale;
 
 public final class PulseScreen extends Screen {
     private static final String[] CATEGORIES = {"VISUALS", "HUD", "RENDER"};
-    private static final String[] THEMES = {"Красно-чёрная", "Оранжево-жёлтая", "Красно-белая", "Лаймово-зелёная"};
     private static final int WW = 780, WH = 420;
     private static final float UI_SCALE = 0.60f; // на 40% меньше
     private double logicalX(double value) { return width / 2.0 + (value - width / 2.0) / UI_SCALE; }
@@ -69,8 +68,6 @@ public final class PulseScreen extends Screen {
                 x + 13, y + WH - 27, 0xFF777780);
 
         ctx.drawTextWithShadow(textRenderer, Text.literal(activeCategory), x + 146, y + 20, 0xFFFFFFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Тема: " + ConfigManager.theme + " [T]"),
-                x + 350, y + 20, a);
         ctx.drawTextWithShadow(textRenderer, Text.literal("Клик по названию — настройки"),
                 x + 146, y + 43, 0xFF85858D);
 
@@ -170,6 +167,51 @@ public final class PulseScreen extends Screen {
         }
     }
 
+    private String[] sliderKeys(Feature f) {
+        return switch (f.name()) {
+            case "Target ESP" -> new String[]{"size", "speed", "amount"};
+            case "Attack Particle" -> new String[]{"size", "speed", "amount"};
+            case "World Particle" -> new String[]{"size", "speed", "amount"};
+            case "China Hat" -> new String[]{"size", "speed"};
+            case "Jump Circle" -> new String[]{"size", "amount"};
+            case "Tape Mouse" -> new String[]{"interval"};
+            default -> new String[]{};
+        };
+    }
+
+    private String sliderLabel(Feature f, String key) {
+        if (key.equals("interval")) return "Интервал (тики)";
+        if (key.equals("amount") && f.name().equals("Jump Circle")) return "Время жизни (сек)";
+        if (key.equals("amount") && f.name().equals("Target ESP")) return "Плотность";
+        return switch (key) { case "size" -> "Размер"; case "speed" -> "Скорость"; default -> "Количество"; };
+    }
+
+    private double sliderValue(Feature f, String key) {
+        return switch (key) { case "size" -> f.size(); case "speed" -> f.speed(); case "amount" -> f.amount(); case "interval" -> f.intervalTicks(); default -> 0; };
+    }
+
+    private double sliderMin(Feature f, String key) {
+        if (key.equals("interval")) return 1;
+        if (key.equals("size") && (f.name().equals("China Hat") || f.name().equals("Jump Circle"))) return 0.5;
+        if (key.equals("amount") && f.name().equals("Jump Circle")) return 2;
+        return 1;
+    }
+
+    private double sliderMax(Feature f, String key) {
+        if (key.equals("interval")) return 100;
+        if (key.equals("size")) return f.name().equals("China Hat") || f.name().equals("Jump Circle") ? 2.5 : 3;
+        if (key.equals("speed")) return f.name().equals("Target ESP") || f.name().equals("World Particle") ? 8 : 5;
+        if (key.equals("amount")) return f.name().equals("Jump Circle") ? 5 : f.name().equals("Target ESP") ? 5 : 70;
+        return 1;
+    }
+
+    private boolean hasMode(Feature f) {
+        return switch (f.name()) {
+            case "Target ESP", "Attack Particle", "World Particle", "World Time", "Client Color" -> true;
+            default -> false;
+        };
+    }
+
     private void drawSettings(DrawContext ctx, int px, int py, Feature f, int a) {
         ctx.fill(px, py, px + 222, py + 300, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
@@ -177,19 +219,17 @@ public final class PulseScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal(f.name()), px + 12, py + 30, 0xFFFFFFFF);
         ctx.drawTextWithShadow(textRenderer, Text.literal(f.enabled() ? "Включено" : "Выключено"),
                 px + 12, py + 47, f.enabled() ? 0xFF8DE28D : 0xFFAAAAAA);
-        double sizeMin = (f.name().equals("China Hat") || f.name().equals("Jump Circle")) ? 1 : 0.1;
-        double sizeMax = (f.name().equals("China Hat") || f.name().equals("Jump Circle")) ? 3 : 5;
-        double speedMin = 1, speedMax = (f.name().equals("Target ESP") || f.name().equals("World Particle")) ? 10 : 5;
-        double amountMin = f.name().equals("World Particle") ? 25 : f.name().equals("Jump Circle") ? 2 : 1;
-        double amountMax = f.name().equals("World Particle") ? 250 : f.name().equals("Jump Circle") ? 5 : f.name().equals("Target ESP") ? 5 : 100;
-        String amountLabel = f.name().equals("Jump Circle") ? "Время жизни (сек)" : f.name().equals("Target ESP") ? "Призраки" : "Количество";
-        String thicknessLabel = f.name().equals("China Hat") ? "Высота" : f.name().equals("Tape Mouse") ? "Интервал (тики)" : "Толщина";
-        slider(ctx, px, py + 78, "Размер", f.size(), sizeMin, sizeMax, a);
-        slider(ctx, px, py + 125, "Скорость", f.speed(), speedMin, speedMax, a);
-        slider(ctx, px, py + 172, amountLabel, f.amount(), amountMin, amountMax, a);
-        slider(ctx, px, py + 219, thicknessLabel, f.name().equals("Tape Mouse") ? f.intervalTicks() : f.thickness(), 1, f.name().equals("Tape Mouse") ? 100 : 5, a);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("Режим: " + f.mode() + " [клик]"),
-                px + 12, py + 270, 0xFFCCCCD2);
+        String[] keys = sliderKeys(f);
+        for (int i = 0; i < keys.length; i++) {
+            String key = keys[i];
+            int offset = 70 + i * 58;
+            slider(ctx, px, py + offset, sliderLabel(f, key), sliderValue(f, key),
+                    sliderMin(f, key), sliderMax(f, key), a);
+        }
+        if (hasMode(f)) {
+            ctx.drawTextWithShadow(textRenderer, Text.literal("Режим: " + f.mode() + " [клик]"),
+                    px + 12, py + 270, 0xFFCCCCD2);
+        }
         ctx.drawTextWithShadow(textRenderer, Text.literal("СКМ по функции: бинд"),
                 px + 12, py + 286, 0xFF85858D);
     }
@@ -209,24 +249,18 @@ public final class PulseScreen extends Screen {
     private void updateSlider(double mx, double my) {
         if (selected == null) return;
         int px = left() + 545, py = top() + 76;
-        int[] offsets = {78, 125, 172, 219};
-        for (int i = 0; i < offsets.length; i++) {
-            int by = py + offsets[i] + 24;
+        String[] keys = sliderKeys(selected);
+        for (int i = 0; i < keys.length; i++) {
+            int by = py + 70 + i * 58 + 24;
             if (my >= by - 7 && my <= by + 10) {
+                String key = keys[i];
                 double r = Math.max(0, Math.min(1, (mx - (px + 12)) / 196.0));
-                double sizeMin = (selected.name().equals("China Hat") || selected.name().equals("Jump Circle")) ? 1 : 0.1;
-                double sizeMax = (selected.name().equals("China Hat") || selected.name().equals("Jump Circle")) ? 3 : 5;
-                double speedMax = (selected.name().equals("Target ESP") || selected.name().equals("World Particle")) ? 10 : 5;
-                double amountMin = selected.name().equals("World Particle") ? 25 : selected.name().equals("Jump Circle") ? 2 : 1;
-                double amountMax = selected.name().equals("World Particle") ? 250 : selected.name().equals("Jump Circle") ? 5 : selected.name().equals("Target ESP") ? 5 : 100;
-                switch (i) {
-                    case 0 -> selected.setSize(sizeMin + r * (sizeMax - sizeMin));
-                    case 1 -> selected.setSpeed(1 + r * (speedMax - 1));
-                    case 2 -> selected.setAmount(amountMin + r * (amountMax - amountMin));
-                    case 3 -> {
-                        if (selected.name().equals("Tape Mouse")) selected.setIntervalTicks(1 + (int) Math.round(r * 99));
-                        else selected.setThickness(1 + r * 4);
-                    }
+                double value = sliderMin(selected, key) + r * (sliderMax(selected, key) - sliderMin(selected, key));
+                switch (key) {
+                    case "size" -> selected.setSize(value);
+                    case "speed" -> selected.setSpeed(value);
+                    case "amount" -> selected.setAmount(value);
+                    case "interval" -> selected.setIntervalTicks((int) Math.round(value));
                 }
                 ConfigManager.save();
                 return;
@@ -294,17 +328,17 @@ public final class PulseScreen extends Screen {
         }
         if (button == 0 && selected != null && inSettings(mx, my)) {
             int px = x + 545, py = y + 76;
-            for (int off : new int[]{78, 125, 172, 219}) {
-                int by = py + off + 24;
+            for (int i = 0; i < sliderKeys(selected).length; i++) {
+                int by = py + 70 + i * 58 + 24;
                 if (my >= by - 7 && my <= by + 10 && mx >= px + 8 && mx <= px + 214) {
                     updateSlider(mx, my); return true;
                 }
             }
-            if (my >= py + 263 && my <= py + 294) {
+            if (hasMode(selected) && my >= py + 263 && my <= py + 294) {
                 switch (selected.name()) {
                     case "Target ESP" -> selected.setMode(selected.mode().equalsIgnoreCase("souls") ? "scanner" : "souls");
-                    case "World Particle" -> selected.setMode(switch (selected.mode().toLowerCase(Locale.ROOT)) {
-                        case "snow" -> "stars"; case "stars" -> "bubble"; default -> "snow";
+                    case "Attack Particle", "World Particle" -> selected.setMode(switch (selected.mode().toLowerCase(Locale.ROOT)) {
+                        case "stars" -> "snow"; case "snow" -> "bubble"; default -> "stars";
                     });
                     case "World Time" -> selected.setMode(switch (selected.mode().toLowerCase(Locale.ROOT)) {
                         case "morning" -> "day"; case "day" -> "evening"; case "evening" -> "night"; default -> "morning";
@@ -313,7 +347,6 @@ public final class PulseScreen extends Screen {
                         case "red" -> "blue"; case "blue" -> "yellow"; case "yellow" -> "acid"; case "acid" -> "white";
                         case "white" -> "black"; case "black" -> "burgundy"; case "burgundy" -> "orange"; case "orange" -> "ocean"; default -> "red";
                     });
-                    default -> selected.setMode(selected.mode().equalsIgnoreCase("stars") ? "snow" : "stars");
                 }
                 ConfigManager.save(); return true;
             }
@@ -367,10 +400,6 @@ public final class PulseScreen extends Screen {
             if (key == GLFW.GLFW_KEY_ESCAPE) selected.setKeyCode(0);
             else selected.setKeyCode(key);
             waitingForBind = false; ConfigManager.save(); return true;
-        }
-        if (key == GLFW.GLFW_KEY_T) {
-            int i = java.util.Arrays.asList(THEMES).indexOf(ConfigManager.theme);
-            ConfigManager.theme = THEMES[(i + 1) % THEMES.length]; ConfigManager.save(); return true;
         }
         if (key == GLFW.GLFW_KEY_S) { ConfigManager.save(); return true; }
         if (key == GLFW.GLFW_KEY_N && selected != null && selected.name().equals("Configs")) {
