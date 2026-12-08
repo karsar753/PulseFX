@@ -37,5 +37,7 @@ public final class Feature {
     public void setShowName(boolean value) { showName = value; }
     public boolean showTarget() { return showTarget; }
     public void setShowTarget(boolean value) { showTarget = value; }
-    private static double clamp(double v, double min, double max) { return Math.max(min, Math.min(max, v)); }
+    private static double clamp(double v, double min, double max) {
+        return Math.max(min, Math.min(max, v));
+    }
 }
