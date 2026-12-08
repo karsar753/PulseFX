@@ -1,5 +1,7 @@
 package dev.pulsefx.gui;
 
+import net.minecraft.client.input.CharInput;
+
 import dev.pulsefx.config.ConfigManager;
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
@@ -378,11 +380,12 @@ public final class PulseScreen extends Screen {
     }
 
     @Override
-    public boolean charTyped(char chr, int modifiers) {
-        if (namingConfig && !Character.isISOControl(chr) && configNameInput.length() < 32) {
-            configNameInput += chr; return true;
+    public boolean charTyped(CharInput input) {
+        String typed = input.asString();
+        if (namingConfig && input.isValidChar() && configNameInput.length() + typed.length() <= 32) {
+            configNameInput += typed; return true;
         }
-        return super.charTyped(chr, modifiers);
+        return super.charTyped(input);
     }
 
     @Override public boolean shouldPause() { return false; }
