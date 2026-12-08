@@ -17,6 +17,9 @@ public final class PulseScreen extends Screen {
     private static final String[] CATEGORIES = {"VISUALS", "HUD", "RENDER"};
     private static final String[] THEMES = {"Красно-чёрная", "Оранжево-жёлтая", "Красно-белая", "Лаймово-зелёная"};
     private static final int WW = 780, WH = 420;
+    private static final float UI_SCALE = 0.60f; // меню на 40% меньше
+    private double logicalX(double value) { return width / 2.0 + (value - width / 2.0) / UI_SCALE; }
+    private double logicalY(double value) { return height / 2.0 + (value - height / 2.0) / UI_SCALE; }
     private String activeCategory = "VISUALS";
     private Feature selected;
     private boolean waitingForBind;
@@ -42,6 +45,11 @@ public final class PulseScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
+        var matrices = ctx.getMatrices();
+        matrices.push();
+        matrices.translate(width / 2.0, height / 2.0, 0.0);
+        matrices.scale(UI_SCALE, UI_SCALE, 1.0f);
+        matrices.translate(-width / 2.0, -height / 2.0, 0.0);
         int x = left(), y = top(), a = accent();
         ctx.fill(0, 0, width, height, 0x99000000);
         ctx.fill(x, y, x + WW, y + WH, 0xF0141419);
@@ -101,6 +109,7 @@ public final class PulseScreen extends Screen {
             ctx.drawTextWithShadow(textRenderer, Text.literal("НАЖМИ КЛАВИШУ ДЛЯ БИНДА — ESC ОТМЕНА"),
                     x + 151, y + WH - 29, 0xFFFFFF55);
         }
+        matrices.pop();
         super.render(ctx, mx, my, delta);
     }
 
@@ -160,7 +169,7 @@ public final class PulseScreen extends Screen {
 
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        int mx = (int) click.x(), my = (int) click.y(), button = click.button();
+        int mx = (int) logicalX(click.x()), my = (int) logicalY(click.y()), button = click.button();
         int x = left(), y = top();
         if (waitingForBind) return true;
 
@@ -220,8 +229,8 @@ public final class PulseScreen extends Screen {
 
     @Override
     public boolean mouseDragged(Click click, double deltaX, double deltaY) {
-        double mx = click.x();
-        double my = click.y();
+        double mx = logicalX(click.x());
+        double my = logicalY(click.y());
         if (click.button() == 0 && selected != null) {
             updateSlider(mx, my);
             return true;
@@ -248,6 +257,12 @@ public final class PulseScreen extends Screen {
             int i = java.util.Arrays.asList(THEMES).indexOf(ConfigManager.theme);
             ConfigManager.theme = THEMES[(i + 1) % THEMES.length]; ConfigManager.save(); return true;
         }
+        if (key == GLFW.GLFW_KEY_S) { ConfigManager.save(); return true; }
+        return super.keyPressed(input);
+    }
+
+    @Override public boolean shouldPause() { return false; }
+}
         if (key == GLFW.GLFW_KEY_S) { ConfigManager.save(); return true; }
         return super.keyPressed(input);
     }
