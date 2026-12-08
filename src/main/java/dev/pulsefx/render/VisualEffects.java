@@ -181,7 +181,7 @@ public final class VisualEffects {
                     double a = rotation + i * Math.PI * 2.0 / layerPoints;
                     double x = friend.getX() + Math.cos(a) * radius;
                     double z = friend.getZ() + Math.sin(a) * radius;
-                    mc.world.addParticleClient(layer % 2 == 0 ? ParticleTypes.BUBBLE : ParticleTypes.WATER,
+                    mc.world.addParticleClient(layer % 2 == 0 ? ParticleTypes.BUBBLE : ParticleTypes.SPLASH,
                             x, y, z, 0, 0.003, 0);
                 }
             }
