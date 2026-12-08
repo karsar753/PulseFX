@@ -36,7 +36,7 @@ public final class VisualEffects {
         ClientTickEvents.END_CLIENT_TICK.register(VisualEffects::tick);
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             MinecraftClient mc = MinecraftClient.getInstance();
-            if (!world.isClient || player != mc.player) return ActionResult.PASS;
+            if (!world.isClient() || player != mc.player) return ActionResult.PASS;
             Feature f = get("Attack Particle");
             if (f != null && f.enabled()) burst(entity, f);
             return ActionResult.PASS;
@@ -92,7 +92,7 @@ public final class VisualEffects {
                     double y = player.getY() + 0.12 + RANDOM.nextDouble() * spread;
                     double z = player.getZ() + (RANDOM.nextDouble() - .5) * spread;
                     ParticleEffect p = (i % 2 == 0) ? ParticleTypes.END_ROD : ParticleTypes.CRIT;
-                    mc.world.addParticle(p, x, y, z, 0, 0.008 * trails.speed(), 0);
+                    mc.world.addParticleClient(p, x, y, z, 0, 0.008 * trails.speed(), 0);
                 }
             }
         }
@@ -118,7 +118,7 @@ public final class VisualEffects {
                 double x = ring.x + Math.cos(a) * radius;
                 double z = ring.z + Math.sin(a) * radius;
                 ParticleEffect p = (i % 3 == 0) ? ParticleTypes.END_ROD : ParticleTypes.CRIT;
-                mc.world.addParticle(p, x, ring.y + progress * 0.025, z,
+                mc.world.addParticleClient(p, x, ring.y + progress * 0.025, z,
                         Math.cos(a) * 0.006, 0.002, Math.sin(a) * 0.006);
             }
         }
@@ -141,13 +141,13 @@ public final class VisualEffects {
         for (int i = 0; i < points; i++) {
             double a = phase + i * Math.PI * 2.0 / points;
             double yOffset = 0.42 + Math.sin(phase + i * 0.24) * 0.12;
-            mc.world.addParticle(main,
+            mc.world.addParticleClient(main,
                     target.getX() + Math.cos(a) * radius,
                     target.getY() + target.getHeight() * yOffset,
                     target.getZ() + Math.sin(a) * radius,
                     0, 0.008, 0);
             if (i % 3 == 0) {
-                mc.world.addParticle(ParticleTypes.CRIT,
+                mc.world.addParticleClient(ParticleTypes.CRIT,
                         target.getX() + Math.cos(a) * radius * 0.72,
                         target.getY() + target.getHeight() * 0.88,
                         target.getZ() + Math.sin(a) * radius * 0.72,
@@ -176,7 +176,7 @@ public final class VisualEffects {
                     double a = rotation + i * Math.PI * 2.0 / layerPoints;
                     double x = friend.getX() + Math.cos(a) * radius;
                     double z = friend.getZ() + Math.sin(a) * radius;
-                    mc.world.addParticle(layer % 2 == 0 ? ParticleTypes.END_ROD : ParticleTypes.CRIT,
+                    mc.world.addParticleClient(layer % 2 == 0 ? ParticleTypes.END_ROD : ParticleTypes.CRIT,
                             x, y, z, 0, 0.003, 0);
                 }
             }
@@ -202,11 +202,11 @@ public final class VisualEffects {
     private static void spawnStyle(MinecraftClient mc, Feature feature, double x, double y, double z,
                                    double vx, double vy, double vz) {
         if (feature.mode().equalsIgnoreCase("snow")) {
-            mc.world.addParticle(ParticleTypes.SNOWFLAKE, x, y, z, vx * .35, Math.abs(vy) * .25, vz * .35);
+            mc.world.addParticleClient(ParticleTypes.SNOWFLAKE, x, y, z, vx * .35, Math.abs(vy) * .25, vz * .35);
         } else {
             // A small two-particle sparkle reads more like a star than a single generic particle.
-            mc.world.addParticle(ParticleTypes.END_ROD, x, y, z, vx * .55, vy * .55, vz * .55);
-            if (RANDOM.nextBoolean()) mc.world.addParticle(ParticleTypes.CRIT, x, y, z, vx, vy, vz);
+            mc.world.addParticleClient(ParticleTypes.END_ROD, x, y, z, vx * .55, vy * .55, vz * .55);
+            if (RANDOM.nextBoolean()) mc.world.addParticleClient(ParticleTypes.CRIT, x, y, z, vx, vy, vz);
         }
     }
 
