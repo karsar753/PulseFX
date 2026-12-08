@@ -22,7 +22,7 @@ public final class PulseScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx, mouseX, mouseY, delta);
+        ctx.fill(0, 0, width, height, 0x99000000); // Затемнение без blur: предотвращает конфликт размытия в 1.21.10
         int x = width / 2 - 205, y = height / 2 - 150, w = 410, h = 300;
         int accent = accent();
         ctx.fill(x, y, x+w, y+h, 0xF018181D);
