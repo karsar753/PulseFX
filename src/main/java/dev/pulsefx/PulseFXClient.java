@@ -80,7 +80,7 @@ public final class PulseFXClient implements ClientModInitializer {
                         case "night" -> 18000L;
                         default -> 6000L;
                     };
-                    client.world.setTimeOfDay(localTime);
+                    client.world.setTime(client.world.getTime(), localTime, false);
                 }
             }
             var tape = FeatureManager.find("Tape Mouse").orElse(null);
