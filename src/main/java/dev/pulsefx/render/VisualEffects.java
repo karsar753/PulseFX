@@ -57,7 +57,7 @@ public final class VisualEffects {
         Feature jump = get("Jump Circle");
         if (jump != null && jump.enabled() && !wasOnGround && player.isOnGround()) {
             JUMP_RINGS.add(new JumpRing(player.getX(), player.getY() + 0.045, player.getZ(),
-                    Math.max(0.35, jump.size() * 1.45), Math.max(16, Math.min(64, (int) jump.amount()))));
+                    Math.max(0.35, jump.size() * 1.45), 32));
         }
         wasOnGround = player.isOnGround();
         updateJumpRings(mc);
@@ -66,7 +66,7 @@ public final class VisualEffects {
         if (world != null && world.enabled()
                 && tick - lastWorldParticleTick >= interval(world, 8)) {
             lastWorldParticleTick = tick;
-            int count = Math.max(1, Math.min(30, (int) world.amount()));
+            int count = Math.max(1, Math.min(35, (int) (world.amount() / 7.0)));
             for (int i = 0; i < count; i++) {
                 double a = RANDOM.nextDouble() * Math.PI * 2.0;
                 double r = 1.0 + RANDOM.nextDouble() * 4.5 * world.size();
@@ -101,12 +101,17 @@ public final class VisualEffects {
         updateChinaHat(mc, player);
     }
 
+    private static double jumpLifetimeTicks() {
+        Feature jump = get("Jump Circle");
+        return jump == null ? 60.0 : jump.amount() * 20.0;
+    }
+
     private static void updateJumpRings(MinecraftClient mc) {
         Iterator<JumpRing> iterator = JUMP_RINGS.iterator();
         while (iterator.hasNext()) {
             JumpRing ring = iterator.next();
             ring.age++;
-            double progress = ring.age / 14.0;
+            double progress = ring.age / Math.max(40.0, Math.min(100.0, jumpLifetimeTicks()));
             if (progress >= 1.0) {
                 iterator.remove();
                 continue;
@@ -117,7 +122,7 @@ public final class VisualEffects {
                 double a = i * Math.PI * 2.0 / points;
                 double x = ring.x + Math.cos(a) * radius;
                 double z = ring.z + Math.sin(a) * radius;
-                ParticleEffect p = (i % 3 == 0) ? ParticleTypes.END_ROD : ParticleTypes.CRIT;
+                ParticleEffect p = (i % 3 == 0) ? ParticleTypes.FLAME : ParticleTypes.LAVA;
                 mc.world.addParticleClient(p, x, ring.y + progress * 0.025, z,
                         Math.cos(a) * 0.006, 0.002, Math.sin(a) * 0.006);
             }
@@ -134,7 +139,7 @@ public final class VisualEffects {
         if (tick - lastTargetTick < interval(esp, 3)) return;
         lastTargetTick = tick;
 
-        int points = Math.max(10, Math.min(36, (int) esp.amount()));
+        int points = Math.max(10, Math.min(50, (int) (esp.amount() * 8)));
         double radius = Math.max(0.25, esp.size() * 0.72);
         double phase = tick * 0.075 * esp.speed();
         ParticleEffect main = esp.mode().equalsIgnoreCase("souls") ? ParticleTypes.SOUL : ParticleTypes.END_ROD;
@@ -147,7 +152,7 @@ public final class VisualEffects {
                     target.getZ() + Math.sin(a) * radius,
                     0, 0.008, 0);
             if (i % 3 == 0) {
-                mc.world.addParticleClient(ParticleTypes.CRIT,
+                mc.world.addParticleClient(esp.mode().equalsIgnoreCase("souls") ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.END_ROD,
                         target.getX() + Math.cos(a) * radius * 0.72,
                         target.getY() + target.getHeight() * 0.88,
                         target.getZ() + Math.sin(a) * radius * 0.72,
@@ -170,13 +175,13 @@ public final class VisualEffects {
             for (int layer = 0; layer < 4; layer++) {
                 double fraction = layer / 4.0;
                 double radius = baseRadius * (1.0 - fraction);
-                double y = baseY + fraction * 0.34 * hat.size();
+                double y = baseY + fraction * 0.34 * hat.thickness();
                 int layerPoints = Math.max(5, points - layer * 3);
                 for (int i = 0; i < layerPoints; i++) {
                     double a = rotation + i * Math.PI * 2.0 / layerPoints;
                     double x = friend.getX() + Math.cos(a) * radius;
                     double z = friend.getZ() + Math.sin(a) * radius;
-                    mc.world.addParticleClient(layer % 2 == 0 ? ParticleTypes.END_ROD : ParticleTypes.CRIT,
+                    mc.world.addParticleClient(layer % 2 == 0 ? ParticleTypes.BUBBLE : ParticleTypes.WATER,
                             x, y, z, 0, 0.003, 0);
                 }
             }
@@ -203,6 +208,8 @@ public final class VisualEffects {
                                    double vx, double vy, double vz) {
         if (feature.mode().equalsIgnoreCase("snow")) {
             mc.world.addParticleClient(ParticleTypes.SNOWFLAKE, x, y, z, vx * .35, Math.abs(vy) * .25, vz * .35);
+        } else if (feature.mode().equalsIgnoreCase("bubble")) {
+            mc.world.addParticleClient(ParticleTypes.BUBBLE, x, y, z, vx * .25, Math.abs(vy) * .6, vz * .25);
         } else {
             // A small two-particle sparkle reads more like a star than a single generic particle.
             mc.world.addParticleClient(ParticleTypes.END_ROD, x, y, z, vx * .55, vy * .55, vz * .55);
