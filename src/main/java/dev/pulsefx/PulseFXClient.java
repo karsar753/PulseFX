@@ -26,6 +26,7 @@ public final class PulseFXClient implements ClientModInitializer {
     private static KeyBinding menuKey;
     private static final Set<Integer> heldBinds = new HashSet<>();
     private static int tapeTicks;
+    private static boolean tapePressed;
     private static String appliedWorldTimeMode = "";
 
     @Override
@@ -82,10 +83,17 @@ public final class PulseFXClient implements ClientModInitializer {
 
             var tape = FeatureManager.find("Tape Mouse").orElse(null);
             if (tape == null || !tape.enabled() || client.player == null || client.currentScreen != null) {
+                client.options.attackKey.setPressed(false);
+                tapePressed = false;
                 tapeTicks = 0;
+            } else if (tapePressed) {
+                // Release after one tick so each interval produces a separate attack click.
+                client.options.attackKey.setPressed(false);
+                tapePressed = false;
             } else if (++tapeTicks >= tape.intervalTicks()) {
                 tapeTicks = 0;
-                client.doAttack();
+                client.options.attackKey.setPressed(true);
+                tapePressed = true;
             }
             while (menuKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new PulseScreen());
