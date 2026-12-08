@@ -1,0 +1,37 @@
+
+name: Build PulseFX
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'PulseFX-v0.5.0-menu-hit-sounds.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip -q PulseFX-v0.5.0-menu-hit-sounds.zip -d project
+
+      - name: Build mod
+        working-directory: project
+        run: gradle build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PulseFX-build
+          path: project/build/libs/*.jar
