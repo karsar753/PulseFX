@@ -219,9 +219,14 @@ public final class PulseScreen extends Screen {
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
-        if (button == 0 && selected != null) { updateSlider(mx, my); return true; }
-        return super.mouseDragged(mx, my, button, dx, dy);
+    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+        double mx = click.x();
+        double my = click.y();
+        if (click.button() == 0 && selected != null) {
+            updateSlider(mx, my);
+            return true;
+        }
+        return super.mouseDragged(click, deltaX, deltaY);
     }
 
     @Override
