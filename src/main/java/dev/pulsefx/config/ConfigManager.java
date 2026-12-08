@@ -15,12 +15,10 @@ import java.util.List;
 
 public final class ConfigManager {
     private static final File FILE = FabricLoader.getInstance().getConfigDir().resolve("pulsefx.json").toFile();
-    public static String theme = "Красно-чёрная";
     private ConfigManager() {}
 
     public static void save() {
         JsonObject root = new JsonObject();
-        root.addProperty("theme", theme);
         root.addProperty("hudX", PulseHud.x());
         root.addProperty("hudY", PulseHud.y());
         JsonObject features = new JsonObject();
@@ -95,7 +93,6 @@ public final class ConfigManager {
         if (!FILE.exists()) return;
         try (Reader r = new InputStreamReader(new FileInputStream(FILE), StandardCharsets.UTF_8)) {
             JsonObject root = JsonParser.parseReader(r).getAsJsonObject();
-            if (root.has("theme")) theme = root.get("theme").getAsString();
             if (root.has("hudX") && root.has("hudY")) PulseHud.setPosition(root.get("hudX").getAsInt(), root.get("hudY").getAsInt());
             if (root.has("friends") && root.get("friends").isJsonArray()) {
                 java.util.List<String> names = new java.util.ArrayList<>();
@@ -120,10 +117,10 @@ public final class ConfigManager {
                 if (item.has("showName")) f.setShowName(item.get("showName").getAsBoolean());
                 if (item.has("showTarget")) f.setShowTarget(item.get("showTarget").getAsBoolean());
             }
-            FeatureManager.find("Target ESP").ifPresent(f -> { f.setAmount(Math.max(1, Math.min(5, f.amount()))); f.setSpeed(Math.max(1, Math.min(10, f.speed()))); });
-            FeatureManager.find("China Hat").ifPresent(f -> { f.setSize(Math.max(1, Math.min(3, f.size()))); f.setThickness(Math.max(1, Math.min(5, f.thickness()))); });
-            FeatureManager.find("Jump Circle").ifPresent(f -> { f.setSize(Math.max(1, Math.min(3, f.size()))); f.setAmount(Math.max(2, Math.min(5, f.amount()))); });
-            FeatureManager.find("World Particle").ifPresent(f -> { f.setAmount(Math.max(25, Math.min(250, f.amount()))); f.setSpeed(Math.max(1, Math.min(10, f.speed()))); });
+            FeatureManager.find("Target ESP").ifPresent(f -> { f.setAmount(Math.max(1, Math.min(5, f.amount()))); f.setSpeed(Math.max(1, Math.min(8, f.speed()))); });
+            FeatureManager.find("China Hat").ifPresent(f -> f.setSize(Math.max(0.5, Math.min(2.5, f.size()))));
+            FeatureManager.find("Jump Circle").ifPresent(f -> { f.setSize(Math.max(0.5, Math.min(2.5, f.size()))); f.setAmount(Math.max(2, Math.min(5, f.amount()))); });
+            FeatureManager.find("World Particle").ifPresent(f -> { f.setAmount(Math.max(1, Math.min(70, f.amount()))); f.setSpeed(Math.max(1, Math.min(8, f.speed()))); });
         } catch (Exception e) { System.err.println("[PulseFX] Config load failed: " + e.getMessage()); }
     }
 }
