@@ -9,117 +9,81 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
 
 public final class ConfigManager {
-
     private static final File FILE = FabricLoader.getInstance()
             .getConfigDir()
             .resolve("pulsefx.json")
             .toFile();
 
-    private static final Gson GSON = new GsonBuilder()
-            .setPrettyPrinting()
-            .create();
+    public static String theme = "Красно-чёрная";
 
-    private ConfigManager() {
-    }
+    private ConfigManager() {}
 
     public static void save() {
         JsonObject root = new JsonObject();
 
-        // HUD positions
+        root.addProperty("theme", theme);
         root.addProperty("hudX", PulseHud.x());
         root.addProperty("hudY", PulseHud.y());
 
-        root.addProperty("targetX", PulseHud.targetX());
-        root.addProperty("targetY", PulseHud.targetY());
-
-        root.addProperty("effectsX", PulseHud.effectsX());
-        root.addProperty("effectsY", PulseHud.effectsY());
-
-        root.addProperty("cooldownX", PulseHud.cooldownX());
-        root.addProperty("cooldownY", PulseHud.cooldownY());
-
-        // Features
         JsonObject features = new JsonObject();
 
-        for (Feature feature : FeatureManager.all()) {
+        for (Feature f : FeatureManager.all()) {
             JsonObject item = new JsonObject();
 
-            item.addProperty("enabled", feature.enabled());
-            item.addProperty("keyCode", feature.keyCode());
+            item.addProperty("enabled", f.enabled());
+            item.addProperty("keyCode", f.keyCode());
+            item.addProperty("size", f.size());
+            item.addProperty("speed", f.speed());
+            item.addProperty("amount", f.amount());
+            item.addProperty("thickness", f.thickness());
+            item.addProperty("mode", f.mode());
+            item.addProperty("intervalTicks", f.intervalTicks());
+            item.addProperty("showFps", f.showFps());
+            item.addProperty("showPing", f.showPing());
+            item.addProperty("showName", f.showName());
 
-            item.addProperty("size", feature.size());
-            item.addProperty("speed", feature.speed());
-            item.addProperty("amount", feature.amount());
-            item.addProperty("thickness", feature.thickness());
-
-            item.addProperty("mode", feature.mode());
-            item.addProperty("intervalTicks", feature.intervalTicks());
-
-            item.addProperty("showFps", feature.showFps());
-            item.addProperty("showPing", feature.showPing());
-            item.addProperty("showName", feature.showName());
-            item.addProperty("showTarget", feature.showTarget());
-            item.addProperty("showMskTime", feature.showMskTime());
-
-            features.add(feature.name(), item);
+            features.add(f.name(), item);
         }
 
         root.add("features", features);
 
-        // Friends
         JsonArray friends = new JsonArray();
-
         for (String friend : FriendsManager.all()) {
             friends.add(friend);
         }
-
         root.add("friends", friends);
 
-        // Write configuration
-        try {
-            File parent = FILE.getParentFile();
+        FILE.getParentFile().mkdirs();
 
-            if (parent != null && !parent.exists()) {
-                parent.mkdirs();
-            }
-
-            try (Writer writer = new OutputStreamWriter(
-                    new FileOutputStream(FILE),
-                    StandardCharsets.UTF_8
-            )) {
-                GSON.toJson(root, writer);
-            }
+        try (Writer writer = new OutputStreamWriter(
+                new FileOutputStream(FILE),
+                StandardCharsets.UTF_8
+        )) {
+            new GsonBuilder()
+                    .setPrettyPrinting()
+                    .create()
+                    .toJson(root, writer);
 
         } catch (IOException e) {
-            System.err.println(
-                    "[PulseFX] Config save failed: " + e.getMessage()
-            );
+            System.err.println("[PulseFX] Config save failed: " + e.getMessage());
         }
     }
 
     public static void load() {
-        if (!FILE.exists()) {
-            return;
-        }
+        if (!FILE.exists()) return;
 
         try (Reader reader = new InputStreamReader(
                 new FileInputStream(FILE),
                 StandardCharsets.UTF_8
         )) {
+            JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
 
-            JsonElement parsed = JsonParser.parseReader(reader);
-
-            if (!parsed.isJsonObject()) {
-                return;
+            if (root.has("theme")) {
+                theme = root.get("theme").getAsString();
             }
 
-            JsonObject root = parsed.getAsJsonObject();
-
-            // HUD positions
             if (root.has("hudX") && root.has("hudY")) {
                 PulseHud.setPosition(
                         root.get("hudX").getAsInt(),
@@ -127,36 +91,11 @@ public final class ConfigManager {
                 );
             }
 
-            if (root.has("targetX") && root.has("targetY")) {
-                PulseHud.setTargetPosition(
-                        root.get("targetX").getAsInt(),
-                        root.get("targetY").getAsInt()
-                );
-            }
-
-            if (root.has("effectsX") && root.has("effectsY")) {
-                PulseHud.setEffectsPosition(
-                        root.get("effectsX").getAsInt(),
-                        root.get("effectsY").getAsInt()
-                );
-            }
-
-            if (root.has("cooldownX") && root.has("cooldownY")) {
-                PulseHud.setCooldownPosition(
-                        root.get("cooldownX").getAsInt(),
-                        root.get("cooldownY").getAsInt()
-                );
-            }
-
-            // Friends
-            if (root.has("friends")
-                    && root.get("friends").isJsonArray()) {
-
-                List<String> names = new ArrayList<>();
+            if (root.has("friends") && root.get("friends").isJsonArray()) {
+                java.util.List<String> names = new java.util.ArrayList<>();
 
                 for (JsonElement element : root.getAsJsonArray("friends")) {
-                    if (element.isJsonPrimitive()
-                            && element.getAsJsonPrimitive().isString()) {
+                    if (element.isJsonPrimitive()) {
                         names.add(element.getAsString());
                     }
                 }
@@ -164,110 +103,66 @@ public final class ConfigManager {
                 FriendsManager.replaceWith(names);
             }
 
-            // Features
-            if (!root.has("features")
-                    || !root.get("features").isJsonObject()) {
-                return;
-            }
+            if (!root.has("features")) return;
 
             JsonObject features = root.getAsJsonObject("features");
 
-            for (Feature feature : FeatureManager.all()) {
-                if (!features.has(feature.name())) {
-                    continue;
-                }
+            for (Feature f : FeatureManager.all()) {
+                if (!features.has(f.name())) continue;
 
-                JsonElement element = features.get(feature.name());
+                JsonObject item = features.getAsJsonObject(f.name());
 
-                if (!element.isJsonObject()) {
-                    continue;
-                }
+                if (item.has("enabled"))
+                    f.setEnabled(item.get("enabled").getAsBoolean());
 
-                JsonObject item = element.getAsJsonObject();
+                if (item.has("keyCode"))
+                    f.setKeyCode(item.get("keyCode").getAsInt());
 
-                if (item.has("enabled")) {
-                    feature.setEnabled(
-                            item.get("enabled").getAsBoolean()
-                    );
-                }
+                if (item.has("size"))
+                    f.setSize(item.get("size").getAsDouble());
 
-                if (item.has("keyCode")) {
-                    feature.setKeyCode(
-                            item.get("keyCode").getAsInt()
-                    );
-                }
+                if (item.has("speed"))
+                    f.setSpeed(item.get("speed").getAsDouble());
 
-                if (item.has("size")) {
-                    feature.setSize(
-                            item.get("size").getAsDouble()
-                    );
-                }
+                if (item.has("amount"))
+                    f.setAmount(item.get("amount").getAsDouble());
 
-                if (item.has("speed")) {
-                    feature.setSpeed(
-                            item.get("speed").getAsDouble()
-                    );
-                }
+                if (item.has("thickness"))
+                    f.setThickness(item.get("thickness").getAsDouble());
 
-                if (item.has("amount")) {
-                    feature.setAmount(
-                            item.get("amount").getAsDouble()
-                    );
-                }
+                if (item.has("mode"))
+                    f.setMode(item.get("mode").getAsString());
 
-                if (item.has("thickness")) {
-                    feature.setThickness(
-                            item.get("thickness").getAsDouble()
-                    );
-                }
+                if (item.has("intervalTicks"))
+                    f.setIntervalTicks(item.get("intervalTicks").getAsInt());
 
-                if (item.has("mode")) {
-                    feature.setMode(
-                            item.get("mode").getAsString()
-                    );
-                }
+                if (item.has("showFps"))
+                    f.setShowFps(item.get("showFps").getAsBoolean());
 
-                if (item.has("intervalTicks")) {
-                    feature.setIntervalTicks(
-                            item.get("intervalTicks").getAsInt()
-                    );
-                }
+                if (item.has("showPing"))
+                    f.setShowPing(item.get("showPing").getAsBoolean());
 
-                if (item.has("showFps")) {
-                    feature.setShowFps(
-                            item.get("showFps").getAsBoolean()
-                    );
-                }
-
-                if (item.has("showPing")) {
-                    feature.setShowPing(
-                            item.get("showPing").getAsBoolean()
-                    );
-                }
-
-                if (item.has("showName")) {
-                    feature.setShowName(
-                            item.get("showName").getAsBoolean()
-                    );
-                }
-
-                if (item.has("showTarget")) {
-                    feature.setShowTarget(
-                            item.get("showTarget").getAsBoolean()
-                    );
-                }
-
-                if (item.has("showMskTime")) {
-                    feature.setShowMskTime(
-                            item.get("showMskTime").getAsBoolean()
-                    );
-                }
+                if (item.has("showName"))
+                    f.setShowName(item.get("showName").getAsBoolean());
             }
 
+            FeatureManager.find("Target ESP").ifPresent(f -> {
+                f.setAmount(Math.max(1, Math.min(5, f.amount())));
+                f.setSpeed(Math.max(1, Math.min(10, f.speed())));
+            });
+
+            FeatureManager.find("Jump Circle").ifPresent(f -> {
+                f.setSize(Math.max(1, Math.min(3, f.size())));
+                f.setAmount(Math.max(2, Math.min(5, f.amount())));
+            });
+
+            FeatureManager.find("World Particle").ifPresent(f -> {
+                f.setAmount(Math.max(25, Math.min(250, f.amount())));
+                f.setSpeed(Math.max(1, Math.min(10, f.speed())));
+            });
+
         } catch (Exception e) {
-            System.err.println(
-                    "[PulseFX] Config load failed: " + e.getMessage()
-            );
+            System.err.println("[PulseFX] Config load failed: " + e.getMessage());
         }
     }
 }
