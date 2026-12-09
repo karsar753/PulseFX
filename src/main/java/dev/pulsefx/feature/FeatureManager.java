@@ -47,6 +47,18 @@ public final class FeatureManager {
                 "Локальный список друзей. Команды: /pulsefx friend add|remove|list.",
                 "RENDER");
 
+        add("Target Info",
+                "Показывает имя и здоровье выбранной цели.",
+                "RENDER");
+
+        add("Item Cooldown",
+                "Показывает перезарядку предметов и атаки.",
+                "RENDER");
+
+        add("Potions List",
+                "Показывает активные эффекты игрока и их время.",
+                "RENDER");
+
         find("Target ESP").ifPresent(f -> {
             f.setMode("souls");
             f.setAmount(2.0);
@@ -71,6 +83,7 @@ public final class FeatureManager {
             f.setMode("snow");
             f.setAmount(24);
             f.setSpeed(1.0);
+            f.setSize(2.0);
         });
     }
 
