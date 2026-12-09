@@ -7,7 +7,7 @@ public final class Feature {
     private double size = 1.0, speed = 1.0, amount = 12.0, thickness = 1.0;
     private String mode = "stars";
     private int intervalTicks = 10;
-    private boolean showFps = true, showPing = true, showName = true, showTarget = true;
+    private boolean showFps = true, showPing = true, showName = true, showTarget = true, showMskTime = true;
 
     public Feature(String name, String description, String category) {
         this.name = name; this.description = description; this.category = category;
@@ -40,6 +40,8 @@ public final class Feature {
     public void setShowName(boolean value) { showName = value; }
     public boolean showTarget() { return showTarget; }
     public void setShowTarget(boolean value) { showTarget = value; }
+    public boolean showMskTime() { return showMskTime; }
+    public void setShowMskTime(boolean value) { showMskTime = value; }
     private static double clamp(double v, double min, double max) {
         return Math.max(min, Math.min(max, v));
     }
