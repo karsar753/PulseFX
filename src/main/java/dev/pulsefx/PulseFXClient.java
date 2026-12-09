@@ -6,6 +6,7 @@ import dev.pulsefx.feature.FeatureManager;
 import dev.pulsefx.gui.PulseScreen;
 import dev.pulsefx.hud.PulseHud;
 import dev.pulsefx.render.VisualEffects;
+import dev.pulsefx.render.RenderWindows;
 import dev.pulsefx.friends.FriendsManager;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -42,6 +43,7 @@ public final class PulseFXClient implements ClientModInitializer {
         FeatureManager.registerDefaults();
         ConfigManager.load();
         VisualEffects.register();
+        RenderWindows.register();
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(
