@@ -2,9 +2,7 @@
 package dev.pulsefx.feature;
 
 public final class Feature {
-    private final String name;
-    private final String description;
-    private final String category;
+    private final String name, description, category;
 
     private boolean enabled;
     private int keyCode;
@@ -13,7 +11,6 @@ public final class Feature {
     private double speed = 1.0;
     private double amount = 12.0;
     private double thickness = 1.0;
-    private double windowScale = 1.0;
 
     private String mode = "snow";
     private int intervalTicks = 10;
@@ -21,6 +18,7 @@ public final class Feature {
     private boolean showFps = true;
     private boolean showPing = true;
     private boolean showName = true;
+    private boolean onlineList;
 
     public Feature(String name, String description, String category) {
         this.name = name;
@@ -65,7 +63,7 @@ public final class Feature {
     }
 
     public void setSize(double value) {
-        size = clamp(value, 0.1, 5.0);
+        size = clamp(value, 0.1, 10.0);
     }
 
     public double speed() {
@@ -81,7 +79,7 @@ public final class Feature {
     }
 
     public void setAmount(double value) {
-        amount = clamp(value, 1.0, 250.0);
+        amount = clamp(value, 1, 250);
     }
 
     public double thickness() {
@@ -89,15 +87,7 @@ public final class Feature {
     }
 
     public void setThickness(double value) {
-        thickness = clamp(value, 0.5, 5.0);
-    }
-
-    public double windowScale() {
-        return windowScale;
-    }
-
-    public void setWindowScale(double value) {
-        windowScale = clamp(value, 0.5, 2.0);
+        thickness = clamp(value, 0.5, 5);
     }
 
     public String mode() {
@@ -105,7 +95,7 @@ public final class Feature {
     }
 
     public void setMode(String value) {
-        mode = value == null ? "snow" : value;
+        mode = value;
     }
 
     public int intervalTicks() {
@@ -140,7 +130,15 @@ public final class Feature {
         showName = value;
     }
 
-    private static double clamp(double value, double min, double max) {
-        return Math.max(min, Math.min(max, value));
+    public boolean onlineList() {
+        return onlineList;
+    }
+
+    public void setOnlineList(boolean value) {
+        onlineList = value;
+    }
+
+    private static double clamp(double v, double min, double max) {
+        return Math.max(min, Math.min(max, v));
     }
 }
