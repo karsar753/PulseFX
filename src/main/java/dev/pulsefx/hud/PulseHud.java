@@ -135,6 +135,9 @@ public final class PulseHud {
                 lines.add("FPS: " + mc.getCurrentFps());
             }
 
+            // Пустая строка в HUD
+            lines.add("");
+
             int x = hudX;
             int y = hudY;
             int width = 190;
