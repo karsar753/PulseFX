@@ -6,6 +6,7 @@ import dev.pulsefx.config.ConfigManager;
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
 import dev.pulsefx.render.PulseColors;
+import dev.pulsefx.render.PulseDraw;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.input.KeyInput;
@@ -74,7 +75,7 @@ public final class PulseScreen extends Screen {
         int x = left(), y = top(), a = accent();
 
         ctx.fill(0, 0, width, height, 0x99000000);
-        ctx.fill(x, y, x + WW, y + WH, 0xF0141419);
+        PulseDraw.rounded(ctx, x, y, WW, WH, 12, 0xF0141419);
         ctx.fill(x, y, x + WW, y + 3, a);
         ctx.fill(x, y + 3, x + 126, y + WH, 0xFF101014);
 
@@ -89,10 +90,10 @@ public final class PulseScreen extends Screen {
             boolean active = activeCategory.equals(CATEGORIES[i]);
 
             if (active) {
-                ctx.fill(x + 10, by - 7, x + 116, by + 25, a);
+                PulseDraw.rounded(ctx, x + 10, by - 7, 106, 32, 7, a);
             } else if (mx >= x + 10 && mx <= x + 116
                     && my >= by - 7 && my <= by + 25) {
-                ctx.fill(x + 10, by - 7, x + 116, by + 25, 0xFF292930);
+                PulseDraw.rounded(ctx, x + 10, by - 7, 106, 32, 7, 0xFF292930);
             }
 
             ctx.drawTextWithShadow(textRenderer, Text.literal(CATEGORIES[i]),
@@ -139,7 +140,7 @@ public final class PulseScreen extends Screen {
             boolean hover = mx >= rx && mx <= rx + colW
                     && my >= ry && my <= ry + 43;
 
-            ctx.fill(rx, ry, rx + colW, ry + 43,
+            PulseDraw.rounded(ctx, rx, ry, colW, 43, 7,
                     selected == f ? 0xFF303039
                             : hover ? 0xFF292930 : 0xFF202026);
 
@@ -164,12 +165,11 @@ public final class PulseScreen extends Screen {
             int sx = rx + colW - 42;
             int sy = ry + 12;
 
-            ctx.fill(sx, sy, sx + 30, sy + 16,
+            PulseDraw.rounded(ctx, sx, sy, 30, 16, 8,
                     f.enabled() ? a : 0xFF55555E);
 
-            ctx.fill(sx + (f.enabled() ? 17 : 2), sy + 2,
-                    sx + (f.enabled() ? 28 : 13), sy + 14,
-                    0xFFFFFFFF);
+            PulseDraw.rounded(ctx, sx + (f.enabled() ? 17 : 2), sy + 2,
+                    11, 12, 6, 0xFFFFFFFF);
         }
 
         if (features.isEmpty()) {
@@ -185,7 +185,8 @@ public final class PulseScreen extends Screen {
                 drawFriends(ctx, x + 545, y + 76, a);
             } else if (selected.name().equals("HUD")) {
                 drawHudSettings(ctx, x + 545, y + 76, a, selected);
-            } else {
+            } else if (!java.util.Set.of("No Fire", "Target Info",
+                    "Item Cooldown", "Potions List").contains(selected.name())) {
                 drawSettings(ctx, x + 545, y + 76, selected, a);
             }
         }
@@ -205,7 +206,7 @@ public final class PulseScreen extends Screen {
 
     private void drawHudSettings(DrawContext ctx, int px, int py,
                                  int a, Feature f) {
-        ctx.fill(px, py, px + 222, py + 300, 0xFF19191F);
+        PulseDraw.rounded(ctx, px, py, 222, 300, 8, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
 
         ctx.drawTextWithShadow(textRenderer,
@@ -226,7 +227,7 @@ public final class PulseScreen extends Screen {
         for (int i = 0; i < labels.length; i++) {
             int yy = py + 58 + i * 35;
 
-            ctx.fill(px + 10, yy, px + 212, yy + 27, 0xFF292930);
+            PulseDraw.rounded(ctx, px + 10, yy, 202, 27, 5, 0xFF292930);
 
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal(labels[i]),
@@ -247,7 +248,7 @@ public final class PulseScreen extends Screen {
     }
 
     private void drawFriends(DrawContext ctx, int px, int py, int a) {
-        ctx.fill(px, py, px + 222, py + 300, 0xFF19191F);
+        PulseDraw.rounded(ctx, px, py, 222, 300, 8, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
 
         ctx.drawTextWithShadow(textRenderer,
@@ -255,20 +256,25 @@ public final class PulseScreen extends Screen {
                 px + 12, py + 12, a);
 
         ctx.drawTextWithShadow(textRenderer,
+                Text.literal("Онлайн лист: " + (FeatureManager.find("Friends")
+                        .map(Feature::onlineList).orElse(false) ? "ВКЛ" : "ВЫКЛ") + " [клик]"),
+                px + 12, py + 34, a);
+
+        ctx.drawTextWithShadow(textRenderer,
                 Text.literal("Команды в чате:"),
-                px + 12, py + 34, 0xFFCCCCD2);
+                px + 12, py + 56, 0xFFCCCCD2);
 
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("/pulsefx friend add ник"),
-                px + 12, py + 51, 0xFFFFFFFF);
+                px + 12, py + 73, 0xFFFFFFFF);
 
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("/pulsefx friend remove ник"),
-                px + 12, py + 68, 0xFFFFFFFF);
+                px + 12, py + 90, 0xFFFFFFFF);
 
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("/pulsefx friend list"),
-                px + 12, py + 85, 0xFFFFFFFF);
+                px + 12, py + 107, 0xFFFFFFFF);
 
         int i = 0;
 
@@ -277,24 +283,33 @@ public final class PulseScreen extends Screen {
 
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal("• " + friend),
-                    px + 12, py + 111 + i * 18, 0xFF8DE28D);
+                    px + 12, py + 133 + i * 18, 0xFF8DE28D);
 
             i++;
         }
     }
 
     private boolean hasModeSelector(Feature f) {
-        return switch (f.name()) {
-            case "Target ESP", "Client Color" -> true;
-            default -> false;
-        };
+        return f.name().equals("Client Color");
     }
 
     private String modeLabel(Feature f) {
-        if (f.name().equals("Target ESP")) {
-            return f.mode().equalsIgnoreCase("scanner") ? "Scanner" : "Souls";
+        if (f.name().equals("Client Color")) {
+            return switch (f.mode().toLowerCase(Locale.ROOT)) {
+                case "red" -> "Красный";
+                case "blue" -> "Синий";
+                case "yellow" -> "Жёлтый";
+                case "acid" -> "Кислотный";
+                case "white" -> "Белый";
+                case "black" -> "Чёрный";
+                case "burgundy" -> "Бордовый";
+                case "orange" -> "Оранжевый";
+                case "ocean" -> "Морской";
+                case "cyan" -> "Бирюзовый";
+                case "beige" -> "Бежевый";
+                default -> "Красный";
+            };
         }
-
         return f.mode();
     }
 
@@ -314,70 +329,63 @@ public final class PulseScreen extends Screen {
         };
     }
 
+    private int[] settingOffsets(Feature f) {
+        return switch (f.name()) {
+            case "Target ESP" -> new int[]{78, 172};
+            case "No Fire", "Target Info", "Item Cooldown", "Potions List" ->
+                    new int[0];
+            default -> new int[]{78, 125, 172};
+        };
+    }
+
+    private String[] settingLabels(Feature f) {
+        return switch (f.name()) {
+            case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
+            case "Attack Particle" -> new String[]{"Разброс", "Скорость частиц", "Кол-во частиц"};
+            case "World Particle" -> new String[]{"Расстояние", "Скорость появления", "Кол-во частиц"};
+            case "Jump Circle" -> new String[]{"Размер круга", "Скорость частиц", "Время жизни (сек)"};
+            case "China Hat" -> new String[]{"Размер", "Высота", "Кол-во частиц"};
+            default -> new String[]{"Размер", "Скорость", "Количество"};
+        };
+    }
+
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
-        ctx.fill(px, py, px + 222, py + 300, 0xFF19191F);
+        PulseDraw.rounded(ctx, px, py, 222, 300, 8, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("НАСТРОЙКИ"),
+        ctx.drawTextWithShadow(textRenderer, Text.literal("НАСТРОЙКИ"),
                 px + 12, py + 12, a);
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal(f.name()),
+        ctx.drawTextWithShadow(textRenderer, Text.literal(f.name()),
                 px + 12, py + 30, 0xFFFFFFFF);
 
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal(f.enabled() ? "Включено" : "Выключено"),
-                px + 12, py + 47,
-                f.enabled() ? 0xFF8DE28D : 0xFFAAAAAA);
-
-        boolean chinaHat = f.name().equals("China Hat");
-
-        double sizeMin = (f.name().equals("Jump Circle") || chinaHat) ? 1 : 0.1;
-        double sizeMax = (f.name().equals("Jump Circle") || chinaHat) ? 3 : 5;
-
-        double speedMin = 1;
-        double speedMax = chinaHat ? 5
-                : (f.name().equals("Target ESP")
-                || f.name().equals("World Particle")) ? 10 : 5;
-
-        double amountMin = chinaHat ? 10
-                : f.name().equals("World Particle") ? 25
-                : f.name().equals("Jump Circle") ? 2 : 1;
-
-        double amountMax = chinaHat ? 40
-                : f.name().equals("World Particle") ? 250
-                : f.name().equals("Jump Circle") ? 5
-                : f.name().equals("Target ESP") ? 5 : 100;
-
-        String sizeLabel = chinaHat ? "Размер" : "Размер";
-        String speedLabel = chinaHat ? "Высота" : "Скорость";
-        String amountLabel = chinaHat ? "Кол-во частиц"
-                : f.name().equals("Jump Circle")
-                ? "Время жизни (сек)"
-                : f.name().equals("Target ESP") ? "Призраки" : "Количество";
-
-        slider(ctx, px, py + 78, sizeLabel,
-                f.size(), sizeMin, sizeMax, a);
-
-        slider(ctx, px, py + 125, speedLabel,
-                f.speed(), speedMin, speedMax, a);
-
-        slider(ctx, px, py + 172, amountLabel,
-                f.amount(), amountMin, amountMax, a);
-
-        if (!chinaHat) {
-            slider(ctx, px, py + 219, "Толщина",
-                    f.thickness(), 1, 5, a);
-        }
-
-        if (hasModeSelector(f)) {
+        if (f.name().equals("Client Color")) {
             ctx.drawTextWithShadow(textRenderer,
-                    Text.literal("Режим: " + modeLabel(f) + " [клик]"),
-                    px + 12, py + 270, 0xFFCCCCD2);
+                    Text.literal("Цвет клиента: " + modeLabel(f) + "  [клик]"),
+                    px + 12, py + 82, 0xFFE0E0E5);
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal("Выбери цвет оформления PulseFX"),
+                    px + 12, py + 105, 0xFF85858D);
+            return;
         }
 
+        int[] offsets = settingOffsets(f);
+        String[] labels = settingLabels(f);
+        for (int i = 0; i < offsets.length; i++) {
+            double value = switch (f.name()) {
+                case "Target ESP" -> i == 0 ? f.size() : f.amount();
+                default -> i == 0 ? f.size() : i == 1 ? f.speed() : f.amount();
+            };
+            double min = i == 0 ? ((f.name().equals("Jump Circle") || f.name().equals("China Hat")) ? 1 : 0.1)
+                    : f.name().equals("World Particle") && i == 2 ? 25
+                    : f.name().equals("Jump Circle") && i == 2 ? 2
+                    : f.name().equals("China Hat") && i == 2 ? 10 : 1;
+            double max = i == 0 ? ((f.name().equals("Jump Circle") || f.name().equals("China Hat")) ? 3 : 10)
+                    : f.name().equals("World Particle") && i == 2 ? 250
+                    : f.name().equals("Jump Circle") && i == 2 ? 5
+                    : f.name().equals("China Hat") && i == 2 ? 40
+                    : f.name().equals("Target ESP") && i == 1 ? 5 : 10;
+            slider(ctx, px, py + offsets[i], labels[i], value, min, max, a);
+        }
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("СКМ по функции: бинд"),
                 px + 12, py + 286, 0xFF85858D);
@@ -395,68 +403,44 @@ public final class PulseScreen extends Screen {
                         + String.format(Locale.ROOT, "%.1f", value)),
                 px + 12, py + 5, 0xFFE0E0E5);
 
-        ctx.fill(bx, by, bx + bw, by + 5, 0xFF45454E);
+        PulseDraw.rounded(ctx, bx, by, bw, 5, 3, 0xFF45454E);
 
         int fw = (int) (bw * Math.max(0,
                 Math.min(1, (value - min) / (max - min))));
 
-        ctx.fill(bx, by, bx + fw, by + 5, a);
+        PulseDraw.rounded(ctx, bx, by, Math.max(1, fw), 5, 3, a);
         ctx.fill(bx + fw - 4, by - 3,
                 bx + fw + 4, by + 8, 0xFFFFFFFF);
     }
 
     private void updateSlider(double mx, double my) {
         if (selected == null) return;
-
         int px = left() + 545;
         int py = top() + 76;
-
-        int[] offsets = selected.name().equals("China Hat")
-                ? new int[]{78, 125, 172}
-                : new int[]{78, 125, 172, 219};
-
+        int[] offsets = settingOffsets(selected);
         for (int i = 0; i < offsets.length; i++) {
             int by = py + offsets[i] + 24;
-
-            if (my >= by - 7 && my <= by + 10) {
-                double r = Math.max(0,
-                        Math.min(1, (mx - (px + 12)) / 196.0));
-
-                boolean chinaHat = selected.name().equals("China Hat");
-
-                double sizeMin = (selected.name().equals("Jump Circle") || chinaHat) ? 1 : 0.1;
-                double sizeMax = (selected.name().equals("Jump Circle") || chinaHat) ? 3 : 5;
-
-                double speedMax = chinaHat ? 5
-                        : (selected.name().equals("Target ESP")
-                        || selected.name().equals("World Particle")) ? 10 : 5;
-
-                double amountMin = chinaHat ? 10
-                        : selected.name().equals("World Particle") ? 25
-                        : selected.name().equals("Jump Circle") ? 2 : 1;
-
-                double amountMax = chinaHat ? 40
-                        : selected.name().equals("World Particle") ? 250
-                        : selected.name().equals("Jump Circle") ? 5
-                        : selected.name().equals("Target ESP") ? 5 : 100;
-
-                switch (i) {
-                    case 0 -> selected.setSize(
-                            sizeMin + r * (sizeMax - sizeMin));
-
-                    case 1 -> selected.setSpeed(
-                            1 + r * (speedMax - 1));
-
-                    case 2 -> selected.setAmount(
-                            amountMin + r * (amountMax - amountMin));
-
-                    case 3 -> selected.setThickness(
-                            1 + r * 4);
-                }
-
-                ConfigManager.save();
-                return;
+            if (my < by - 7 || my > by + 10) continue;
+            double r = Math.max(0, Math.min(1, (mx - (px + 12)) / 196.0));
+            double min = i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 1 : 0.1)
+                    : selected.name().equals("World Particle") && i == 2 ? 25
+                    : selected.name().equals("Jump Circle") && i == 2 ? 2
+                    : selected.name().equals("China Hat") && i == 2 ? 10 : 1;
+            double max = i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 3 : 10)
+                    : selected.name().equals("World Particle") && i == 2 ? 250
+                    : selected.name().equals("Jump Circle") && i == 2 ? 5
+                    : selected.name().equals("China Hat") && i == 2 ? 40
+                    : selected.name().equals("Target ESP") && i == 1 ? 5 : 10;
+            double value = min + r * (max - min);
+            if (selected.name().equals("Target ESP")) {
+                if (i == 0) selected.setSize(value); else selected.setAmount(value);
+            } else {
+                if (i == 0) selected.setSize(value);
+                else if (i == 1) selected.setSpeed(value);
+                else selected.setAmount(value);
             }
+            ConfigManager.save();
+            return;
         }
     }
 
@@ -528,6 +512,18 @@ public final class PulseScreen extends Screen {
         }
 
         if (button == 0 && selected != null
+                && selected.name().equals("Friends")
+                && inSettings(mx, my)) {
+            int px = x + 545;
+            int py = y + 76;
+            if (my >= py + 25 && my <= py + 52) {
+                selected.setOnlineList(!selected.onlineList());
+                ConfigManager.save();
+            }
+            return true;
+        }
+
+        if (button == 0 && selected != null
                 && selected.name().equals("HUD")
                 && inSettings(mx, my)) {
 
@@ -557,9 +553,7 @@ public final class PulseScreen extends Screen {
             int px = x + 545;
             int py = y + 76;
 
-            int[] sliderOffsets = selected.name().equals("China Hat")
-                    ? new int[]{78, 125, 172}
-                    : new int[]{78, 125, 172, 219};
+            int[] sliderOffsets = settingOffsets(selected);
             for (int off : sliderOffsets) {
                 int by = py + off + 24;
 
@@ -570,20 +564,9 @@ public final class PulseScreen extends Screen {
                 }
             }
 
-            if (my >= py + 263 && my <= py + 294) {
-                switch (selected.name()) {
-                    case "Target ESP" ->
-                            selected.setMode(selected.mode()
-                                    .equalsIgnoreCase("scanner") ? "souls" : "scanner");
-
-                    case "Client Color" ->
-                            selected.setMode(nextClientColor(selected.mode()));
-
-                    default -> {
-                        return true;
-                    }
-                }
-
+            if (selected.name().equals("Client Color")
+                    && my >= py + 65 && my <= py + 145) {
+                selected.setMode(nextClientColor(selected.mode()));
                 ConfigManager.save();
                 return true;
             }
