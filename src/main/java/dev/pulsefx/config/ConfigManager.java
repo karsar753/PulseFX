@@ -1,168 +1,144 @@
-package dev.pulsefx.config;
 
-import com.google.gson.*;
-import dev.pulsefx.feature.Feature;
+package dev.pulsefx;
+
+import dev.pulsefx.config.ConfigManager;
 import dev.pulsefx.feature.FeatureManager;
-import dev.pulsefx.friends.FriendsManager;
+import dev.pulsefx.gui.PulseScreen;
 import dev.pulsefx.hud.PulseHud;
-import net.fabricmc.loader.api.FabricLoader;
+import dev.pulsefx.render.VisualEffects;
+import dev.pulsefx.friends.FriendsManager;
 
-import java.io.*;
-import java.nio.charset.StandardCharsets;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 
-public final class ConfigManager {
-    private static final File FILE = FabricLoader.getInstance()
-            .getConfigDir()
-            .resolve("pulsefx.json")
-            .toFile();
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
-    public static String theme = "Красно-чёрная";
+import com.mojang.brigadier.arguments.StringArgumentType;
+import org.lwjgl.glfw.GLFW;
 
-    private ConfigManager() {}
+import java.util.HashSet;
+import java.util.Set;
 
-    public static void save() {
-        JsonObject root = new JsonObject();
+public final class PulseFXClient implements ClientModInitializer {
 
-        root.addProperty("theme", theme);
-        root.addProperty("hudX", PulseHud.x());
-        root.addProperty("hudY", PulseHud.y());
+    public static final String MOD_ID = "pulsefx";
 
-        JsonObject features = new JsonObject();
+    private static final KeyBinding.Category CATEGORY =
+            KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
 
-        for (Feature f : FeatureManager.all()) {
-            JsonObject item = new JsonObject();
+    private static KeyBinding menuKey;
 
-            item.addProperty("enabled", f.enabled());
-            item.addProperty("keyCode", f.keyCode());
-            item.addProperty("size", f.size());
-            item.addProperty("speed", f.speed());
-            item.addProperty("amount", f.amount());
-            item.addProperty("thickness", f.thickness());
-            item.addProperty("mode", f.mode());
-            item.addProperty("intervalTicks", f.intervalTicks());
-            item.addProperty("showFps", f.showFps());
-            item.addProperty("showPing", f.showPing());
-            item.addProperty("showName", f.showName());
+    private static final Set<Integer> heldBinds = new HashSet<>();
 
-            features.add(f.name(), item);
-        }
+    @Override
+    public void onInitializeClient() {
 
-        root.add("features", features);
+        FeatureManager.registerDefaults();
+        ConfigManager.load();
+        VisualEffects.register();
 
-        JsonArray friends = new JsonArray();
-        for (String friend : FriendsManager.all()) {
-            friends.add(friend);
-        }
-        root.add("friends", friends);
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+                dispatcher.register(
+                        ClientCommandManager.literal("pulsefx")
+                                .then(ClientCommandManager.literal("friend")
 
-        FILE.getParentFile().mkdirs();
+                                        .then(ClientCommandManager.literal("add")
+                                                .then(ClientCommandManager.argument(
+                                                        "name",
+                                                        StringArgumentType.word()
+                                                ).executes(ctx -> {
+                                                    String name = StringArgumentType.getString(ctx, "name");
+                                                    boolean added = FriendsManager.add(name);
+                                                    ConfigManager.save();
 
-        try (Writer writer = new OutputStreamWriter(
-                new FileOutputStream(FILE),
-                StandardCharsets.UTF_8
-        )) {
-            new GsonBuilder()
-                    .setPrettyPrinting()
-                    .create()
-                    .toJson(root, writer);
+                                                    ctx.getSource().sendFeedback(Text.literal(
+                                                            added
+                                                                    ? "[PulseFX] Friend added: " + name
+                                                                    : "[PulseFX] Already in friend list."
+                                                    ));
 
-        } catch (IOException e) {
-            System.err.println("[PulseFX] Config save failed: " + e.getMessage());
-        }
-    }
+                                                    return 1;
+                                                }))
+                                        )
 
-    public static void load() {
-        if (!FILE.exists()) return;
+                                        .then(ClientCommandManager.literal("remove")
+                                                .then(ClientCommandManager.argument(
+                                                        "name",
+                                                        StringArgumentType.word()
+                                                ).executes(ctx -> {
+                                                    String name = StringArgumentType.getString(ctx, "name");
+                                                    boolean removed = FriendsManager.remove(name);
+                                                    ConfigManager.save();
 
-        try (Reader reader = new InputStreamReader(
-                new FileInputStream(FILE),
-                StandardCharsets.UTF_8
-        )) {
-            JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+                                                    ctx.getSource().sendFeedback(Text.literal(
+                                                            removed
+                                                                    ? "[PulseFX] Friend removed: " + name
+                                                                    : "[PulseFX] Friend not found."
+                                                    ));
 
-            if (root.has("theme")) {
-                theme = root.get("theme").getAsString();
+                                                    return 1;
+                                                }))
+                                        )
+
+                                        .then(ClientCommandManager.literal("list")
+                                                .executes(ctx -> {
+                                                    ctx.getSource().sendFeedback(Text.literal(
+                                                            "[PulseFX] Friends: " +
+                                                                    String.join(", ", FriendsManager.all())
+                                                    ));
+
+                                                    return 1;
+                                                }))
+                                )
+                )
+        );
+
+        menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.pulsefx.open_menu",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_RIGHT_SHIFT,
+                CATEGORY
+        ));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+
+            while (menuKey.wasPressed()) {
+                if (client.currentScreen == null) {
+                    client.setScreen(new PulseScreen());
+                } else if (client.currentScreen instanceof PulseScreen) {
+                    client.setScreen(null);
+                }
             }
 
-            if (root.has("hudX") && root.has("hudY")) {
-                PulseHud.setPosition(
-                        root.get("hudX").getAsInt(),
-                        root.get("hudY").getAsInt()
-                );
-            }
+            if (client.getWindow() != null && client.currentScreen == null) {
 
-            if (root.has("friends") && root.get("friends").isJsonArray()) {
-                java.util.List<String> names = new java.util.ArrayList<>();
+                for (var feature : FeatureManager.all()) {
 
-                for (JsonElement element : root.getAsJsonArray("friends")) {
-                    if (element.isJsonPrimitive()) {
-                        names.add(element.getAsString());
+                    int key = feature.keyCode();
+
+                    if (key <= 0) continue;
+
+                    boolean down = InputUtil.isKeyPressed(client.getWindow(), key);
+
+                    if (down && heldBinds.add(key)) {
+                        feature.toggle();
+                        ConfigManager.save();
+                    } else if (!down) {
+                        heldBinds.remove(key);
                     }
                 }
 
-                FriendsManager.replaceWith(names);
+            } else {
+                heldBinds.clear();
             }
+        });
 
-            if (!root.has("features")) return;
-
-            JsonObject features = root.getAsJsonObject("features");
-
-            for (Feature f : FeatureManager.all()) {
-                if (!features.has(f.name())) continue;
-
-                JsonObject item = features.getAsJsonObject(f.name());
-
-                if (item.has("enabled"))
-                    f.setEnabled(item.get("enabled").getAsBoolean());
-
-                if (item.has("keyCode"))
-                    f.setKeyCode(item.get("keyCode").getAsInt());
-
-                if (item.has("size"))
-                    f.setSize(item.get("size").getAsDouble());
-
-                if (item.has("speed"))
-                    f.setSpeed(item.get("speed").getAsDouble());
-
-                if (item.has("amount"))
-                    f.setAmount(item.get("amount").getAsDouble());
-
-                if (item.has("thickness"))
-                    f.setThickness(item.get("thickness").getAsDouble());
-
-                if (item.has("mode"))
-                    f.setMode(item.get("mode").getAsString());
-
-                if (item.has("intervalTicks"))
-                    f.setIntervalTicks(item.get("intervalTicks").getAsInt());
-
-                if (item.has("showFps"))
-                    f.setShowFps(item.get("showFps").getAsBoolean());
-
-                if (item.has("showPing"))
-                    f.setShowPing(item.get("showPing").getAsBoolean());
-
-                if (item.has("showName"))
-                    f.setShowName(item.get("showName").getAsBoolean());
-            }
-
-            FeatureManager.find("Target ESP").ifPresent(f -> {
-                f.setAmount(Math.max(1, Math.min(5, f.amount())));
-                f.setSpeed(Math.max(1, Math.min(10, f.speed())));
-            });
-
-            FeatureManager.find("Jump Circle").ifPresent(f -> {
-                f.setSize(Math.max(1, Math.min(3, f.size())));
-                f.setAmount(Math.max(2, Math.min(5, f.amount())));
-            });
-
-            FeatureManager.find("World Particle").ifPresent(f -> {
-                f.setAmount(Math.max(25, Math.min(250, f.amount())));
-                f.setSpeed(Math.max(1, Math.min(10, f.speed())));
-            });
-
-        } catch (Exception e) {
-            System.err.println("[PulseFX] Config load failed: " + e.getMessage());
-        }
+        PulseHud.register();
     }
 }
