@@ -1,3 +1,4 @@
+
 # PulseFX
 
 Клиентский визуальный мод для Minecraft Java 1.21.10 / Fabric / Java 21.
@@ -40,3 +41,13 @@
 Настройки функций, бинды, положение HUD и список Friends сохраняются в `config/pulsefx.json`. Именованные профили конфигураций не поддерживаются.
 
 Эффекты используют стандартную систему частиц Minecraft. Перед релизом необходима сборка и проверка в Minecraft 1.21.10 с Fabric Loader и Fabric API.
+
+
+## PulseFX 0.6.0 update
+
+- Removed the Target ESP Scanner mode and simplified its settings.
+- Renamed visual-effect controls and removed unused thickness controls from the menu.
+- Added Russian Client Color names and the Friends online-list panel.
+- Added chat-screen resizing for HUD and draggable information panels.
+- Expanded Item Cooldown tracking to supported items found anywhere in the inventory.
+- Added rounded rendering for the main menu, controls, HUD and information panels.
