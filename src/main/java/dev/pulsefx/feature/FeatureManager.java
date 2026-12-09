@@ -1,110 +1,75 @@
 package dev.pulsefx.feature;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public final class FeatureManager {
-
     private static final List<Feature> FEATURES = new ArrayList<>();
 
-    private FeatureManager() {
-    }
+    private FeatureManager() {}
 
     public static void registerDefaults() {
-        if (!FEATURES.isEmpty()) {
-            return;
-        }
+        if (!FEATURES.isEmpty()) return;
 
-        // VISUALS
         add("Target ESP",
-                "Подсвечивает сущность под прицелом.",
+                "Подсвечивает цель частицами: Souls.",
                 "VISUALS");
 
         add("Attack Particle",
-                "Частицы при атаке: Blood / Snow.",
+                "Blood или Snow частицы при атаке.",
                 "VISUALS");
 
         add("World Particle",
-                "Декоративные частицы вокруг игрока.",
+                "Мировые частицы: Snow или Blood Rain.",
                 "VISUALS");
 
-        add("Jump Circle",
-                "Небольшое кольцо End Rod при приземлении.",
-                "VISUALS");
-
-        add("World Time",
-                "Локальное время суток.",
-                "VISUALS");
-
-        add("Client Color",
-                "Цветовая схема интерфейса PulseFX.",
-                "VISUALS");
-
-        // HUD
         add("HUD",
-                "Ник, пинг, FPS, цель и время МСК.",
+                "Отображение ника, пинга и FPS.",
                 "HUD");
 
-        // RENDER
         add("No Fire",
                 "Убирает огонь с экрана.",
                 "RENDER");
 
-        add("Tape Mouse",
-                "Автоматическая атака сущностей под прицелом.",
-                "RENDER");
+        add("World Time",
+                "Клиентское изменение времени суток.",
+                "VISUALS");
 
-        add("Item Cooldown",
-                "Отдельное окно перезарядки предметов.",
-                "RENDER");
+        add("Client Color",
+                "Цветовая тема интерфейса PulseFX.",
+                "VISUALS");
+
+        add("Jump Circle",
+                "Снежное кольцо при приземлении после прыжка.",
+                "VISUALS");
 
         add("Friends",
-                "Список друзей. Команды: /pulsefx friend add|remove|list.",
+                "Локальный список друзей. Команды: /pulsefx friend add|remove|list.",
                 "RENDER");
 
-        // Default settings
-        find("Target ESP").ifPresent(feature -> {
-            feature.setMode("souls");
-            feature.setAmount(2);
-            feature.setSpeed(3);
+        find("Target ESP").ifPresent(f -> {
+            f.setMode("souls");
+            f.setAmount(2.0);
+            f.setSpeed(3.0);
         });
 
-        find("Attack Particle").ifPresent(feature -> {
-            feature.setMode("blood");
-            feature.setAmount(18);
+        find("World Particle").ifPresent(f -> {
+            f.setMode("snow");
+            f.setAmount(250);
+            f.setSpeed(3);
         });
 
-        find("World Particle").ifPresent(feature -> {
-            feature.setMode("snow");
-            feature.setAmount(75);
-            feature.setSpeed(3);
+        find("World Time").ifPresent(f -> f.setMode("day"));
+
+        find("Client Color").ifPresent(f -> f.setMode("red"));
+
+        find("Jump Circle").ifPresent(f -> {
+            f.setSize(1.0);
+            f.setSpeed(1.0);
+            f.setAmount(3.0);
         });
-
-        find("Jump Circle").ifPresent(feature -> {
-            feature.setAmount(3);
-            feature.setSize(1);
-        });
-
-        find("World Time").ifPresent(feature ->
-                feature.setMode("day")
-        );
-
-        find("Client Color").ifPresent(feature ->
-                feature.setMode("red")
-        );
-
-        find("Tape Mouse").ifPresent(feature ->
-                feature.setIntervalTicks(10)
-        );
     }
 
-    private static void add(
-            String name,
-            String description,
-            String category
-    ) {
+    private static void add(String name, String description, String category) {
         FEATURES.add(new Feature(name, description, category));
     }
 
@@ -114,7 +79,7 @@ public final class FeatureManager {
 
     public static Optional<Feature> find(String name) {
         return FEATURES.stream()
-                .filter(feature -> feature.name().equals(name))
+                .filter(f -> f.name().equals(name))
                 .findFirst();
     }
 }
