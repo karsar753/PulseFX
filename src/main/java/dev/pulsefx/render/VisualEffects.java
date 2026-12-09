@@ -208,10 +208,11 @@ public final class VisualEffects {
         for (var player : mc.world.getPlayers()) {
             if (player != mc.player && !FriendsManager.isFriend(player.getName().getString())) continue;
             double radius = Math.max(0.35, hat.size() * 0.62);
-            double y = player.getY() + player.getHeight() + 0.16;
-            int points = 28;
+            double y = player.getY() + player.getHeight() + hat.speed();
+            int points = Math.max(10, Math.min(40,
+                    (int) Math.round(hat.amount())));
             for (int i = 0; i < points; i++) {
-                double a = i * Math.PI * 2.0 / points + tick * 0.025 * hat.speed();
+                double a = i * Math.PI * 2.0 / points + tick * 0.025;
                 mc.world.addParticleClient(ParticleTypes.SNOWFLAKE,
                         player.getX() + Math.cos(a) * radius, y,
                         player.getZ() + Math.sin(a) * radius,
