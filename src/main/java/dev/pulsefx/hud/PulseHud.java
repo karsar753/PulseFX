@@ -4,6 +4,7 @@ package dev.pulsefx.hud;
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
 import dev.pulsefx.render.PulseColors;
+import dev.pulsefx.render.PulseDraw;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -15,6 +16,8 @@ import org.lwjgl.glfw.GLFW;
 public final class PulseHud {
     private static int hudX = 7, hudY = 7;
     private static boolean dragging;
+    private static boolean resizing;
+    private static float hudScale = 1.0f;
     private static double dragOffsetX, dragOffsetY;
     private static boolean mouseWasDown;
 
@@ -26,6 +29,14 @@ public final class PulseHud {
 
     public static int y() {
         return hudY;
+    }
+
+    public static float scale() {
+        return hudScale;
+    }
+
+    public static void setScale(float value) {
+        hudScale = Math.max(0.5f, Math.min(2.0f, value));
     }
 
     public static void setPosition(int x, int y) {
@@ -40,6 +51,7 @@ public final class PulseHud {
             boolean editor = mc.currentScreen instanceof ChatScreen;
             if (!editor) {
                 dragging = false;
+                resizing = false;
                 mouseWasDown = false;
                 return;
             }
@@ -60,8 +72,8 @@ public final class PulseHud {
                     GLFW.GLFW_MOUSE_BUTTON_1
             ) == GLFW.GLFW_PRESS;
 
-            int width = 190;
-            int height = 80;
+            int width = Math.round(190 * hudScale);
+            int height = Math.round(80 * hudScale);
 
             if (mc.player != null) {
                 int lines = FeatureManager.find("HUD")
@@ -70,18 +82,22 @@ public final class PulseHud {
                                 + (f.showFps() ? 1 : 0) + 1)
                         .orElse(1);
 
-                height = 18 + lines * 12;
+                height = Math.round((18 + lines * 12) * hudScale);
             }
 
             if (down && !mouseWasDown
                     && guiX >= hudX && guiX <= hudX + width
                     && guiY >= hudY && guiY <= hudY + height) {
-                dragging = true;
+                resizing = guiX >= hudX + width - 16
+                        && guiY >= hudY + height - 16;
+                dragging = !resizing;
                 dragOffsetX = guiX - hudX;
                 dragOffsetY = guiY - hudY;
             }
 
-            if (down && dragging) {
+            if (down && resizing) {
+                setScale((float) ((guiX - hudX) / 190.0));
+            } else if (down && dragging) {
                 hudX = Math.max(0, Math.min(
                         mc.getWindow().getScaledWidth() - width,
                         (int) (guiX - dragOffsetX)
@@ -93,8 +109,9 @@ public final class PulseHud {
                 ));
             }
 
-            if (!down && mouseWasDown && dragging) {
+            if (!down && mouseWasDown && (dragging || resizing)) {
                 dragging = false;
+                resizing = false;
                 dev.pulsefx.config.ConfigManager.save();
             }
 
@@ -143,7 +160,13 @@ public final class PulseHud {
             int width = 190;
             int height = 18 + lines.size() * 12;
 
-            ctx.fill(x, y, x + width, y + height, 0xD9101013);
+            var matrices = ctx.getMatrices();
+            matrices.pushMatrix();
+            matrices.translate(x, y);
+            matrices.scale(hudScale, hudScale);
+            matrices.translate(-x, -y);
+
+            PulseDraw.rounded(ctx, x, y, width, height, 7, 0xD9101013);
 
             if (mc.currentScreen instanceof ChatScreen) {
                 ctx.fill(x - 2, y - 2, x + width + 2, y + height + 2, 0x55FFFFFF);
@@ -172,6 +195,11 @@ public final class PulseHud {
                     x + 43, y + 7, accent
             );
 
+            if (mc.currentScreen instanceof ChatScreen) {
+                ctx.fill(x + width - 7, y + height - 7,
+                        x + width, y + height, 0xFFFFFFFF);
+            }
+
             int textY = y + 23;
 
             for (String line : lines) {
@@ -185,6 +213,8 @@ public final class PulseHud {
 
                 textY += 12;
             }
+
+            matrices.popMatrix();
         });
     }
 }
