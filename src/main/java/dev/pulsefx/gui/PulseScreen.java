@@ -611,4 +611,51 @@ public final class PulseScreen extends Screen {
     @Override
     public boolean mouseDragged(Click click,
                                 double deltaX, double deltaY) {
-        double mx = logicalX(c
+        double mx = logicalX(click.x());
+        double my = logicalY(click.y());
+
+        if (click.button() == 0 && selected != null) {
+            updateSlider(mx, my);
+            return true;
+        }
+
+        return super.mouseDragged(click, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my,
+                                 double horizontal, double vertical) {
+        int max = Math.max(0, (visible().size() + 1) / 2 - 6);
+        scroll = Math.max(0, Math.min(max, scroll + (vertical < 0 ? 1 : -1)));
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(KeyInput input) {
+        int key = input.key();
+
+        if (waitingForBind && selected != null) {
+            if (key == GLFW.GLFW_KEY_ESCAPE) {
+                selected.setKeyCode(0);
+            } else {
+                selected.setKeyCode(key);
+            }
+
+            waitingForBind = false;
+            ConfigManager.save();
+            return true;
+        }
+
+        if (key == GLFW.GLFW_KEY_S) {
+            ConfigManager.save();
+            return true;
+        }
+
+        return super.keyPressed(input);
+    }
+
+    @Override
+    public boolean shouldPause() {
+        return false;
+    }
+}
