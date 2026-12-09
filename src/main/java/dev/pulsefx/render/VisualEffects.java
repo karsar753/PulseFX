@@ -18,7 +18,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
-/** Animated client-side visual effects. All effects are cosmetic and local to this client. */
 public final class VisualEffects {
     private static final Random RANDOM = new Random();
     private static final List<JumpRing> JUMP_RINGS = new ArrayList<>();
@@ -82,10 +81,8 @@ public final class VisualEffects {
 
             lastWorldParticleTick = tick;
 
-            int count = Math.max(
-                    1,
-                    Math.min(35, (int) (world.amount() / 7.0))
-            );
+            int count = Math.max(1, Math.min(35,
+                    (int) (world.amount() / 7.0)));
 
             for (int i = 0; i < count; i++) {
                 double a = RANDOM.nextDouble() * Math.PI * 2.0;
@@ -96,16 +93,12 @@ public final class VisualEffects {
                         + RANDOM.nextDouble() * 2.2 * world.size();
                 double z = player.getZ() + Math.sin(a) * r;
 
-                double drift = 0.008 * world.speed();
+                double drift = 0.008;
 
-                spawnStyle(
-                        mc,
-                        world,
-                        x, y, z,
+                spawnStyle(mc, world, x, y, z,
                         (RANDOM.nextDouble() - .5) * drift,
                         drift * .7,
-                        (RANDOM.nextDouble() - .5) * drift
-                );
+                        (RANDOM.nextDouble() - .5) * drift);
             }
         }
 
@@ -119,6 +112,7 @@ public final class VisualEffects {
     }
 
     private static void updateJumpRings(MinecraftClient mc) {
+        Feature jump = get("Jump Circle");
         Iterator<JumpRing> iterator = JUMP_RINGS.iterator();
 
         while (iterator.hasNext()) {
@@ -134,24 +128,23 @@ public final class VisualEffects {
             }
 
             double radius = 0.12 + ring.maxRadius * progress;
-            int points = ring.points;
 
-            for (int i = 0; i < points; i++) {
-                double a = i * Math.PI * 2.0 / points;
+            for (int i = 0; i < ring.points; i++) {
+                double a = i * Math.PI * 2.0 / ring.points;
 
                 double x = ring.x + Math.cos(a) * radius;
                 double z = ring.z + Math.sin(a) * radius;
 
-                ParticleEffect p = ParticleTypes.SNOWFLAKE;
+                double particleSpeed = jump == null ? 1.0 : jump.speed();
 
                 mc.world.addParticleClient(
-                        p,
+                        ParticleTypes.SNOWFLAKE,
                         x,
                         ring.y + progress * 0.025,
                         z,
-                        Math.cos(a) * 0.006,
-                        0.002,
-                        Math.sin(a) * 0.006
+                        Math.cos(a) * 0.006 * particleSpeed,
+                        0.002 * particleSpeed,
+                        Math.sin(a) * 0.006 * particleSpeed
                 );
             }
         }
@@ -159,64 +152,77 @@ public final class VisualEffects {
 
     private static void updateTargetEsp(MinecraftClient mc) {
         Feature esp = get("Target ESP");
+
         if (esp == null || !esp.enabled()
-                || !(mc.crosshairTarget instanceof EntityHitResult hit)) return;
-
-        Entity target = hit.getEntity();
-        if (target == mc.player || !target.isAlive()) return;
-        if (tick - lastTargetTick < interval(esp, 3)) return;
-        lastTargetTick = tick;
-
-        double phase = tick * 0.075 * esp.speed();
-        if (esp.mode().equalsIgnoreCase("scanner")) {
-            int points = 36;
-            double radius = Math.max(0.35, esp.size() * 0.9);
-            for (int ring = 0; ring < 3; ring++) {
-                double y = target.getY() + 0.18 + ring * Math.max(0.25, target.getHeight() / 2.8);
-                for (int i = 0; i < points; i++) {
-                    double a = phase + i * Math.PI * 2.0 / points;
-                    mc.world.addParticleClient(ParticleTypes.COMPOSTER,
-                            target.getX() + Math.cos(a) * radius, y,
-                            target.getZ() + Math.sin(a) * radius,
-                            0, 0.006, 0);
-                }
-            }
+                || !(mc.crosshairTarget instanceof EntityHitResult hit)) {
             return;
         }
 
-        int points = Math.max(10, Math.min(50, (int) (esp.amount() * 8)));
+        Entity target = hit.getEntity();
+
+        if (target == mc.player || !target.isAlive()) return;
+        if (tick - lastTargetTick < 3) return;
+
+        lastTargetTick = tick;
+
+        double phase = tick * 0.075;
+
+        int points = Math.max(10,
+                Math.min(50, (int) (esp.amount() * 8)));
+
         double radius = Math.max(0.25, esp.size() * 0.72);
+
         for (int i = 0; i < points; i++) {
             double a = phase + i * Math.PI * 2.0 / points;
             double yOffset = 0.42 + Math.sin(phase + i * 0.24) * 0.12;
-            mc.world.addParticleClient(ParticleTypes.SOUL,
+
+            mc.world.addParticleClient(
+                    ParticleTypes.SOUL,
                     target.getX() + Math.cos(a) * radius,
                     target.getY() + target.getHeight() * yOffset,
-                    target.getZ() + Math.sin(a) * radius, 0, 0.008, 0);
+                    target.getZ() + Math.sin(a) * radius,
+                    0, 0.008, 0
+            );
+
             if (i % 3 == 0) {
-                mc.world.addParticleClient(ParticleTypes.SOUL_FIRE_FLAME,
+                mc.world.addParticleClient(
+                        ParticleTypes.SOUL_FIRE_FLAME,
                         target.getX() + Math.cos(a) * radius * 0.72,
                         target.getY() + target.getHeight() * 0.88,
-                        target.getZ() + Math.sin(a) * radius * 0.72, 0, 0.004, 0);
+                        target.getZ() + Math.sin(a) * radius * 0.72,
+                        0, 0.004, 0
+                );
             }
         }
     }
 
     private static void updateChinaHat(MinecraftClient mc) {
         Feature hat = get("China Hat");
+
         if (hat == null || !hat.enabled() || tick % 2 != 0) return;
+
         for (var player : mc.world.getPlayers()) {
-            if (player != mc.player && !FriendsManager.isFriend(player.getName().getString())) continue;
+            if (player != mc.player
+                    && !FriendsManager.isFriend(player.getName().getString())) {
+                continue;
+            }
+
             double radius = Math.max(0.35, hat.size() * 0.62);
             double y = player.getY() + player.getHeight() + hat.speed();
-            int points = Math.max(10, Math.min(40,
-                    (int) Math.round(hat.amount())));
+
+            int points = Math.max(10,
+                    Math.min(40, (int) Math.round(hat.amount())));
+
             for (int i = 0; i < points; i++) {
                 double a = i * Math.PI * 2.0 / points + tick * 0.025;
-                mc.world.addParticleClient(ParticleTypes.SNOWFLAKE,
-                        player.getX() + Math.cos(a) * radius, y,
+
+                mc.world.addParticleClient(
+                        ParticleTypes.SNOWFLAKE,
+                        player.getX() + Math.cos(a) * radius,
+                        y,
                         player.getZ() + Math.sin(a) * radius,
-                        0, 0.002, 0);
+                        0, 0.002, 0
+                );
             }
         }
     }
@@ -224,26 +230,30 @@ public final class VisualEffects {
     private static void burst(Entity entity, Feature feature) {
         MinecraftClient mc = MinecraftClient.getInstance();
 
-        if (mc.world == null) {
-            return;
-        }
+        if (mc.world == null) return;
 
-        int count = Math.max(1, Math.min(100, (int) feature.amount()));
-        double scale = feature.size() * feature.speed();
+        int count = Math.max(1,
+                Math.min(100, (int) feature.amount()));
+
+        double spread = feature.size();
+        double particleSpeed = feature.speed();
 
         for (int i = 0; i < count; i++) {
-            double vx = (RANDOM.nextDouble() - .5) * .22 * scale;
-            double vy = (RANDOM.nextDouble() - .2) * .22 * scale;
-            double vz = (RANDOM.nextDouble() - .5) * .22 * scale;
+            double vx = (RANDOM.nextDouble() - .5) * .22 * particleSpeed;
+            double vy = (RANDOM.nextDouble() - .2) * .22 * particleSpeed;
+            double vz = (RANDOM.nextDouble() - .5) * .22 * particleSpeed;
 
             double x = entity.getX()
-                    + (RANDOM.nextDouble() - .5) * entity.getWidth() * .65;
+                    + (RANDOM.nextDouble() - .5)
+                    * entity.getWidth() * .65 * spread;
 
             double y = entity.getY()
-                    + entity.getHeight() * (0.35 + RANDOM.nextDouble() * .4);
+                    + entity.getHeight()
+                    * (0.35 + RANDOM.nextDouble() * .4);
 
             double z = entity.getZ()
-                    + (RANDOM.nextDouble() - .5) * entity.getWidth() * .65;
+                    + (RANDOM.nextDouble() - .5)
+                    * entity.getWidth() * .65 * spread;
 
             spawnStyle(mc, feature, x, y, z, vx, vy, vz);
         }
@@ -256,12 +266,12 @@ public final class VisualEffects {
             double vx, double vy, double vz
     ) {
         mc.world.addParticleClient(
-                    ParticleTypes.SNOWFLAKE,
-                    x, y, z,
-                    vx * .35,
-                    Math.abs(vy) * .25,
-                    vz * .35
-            );
+                ParticleTypes.SNOWFLAKE,
+                x, y, z,
+                vx * .35,
+                Math.abs(vy) * .25,
+                vz * .35
+        );
     }
 
     private static int interval(Feature feature, int base) {
