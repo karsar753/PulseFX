@@ -27,7 +27,10 @@ import java.util.Set;
 
 public final class PulseFXClient implements ClientModInitializer {
     public static final String MOD_ID = "pulsefx";
-    private static final KeyBinding.Category CATEGORY = KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
+
+    private static final KeyBinding.Category CATEGORY =
+            KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
+
     private static KeyBinding menuKey;
     private static final Set<Integer> heldBinds = new HashSet<>();
     private static int tapeTicks;
@@ -37,52 +40,124 @@ public final class PulseFXClient implements ClientModInitializer {
         FeatureManager.registerDefaults();
         ConfigManager.load();
         VisualEffects.register();
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-                ClientCommandManager.literal("pulsefx")
-                        .then(ClientCommandManager.literal("friend")
-                                .then(ClientCommandManager.literal("add").then(ClientCommandManager.argument("name", StringArgumentType.word()).executes(ctx -> {
-                                    String name = StringArgumentType.getString(ctx, "name");
-                                    boolean added = FriendsManager.add(name); ConfigManager.save();
-                                    ctx.getSource().sendFeedback(Text.literal(added ? "[PulseFX] Friend added: " + name : "[PulseFX] Already in friend list.")); return 1;
-                                })))
-                                .then(ClientCommandManager.literal("remove").then(ClientCommandManager.argument("name", StringArgumentType.word()).executes(ctx -> {
-                                    String name = StringArgumentType.getString(ctx, "name");
-                                    boolean removed = FriendsManager.remove(name); ConfigManager.save();
-                                    ctx.getSource().sendFeedback(Text.literal(removed ? "[PulseFX] Friend removed: " + name : "[PulseFX] Friend not found.")); return 1;
-                                })))
-                                .then(ClientCommandManager.literal("list").executes(ctx -> {
-                                    ctx.getSource().sendFeedback(Text.literal("[PulseFX] Friends: " + String.join(", ", FriendsManager.all()))); return 1;
-                                }))))) ;
-        menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.pulsefx.open_menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, CATEGORY));
+
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+                dispatcher.register(
+                        ClientCommandManager.literal("pulsefx")
+                                .then(ClientCommandManager.literal("friend")
+                                        .then(ClientCommandManager.literal("add")
+                                                .then(ClientCommandManager.argument(
+                                                        "name",
+                                                        StringArgumentType.word()
+                                                ).executes(ctx -> {
+                                                    String name = StringArgumentType.getString(ctx, "name");
+                                                    boolean added = FriendsManager.add(name);
+                                                    ConfigManager.save();
+
+                                                    ctx.getSource().sendFeedback(Text.literal(
+                                                            added
+                                                                    ? "[PulseFX] Friend added: " + name
+                                                                    : "[PulseFX] Already in friend list."
+                                                    ));
+                                                    return 1;
+                                                })))
+                                        .then(ClientCommandManager.literal("remove")
+                                                .then(ClientCommandManager.argument(
+                                                        "name",
+                                                        StringArgumentType.word()
+                                                ).executes(ctx -> {
+                                                    String name = StringArgumentType.getString(ctx, "name");
+                                                    boolean removed = FriendsManager.remove(name);
+                                                    ConfigManager.save();
+
+                                                    ctx.getSource().sendFeedback(Text.literal(
+                                                            removed
+                                                                    ? "[PulseFX] Friend removed: " + name
+                                                                    : "[PulseFX] Friend not found."
+                                                    ));
+                                                    return 1;
+                                                })))
+                                        .then(ClientCommandManager.literal("list")
+                                                .executes(ctx -> {
+                                                    ctx.getSource().sendFeedback(Text.literal(
+                                                            "[PulseFX] Friends: "
+                                                                    + String.join(", ", FriendsManager.all())
+                                                    ));
+                                                    return 1;
+                                                }))
+                                )
+                )
+        );
+
+        menuKey = KeyBindingHelper.registerKeyBinding(
+                new KeyBinding(
+                        "key.pulsefx.open_menu",
+                        InputUtil.Type.KEYSYM,
+                        GLFW.GLFW_KEY_RIGHT_SHIFT,
+                        CATEGORY
+                )
+        );
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             handleTapeMouse(client);
+
             while (menuKey.wasPressed()) {
-                if (client.currentScreen == null) client.setScreen(new PulseScreen());
-                else if (client.currentScreen instanceof PulseScreen) client.setScreen(null);
+                if (client.currentScreen == null) {
+                    client.setScreen(new PulseScreen());
+                } else if (client.currentScreen instanceof PulseScreen) {
+                    client.setScreen(null);
+                }
             }
+
             if (client.getWindow() != null && client.currentScreen == null) {
                 for (var feature : FeatureManager.all()) {
-                    int key = feature.keyCode(); if (key <= 0) continue;
+                    int key = feature.keyCode();
+
+                    if (key <= 0) {
+                        continue;
+                    }
+
                     boolean down = InputUtil.isKeyPressed(client.getWindow(), key);
-                    if (down && heldBinds.add(key)) { feature.toggle(); ConfigManager.save(); }
-                    else if (!down) heldBinds.remove(key);
+
+                    if (down && heldBinds.add(key)) {
+                        feature.toggle();
+                        ConfigManager.save();
+                    } else if (!down) {
+                        heldBinds.remove(key);
+                    }
                 }
-            } else heldBinds.clear();
+            } else {
+                heldBinds.clear();
+            }
         });
+
         PulseHud.register();
     }
 
     private static void handleTapeMouse(MinecraftClient client) {
         var tape = FeatureManager.find("Tape Mouse").orElse(null);
-        if (tape == null || !tape.enabled() || client.player == null || client.world == null || client.currentScreen != null) {
+
+        if (tape == null
+                || !tape.enabled()
+                || client.player == null
+                || client.world == null
+                || client.currentScreen != null) {
             tapeTicks = 0;
-            return; // Never alter the real attack key: normal block mining remains untouched.
+            return;
         }
-        if (++tapeTicks < tape.intervalTicks()) return;
+
+        if (++tapeTicks < tape.intervalTicks()) {
+            return;
+        }
+
         tapeTicks = 0;
+
         if (client.crosshairTarget instanceof EntityHitResult hit) {
             Entity target = hit.getEntity();
-            if (target.isAlive() && target != client.player && client.interactionManager != null) {
+
+            if (target.isAlive()
+                    && target != client.player
+                    && client.interactionManager != null) {
                 client.interactionManager.attackEntity(client.player, target);
                 client.player.swingHand(Hand.MAIN_HAND);
             }
