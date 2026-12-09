@@ -10,23 +10,31 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import org.lwjgl.glfw.GLFW;
-
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-/** Draggable information panels. Panels can be repositioned while chat is open. */
 public final class RenderWindows {
+
     private static final Panel TARGET = new Panel(215, 12, 150, 54);
-    private static final Panel COOLDOWN = new Panel(215, 78, 170, 72);
-    private static final Panel POTIONS = new Panel(215, 162, 190, 100);
+    private static final Panel COOLDOWN = new Panel(215, 78, 190, 160);
+    private static final Panel POTIONS = new Panel(215, 250, 190, 100);
+
+    private static final int CORNER_RADIUS = 7;
+    private static final int RESIZE_SIZE = 12;
 
     private static boolean mouseDown;
     private static Panel dragging;
-    private static double offsetX, offsetY;
+    private static Panel resizing;
+
+    private static double offsetX;
+    private static double offsetY;
 
     private RenderWindows() {}
 
@@ -36,14 +44,18 @@ public final class RenderWindows {
     }
 
     private static void tick(MinecraftClient mc) {
-        if (mc.getWindow() == null || !(mc.currentScreen instanceof ChatScreen)) {
+
+        if (mc.getWindow() == null
+                || !(mc.currentScreen instanceof ChatScreen)) {
             dragging = null;
+            resizing = null;
             mouseDown = false;
             return;
         }
 
         double sx = mc.getWindow().getScaledWidth()
                 / (double) mc.getWindow().getWidth();
+
         double sy = mc.getWindow().getScaledHeight()
                 / (double) mc.getWindow().getHeight();
 
@@ -61,14 +73,24 @@ public final class RenderWindows {
         ) == GLFW.GLFW_PRESS;
 
         if (down && !mouseDown) {
+
             Panel[] panels = {POTIONS, COOLDOWN, TARGET};
 
             for (Panel panel : panels) {
-                if (enabled(panel)
-                        && x >= panel.x
-                        && x <= panel.x + panel.w
-                        && y >= panel.y
-                        && y <= panel.y + panel.h) {
+
+                if (!enabled(panel)) continue;
+
+                int height = currentHeight(panel);
+
+                if (insideResizeHandle(panel, x, y, height)) {
+                    resizing = panel;
+                    offsetX = panel.x + panel.w - x;
+                    offsetY = panel.y + height - y;
+                    break;
+                }
+
+                if (x >= panel.x && x <= panel.x + panel.w
+                        && y >= panel.y && y <= panel.y + height) {
 
                     dragging = panel;
                     offsetX = x - panel.x;
@@ -92,12 +114,39 @@ public final class RenderWindows {
             );
         }
 
-        if (!down && mouseDown && dragging != null) {
+        if (down && resizing != null) {
+            resizing.w = clamp(
+                    (int) (x - resizing.x + offsetX),
+                    120,
+                    mc.getWindow().getScaledWidth() - resizing.x
+            );
+
+            resizing.h = clamp(
+                    (int) (y - resizing.y + offsetY),
+                    55,
+                    mc.getWindow().getScaledHeight() - resizing.y
+            );
+        }
+
+        if (!down && mouseDown) {
+            if (dragging != null || resizing != null) {
+                ConfigManager.save();
+            }
+
             dragging = null;
-            ConfigManager.save();
+            resizing = null;
         }
 
         mouseDown = down;
+    }
+
+    private static boolean insideResizeHandle(
+            Panel p, double x, double y, int height
+    ) {
+        return x >= p.x + p.w - RESIZE_SIZE
+                && x <= p.x + p.w
+                && y >= p.y + height - RESIZE_SIZE
+                && y <= p.y + height;
     }
 
     public static int[] position(String id) {
@@ -116,17 +165,13 @@ public final class RenderWindows {
             case "targetInfo" -> TARGET;
             case "itemCooldown" -> COOLDOWN;
             case "potionsList" -> POTIONS;
-            default -> throw new IllegalArgumentException(
-                    "Unknown panel: " + id
-            );
+            default -> throw new IllegalArgumentException("Unknown panel: " + id);
         };
     }
 
     private static boolean enabled(Panel p) {
-        String name = p == TARGET
-                ? "Target Info"
-                : p == COOLDOWN
-                ? "Item Cooldown"
+        String name = p == TARGET ? "Target Info"
+                : p == COOLDOWN ? "Item Cooldown"
                 : "Potions List";
 
         return FeatureManager.find(name)
@@ -134,113 +179,96 @@ public final class RenderWindows {
                 .orElse(false);
     }
 
+    private static int currentHeight(Panel p) {
+        return p.h;
+    }
+
     private static void render(DrawContext ctx) {
         MinecraftClient mc = MinecraftClient.getInstance();
 
-        if (mc.player == null || mc.world == null) {
-            return;
-        }
+        if (mc.player == null || mc.world == null) return;
 
-        if (enabled(TARGET)) {
-            renderTarget(ctx, mc);
-        }
-
-        if (enabled(COOLDOWN)) {
-            renderCooldown(ctx, mc);
-        }
-
-        if (enabled(POTIONS)) {
-            renderPotions(ctx, mc);
-        }
+        if (enabled(TARGET)) renderTarget(ctx, mc);
+        if (enabled(COOLDOWN)) renderCooldown(ctx, mc);
+        if (enabled(POTIONS)) renderPotions(ctx, mc);
     }
 
-    private static void renderTarget(
-            DrawContext ctx,
-            MinecraftClient mc
-    ) {
+    private static void renderTarget(DrawContext ctx, MinecraftClient mc) {
         String name = "Нет цели";
         String hp = "HP: —";
 
-        if (mc.crosshairTarget
-                instanceof net.minecraft.util.hit.EntityHitResult hit
+        if (mc.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                 && hit.getEntity() instanceof PlayerEntity player
                 && player.isAlive()) {
 
             name = player.getName().getString();
 
             hp = String.format(
-                    java.util.Locale.ROOT,
+                    Locale.ROOT,
                     "HP: %.1f / %.1f",
                     player.getHealth(),
                     player.getMaxHealth()
             );
         }
 
-        panel(
-                ctx,
-                mc,
-                TARGET,
-                "Target Info",
-                List.of(name, hp)
-        );
+        panel(ctx, mc, TARGET, "Target Info", List.of(name, hp));
     }
 
-    private static void renderCooldown(
-            DrawContext ctx,
-            MinecraftClient mc
-    ) {
+    private static void renderCooldown(DrawContext ctx, MinecraftClient mc) {
         List<String> lines = new ArrayList<>();
+        addInventoryCooldowns(lines, mc);
 
-        ItemStack main = mc.player.getMainHandStack();
-        ItemStack off = mc.player.getOffHandStack();
-
-        addCooldownLine(lines, mc, main, "Main hand");
-
-        if (!off.isEmpty()) {
-            addCooldownLine(lines, mc, off, "Off hand");
+        if (lines.isEmpty()) {
+            lines.add("Нет предметов в инвентаре");
         }
 
-        float attack = mc.player.getAttackCooldownProgress(0.0f);
-
-        lines.add("Attack: " + Math.round(attack * 100) + "%");
-
-        panel(
-                ctx,
-                mc,
-                COOLDOWN,
-                "Item Cooldown",
-                lines
-        );
+        panel(ctx, mc, COOLDOWN, "Item Cooldown", lines);
     }
 
-    private static void addCooldownLine(
+    private static void addInventoryCooldowns(
             List<String> lines,
-            MinecraftClient mc,
-            ItemStack stack,
-            String label
-    ) {
-        if (stack.isEmpty()) {
-            return;
-        }
-
-        float progress = mc.player.getItemCooldownManager()
-                .getCooldownProgress(stack, 0.0f);
-
-        lines.add(
-                label + ": "
-                        + stack.getName().getString()
-                        + " "
-                        + Math.round((1.0f - progress) * 100)
-                        + "%"
-        );
-    }
-
-    // Исправленный порядок аргументов:
-    // сначала DrawContext, затем MinecraftClient.
-    private static void renderPotions(
-            DrawContext ctx,
             MinecraftClient mc
     ) {
+        Item[] trackedItems = {
+                Items.WIND_CHARGE,
+                Items.MACE,
+                Items.GOLDEN_APPLE,
+                Items.ENCHANTED_GOLDEN_APPLE,
+                Items.ENDER_PEARL,
+                Items.CHORUS_FRUIT,
+                Items.FIREWORK_ROCKET,
+                Items.SUGAR,
+                Items.ENDER_EYE,
+                Items.FIRE_CHARGE,
+                Items.PHANTOM_MEMBRANE,
+                Items.DRIED_KELP,
+                Items.NETHERITE_SCRAP
+        };
+
+        for (Item item : trackedItems) {
+            for (int slot = 0;
+                 slot < mc.player.getInventory().size();
+                 slot++) {
+
+                ItemStack stack = mc.player.getInventory().getStack(slot);
+
+                if (stack.isEmpty() || !stack.isOf(item)) continue;
+
+                float cooldown = mc.player.getItemCooldownManager()
+                        .getCooldownProgress(stack, 0.0f);
+
+                if (cooldown > 0.0f) {
+                    int percent = Math.round(cooldown * 100.0f);
+
+                    lines.add(stack.getName().getString() + ": " + percent + "%");
+                }
+
+                break;
+            }
+        }
+    }
+
+    private static void renderPotions(DrawContext ctx, MinecraftClient mc) {
         List<String> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
 
@@ -250,53 +278,41 @@ public final class RenderWindows {
             boolean positive = type.getCategory()
                     == StatusEffectCategory.BENEFICIAL;
 
-            colors.add(
-                    positive ? 0xFF9BFF45 : 0xFFFF5555
-            );
+            colors.add(positive ? 0xFF9BFF45 : 0xFFFF5555);
 
-            int totalSeconds = Math.max(
-                    0,
-                    effect.getDuration() / 20
-            );
+            int seconds = Math.max(0, effect.getDuration() / 20);
 
             String duration = effect.isInfinite()
                     ? "∞"
                     : String.format(
-                            java.util.Locale.ROOT,
+                            Locale.ROOT,
                             "%d:%02d",
-                            totalSeconds / 60,
-                            totalSeconds % 60
+                            seconds / 60,
+                            seconds % 60
                     );
 
-            lines.add(
-                    type.getName().getString()
-                            + ": "
-                            + duration
-            );
+            lines.add(type.getName().getString() + ": " + duration);
         }
 
-        panel(
-                ctx,
-                mc,
-                POTIONS,
-                "Potions List",
-                lines
+        int height = Math.max(
+                POTIONS.h,
+                23 + Math.min(lines.size(), 20) * 11 + 5
         );
 
-        if (!lines.isEmpty()) {
-            int y = POTIONS.y + 23;
+        drawPanel(ctx, mc, POTIONS, "Potions List", height);
 
-            for (int i = 0; i < lines.size() && i < 10; i++) {
-                ctx.drawTextWithShadow(
-                        mc.textRenderer,
-                        Text.literal(lines.get(i)),
-                        POTIONS.x + 8,
-                        y,
-                        colors.get(i)
-                );
+        int y = POTIONS.y + 23;
 
-                y += 11;
-            }
+        for (int i = 0; i < lines.size() && i < 20; i++) {
+            ctx.drawTextWithShadow(
+                    mc.textRenderer,
+                    Text.literal(lines.get(i)),
+                    POTIONS.x + 8,
+                    y,
+                    colors.get(i)
+            );
+
+            y += 11;
         }
     }
 
@@ -309,33 +325,43 @@ public final class RenderWindows {
     ) {
         int height = Math.max(
                 p.h,
-                23 + Math.min(lines.size(), 10) * 11 + 5
+                23 + Math.min(lines.size(), 20) * 12 + 5
         );
 
-        ctx.fill(
-                p.x,
-                p.y,
-                p.x + p.w,
-                p.y + height,
-                0xD9101015
-        );
+        drawPanel(ctx, mc, p, title, height);
 
+        int y = p.y + 23;
+
+        for (int i = 0; i < lines.size() && i < 20; i++) {
+            ctx.drawTextWithShadow(
+                    mc.textRenderer,
+                    Text.literal(lines.get(i)),
+                    p.x + 8,
+                    y,
+                    0xFFE7E7EA
+            );
+
+            y += 12;
+        }
+    }
+
+    private static void drawPanel(
+            DrawContext ctx,
+            MinecraftClient mc,
+            Panel p,
+            String title,
+            int height
+    ) {
         int accent = PulseColors.accent();
 
-        ctx.fill(
-                p.x,
-                p.y,
-                p.x + p.w,
-                p.y + 2,
-                accent
+        PulseDraw.roundedRect(
+                ctx, p.x, p.y, p.w, height,
+                CORNER_RADIUS, 0xE5101018
         );
 
-        ctx.fill(
-                p.x,
-                p.y + 2,
-                p.x + 2,
-                p.y + height,
-                accent
+        PulseDraw.roundedRect(
+                ctx, p.x, p.y, p.w, 3,
+                2, accent
         );
 
         ctx.drawTextWithShadow(
@@ -346,36 +372,36 @@ public final class RenderWindows {
                 accent
         );
 
-        if (p != POTIONS) {
-            int y = p.y + 23;
+        PulseDraw.roundedRect(
+                ctx,
+                p.x + p.w - 10,
+                p.y + height - 4,
+                6,
+                2,
+                1,
+                accent
+        );
 
-            for (String line : lines) {
-                ctx.drawTextWithShadow(
-                        mc.textRenderer,
-                        Text.literal(line),
-                        p.x + 8,
-                        y,
-                        0xFFE7E7EA
-                );
-
-                y += 12;
-            }
-        }
+        PulseDraw.roundedRect(
+                ctx,
+                p.x + p.w - 6,
+                p.y + height - 8,
+                2,
+                6,
+                1,
+                accent
+        );
     }
 
     private static int clamp(int value, int min, int max) {
-        return Math.max(
-                min,
-                max < min ? min : Math.min(max, value)
-        );
+        return Math.max(min, Math.min(max, value));
     }
 
     private static final class Panel {
         int x;
         int y;
-
-        final int w;
-        final int h;
+        int w;
+        int h;
 
         Panel(int x, int y, int w, int h) {
             this.x = x;
