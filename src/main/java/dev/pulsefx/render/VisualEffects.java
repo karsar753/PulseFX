@@ -3,6 +3,7 @@ package dev.pulsefx.render;
 
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
+import dev.pulsefx.friends.FriendsManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.client.MinecraftClient;
@@ -109,6 +110,7 @@ public final class VisualEffects {
         }
 
         updateTargetEsp(mc);
+        updateChinaHat(mc);
     }
 
     private static double jumpLifetimeTicks() {
@@ -157,50 +159,63 @@ public final class VisualEffects {
 
     private static void updateTargetEsp(MinecraftClient mc) {
         Feature esp = get("Target ESP");
-
         if (esp == null || !esp.enabled()
-                || !(mc.crosshairTarget instanceof EntityHitResult hit)) {
-            return;
-        }
+                || !(mc.crosshairTarget instanceof EntityHitResult hit)) return;
 
         Entity target = hit.getEntity();
-
-        if (target == mc.player || !target.isAlive()) {
-            return;
-        }
-
-        if (tick - lastTargetTick < interval(esp, 3)) {
-            return;
-        }
-
+        if (target == mc.player || !target.isAlive()) return;
+        if (tick - lastTargetTick < interval(esp, 3)) return;
         lastTargetTick = tick;
+
+        double phase = tick * 0.075 * esp.speed();
+        if (esp.mode().equalsIgnoreCase("scanner")) {
+            int points = 36;
+            double radius = Math.max(0.35, esp.size() * 0.9);
+            for (int ring = 0; ring < 3; ring++) {
+                double y = target.getY() + 0.18 + ring * Math.max(0.25, target.getHeight() / 2.8);
+                for (int i = 0; i < points; i++) {
+                    double a = phase + i * Math.PI * 2.0 / points;
+                    mc.world.addParticleClient(ParticleTypes.COMPOSTER,
+                            target.getX() + Math.cos(a) * radius, y,
+                            target.getZ() + Math.sin(a) * radius,
+                            0, 0.006, 0);
+                }
+            }
+            return;
+        }
 
         int points = Math.max(10, Math.min(50, (int) (esp.amount() * 8)));
         double radius = Math.max(0.25, esp.size() * 0.72);
-        double phase = tick * 0.075 * esp.speed();
-
-        ParticleEffect main = ParticleTypes.SOUL;
-
         for (int i = 0; i < points; i++) {
             double a = phase + i * Math.PI * 2.0 / points;
             double yOffset = 0.42 + Math.sin(phase + i * 0.24) * 0.12;
-
-            mc.world.addParticleClient(
-                    main,
+            mc.world.addParticleClient(ParticleTypes.SOUL,
                     target.getX() + Math.cos(a) * radius,
                     target.getY() + target.getHeight() * yOffset,
-                    target.getZ() + Math.sin(a) * radius,
-                    0, 0.008, 0
-            );
-
+                    target.getZ() + Math.sin(a) * radius, 0, 0.008, 0);
             if (i % 3 == 0) {
-                mc.world.addParticleClient(
-                        ParticleTypes.SOUL_FIRE_FLAME,
+                mc.world.addParticleClient(ParticleTypes.SOUL_FIRE_FLAME,
                         target.getX() + Math.cos(a) * radius * 0.72,
                         target.getY() + target.getHeight() * 0.88,
-                        target.getZ() + Math.sin(a) * radius * 0.72,
-                        0, 0.004, 0
-                );
+                        target.getZ() + Math.sin(a) * radius * 0.72, 0, 0.004, 0);
+            }
+        }
+    }
+
+    private static void updateChinaHat(MinecraftClient mc) {
+        Feature hat = get("China Hat");
+        if (hat == null || !hat.enabled() || tick % 2 != 0) return;
+        for (var player : mc.world.getPlayers()) {
+            if (player != mc.player && !FriendsManager.isFriend(player.getName().getString())) continue;
+            double radius = Math.max(0.35, hat.size() * 0.62);
+            double y = player.getY() + player.getHeight() + 0.16;
+            int points = 28;
+            for (int i = 0; i < points; i++) {
+                double a = i * Math.PI * 2.0 / points + tick * 0.025 * hat.speed();
+                mc.world.addParticleClient(ParticleTypes.SNOWFLAKE,
+                        player.getX() + Math.cos(a) * radius, y,
+                        player.getZ() + Math.sin(a) * radius,
+                        0, 0.002, 0);
             }
         }
     }
@@ -239,43 +254,13 @@ public final class VisualEffects {
             double x, double y, double z,
             double vx, double vy, double vz
     ) {
-        if (feature.name().equals("Attack Particle")
-                && feature.mode().equalsIgnoreCase("blood")) {
-
-            spawnBlood(mc, x, y, z, vx, vy, vz);
-
-        } else if (feature.name().equals("World Particle")
-                && feature.mode().equalsIgnoreCase("blood rain")) {
-
-            spawnBlood(
-                    mc,
-                    x, y, z,
-                    vx * 0.2,
-                    -Math.max(0.018, Math.abs(vy) + 0.018),
-                    vz * 0.2
-            );
-
-        } else {
-            mc.world.addParticleClient(
+        mc.world.addParticleClient(
                     ParticleTypes.SNOWFLAKE,
                     x, y, z,
                     vx * .35,
                     Math.abs(vy) * .25,
                     vz * .35
             );
-        }
-    }
-
-    private static void spawnBlood(
-            MinecraftClient mc,
-            double x, double y, double z,
-            double vx, double vy, double vz
-    ) {
-        mc.world.addParticleClient(
-                ParticleTypes.DAMAGE_INDICATOR,
-                x, y, z,
-                vx, vy, vz
-        );
     }
 
     private static int interval(Feature feature, int base) {
