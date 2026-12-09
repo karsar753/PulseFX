@@ -1,13 +1,13 @@
 {
   "required": true,
-  "minVersion": "0.8",
   "package": "dev.pulsefx.mixin",
+  "refmap": "pulsefx-refmap.json",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "NoFireOverlayMixin"
+    "NoFireOverlayMixin",
+    "WorldTimeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   }
 }
-
