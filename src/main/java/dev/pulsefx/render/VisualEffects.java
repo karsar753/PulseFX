@@ -11,7 +11,6 @@ import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.EntityHitResult;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -29,7 +28,7 @@ public final class VisualEffects {
     private static Entity targetEntity;
 
     private static final ParticleEffect BLOOD_DUST =
-            new DustParticleEffect(new Vector3f(0.78f, 0.015f, 0.035f), 1.0f);
+            new DustParticleEffect(0xC70409, 1.0f);
 
     private VisualEffects() {}
 
