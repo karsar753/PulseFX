@@ -11,6 +11,7 @@ public final class Feature {
     private double speed = 1.0;
     private double amount = 12.0;
     private double thickness = 1.0;
+    private double windowScale = 1.0;
 
     private String mode = "snow";
     private int intervalTicks = 10;
@@ -138,7 +139,15 @@ public final class Feature {
         onlineList = value;
     }
 
-    private static double clamp(double v, double min, double max) {
-        return Math.max(min, Math.min(max, v));
+    public double windowScale() {
+        return windowScale;
+    }
+
+    public void setWindowScale(double value) {
+        windowScale = clamp(value, 0.5, 2.0);
+    }
+
+    private static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
     }
 }
