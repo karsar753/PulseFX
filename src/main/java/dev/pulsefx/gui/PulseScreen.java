@@ -332,35 +332,45 @@ public final class PulseScreen extends Screen {
                 px + 12, py + 47,
                 f.enabled() ? 0xFF8DE28D : 0xFFAAAAAA);
 
-        double sizeMin = f.name().equals("Jump Circle") ? 1 : 0.1;
-        double sizeMax = f.name().equals("Jump Circle") ? 3 : 5;
+        boolean chinaHat = f.name().equals("China Hat");
+
+        double sizeMin = (f.name().equals("Jump Circle") || chinaHat) ? 1 : 0.1;
+        double sizeMax = (f.name().equals("Jump Circle") || chinaHat) ? 3 : 5;
 
         double speedMin = 1;
-        double speedMax = (f.name().equals("Target ESP")
+        double speedMax = chinaHat ? 5
+                : (f.name().equals("Target ESP")
                 || f.name().equals("World Particle")) ? 10 : 5;
 
-        double amountMin = f.name().equals("World Particle") ? 25
+        double amountMin = chinaHat ? 10
+                : f.name().equals("World Particle") ? 25
                 : f.name().equals("Jump Circle") ? 2 : 1;
 
-        double amountMax = f.name().equals("World Particle") ? 250
+        double amountMax = chinaHat ? 40
+                : f.name().equals("World Particle") ? 250
                 : f.name().equals("Jump Circle") ? 5
                 : f.name().equals("Target ESP") ? 5 : 100;
 
-        String amountLabel = f.name().equals("Jump Circle")
+        String sizeLabel = chinaHat ? "Размер" : "Размер";
+        String speedLabel = chinaHat ? "Высота" : "Скорость";
+        String amountLabel = chinaHat ? "Кол-во частиц"
+                : f.name().equals("Jump Circle")
                 ? "Время жизни (сек)"
                 : f.name().equals("Target ESP") ? "Призраки" : "Количество";
 
-        slider(ctx, px, py + 78, "Размер",
+        slider(ctx, px, py + 78, sizeLabel,
                 f.size(), sizeMin, sizeMax, a);
 
-        slider(ctx, px, py + 125, "Скорость",
+        slider(ctx, px, py + 125, speedLabel,
                 f.speed(), speedMin, speedMax, a);
 
         slider(ctx, px, py + 172, amountLabel,
                 f.amount(), amountMin, amountMax, a);
 
-        slider(ctx, px, py + 219, "Толщина",
-                f.thickness(), 1, 5, a);
+        if (!chinaHat) {
+            slider(ctx, px, py + 219, "Толщина",
+                    f.thickness(), 1, 5, a);
+        }
 
         if (hasModeSelector(f)) {
             ctx.drawTextWithShadow(textRenderer,
@@ -401,7 +411,9 @@ public final class PulseScreen extends Screen {
         int px = left() + 545;
         int py = top() + 76;
 
-        int[] offsets = {78, 125, 172, 219};
+        int[] offsets = selected.name().equals("China Hat")
+                ? new int[]{78, 125, 172}
+                : new int[]{78, 125, 172, 219};
 
         for (int i = 0; i < offsets.length; i++) {
             int by = py + offsets[i] + 24;
@@ -410,17 +422,21 @@ public final class PulseScreen extends Screen {
                 double r = Math.max(0,
                         Math.min(1, (mx - (px + 12)) / 196.0));
 
-                double sizeMin = selected.name().equals("Jump Circle") ? 1 : 0.1;
-                double sizeMax = selected.name().equals("Jump Circle") ? 3 : 5;
+                boolean chinaHat = selected.name().equals("China Hat");
 
-                double speedMax =
-                        (selected.name().equals("Target ESP")
-                                || selected.name().equals("World Particle")) ? 10 : 5;
+                double sizeMin = (selected.name().equals("Jump Circle") || chinaHat) ? 1 : 0.1;
+                double sizeMax = (selected.name().equals("Jump Circle") || chinaHat) ? 3 : 5;
 
-                double amountMin = selected.name().equals("World Particle") ? 25
+                double speedMax = chinaHat ? 5
+                        : (selected.name().equals("Target ESP")
+                        || selected.name().equals("World Particle")) ? 10 : 5;
+
+                double amountMin = chinaHat ? 10
+                        : selected.name().equals("World Particle") ? 25
                         : selected.name().equals("Jump Circle") ? 2 : 1;
 
-                double amountMax = selected.name().equals("World Particle") ? 250
+                double amountMax = chinaHat ? 40
+                        : selected.name().equals("World Particle") ? 250
                         : selected.name().equals("Jump Circle") ? 5
                         : selected.name().equals("Target ESP") ? 5 : 100;
 
@@ -541,7 +557,10 @@ public final class PulseScreen extends Screen {
             int px = x + 545;
             int py = y + 76;
 
-            for (int off : new int[]{78, 125, 172, 219}) {
+            int[] sliderOffsets = selected.name().equals("China Hat")
+                    ? new int[]{78, 125, 172}
+                    : new int[]{78, 125, 172, 219};
+            for (int off : sliderOffsets) {
                 int by = py + off + 24;
 
                 if (my >= by - 7 && my <= by + 10
