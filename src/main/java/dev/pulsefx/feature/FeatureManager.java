@@ -12,19 +12,19 @@ public final class FeatureManager {
         if (!FEATURES.isEmpty()) return;
 
         add("Target ESP",
-                "Подсвечивает цель частицами: Souls или Scanner.",
+                "Подсветка цели частицами Souls.",
                 "VISUALS");
 
         add("Attack Particle",
-                "Частицы Snow при атаке.",
+                "Частицы при атаке.",
                 "VISUALS");
 
         add("World Particle",
-                "Мировые частицы Snow.",
+                "Мировые частицы.",
                 "VISUALS");
 
         add("China Hat",
-                "Нимб из снежных частиц над игроком и друзьями.",
+                "Нимб из частиц над игроком и друзьями.",
                 "VISUALS");
 
         add("HUD",
@@ -40,23 +40,23 @@ public final class FeatureManager {
                 "VISUALS");
 
         add("Jump Circle",
-                "Снежное кольцо при приземлении после прыжка.",
+                "Круг при приземлении после прыжка.",
                 "VISUALS");
 
         add("Friends",
-                "Локальный список друзей. Команды: /pulsefx friend add|remove|list.",
+                "Список друзей и их онлайн-статус.",
                 "RENDER");
 
         add("Target Info",
-                "Показывает имя и здоровье выбранной цели.",
+                "Информация о выбранной цели.",
                 "RENDER");
 
         add("Item Cooldown",
-                "Показывает перезарядку предметов и атаки.",
+                "Перезарядка предметов из инвентаря.",
                 "RENDER");
 
         add("Potions List",
-                "Показывает активные эффекты игрока и их время.",
+                "Активные эффекты игрока и их время.",
                 "RENDER");
 
         find("Target ESP").ifPresent(f -> {
