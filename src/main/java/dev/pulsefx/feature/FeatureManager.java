@@ -1,3 +1,4 @@
+
 package dev.pulsefx.feature;
 
 import java.util.*;
@@ -11,15 +12,19 @@ public final class FeatureManager {
         if (!FEATURES.isEmpty()) return;
 
         add("Target ESP",
-                "Подсвечивает цель частицами: Souls.",
+                "Подсвечивает цель частицами: Souls или Scanner.",
                 "VISUALS");
 
         add("Attack Particle",
-                "Blood или Snow частицы при атаке.",
+                "Частицы Snow при атаке.",
                 "VISUALS");
 
         add("World Particle",
-                "Мировые частицы: Snow или Blood Rain.",
+                "Мировые частицы Snow.",
+                "VISUALS");
+
+        add("China Hat",
+                "Нимб из снежных частиц над игроком и друзьями.",
                 "VISUALS");
 
         add("HUD",
@@ -29,10 +34,6 @@ public final class FeatureManager {
         add("No Fire",
                 "Убирает огонь с экрана.",
                 "RENDER");
-
-        add("World Time",
-                "Клиентское изменение времени суток.",
-                "VISUALS");
 
         add("Client Color",
                 "Цветовая тема интерфейса PulseFX.",
@@ -58,14 +59,18 @@ public final class FeatureManager {
             f.setSpeed(3);
         });
 
-        find("World Time").ifPresent(f -> f.setMode("day"));
-
         find("Client Color").ifPresent(f -> f.setMode("red"));
 
         find("Jump Circle").ifPresent(f -> {
             f.setSize(1.0);
             f.setSpeed(1.0);
             f.setAmount(3.0);
+        });
+
+        find("China Hat").ifPresent(f -> {
+            f.setMode("snow");
+            f.setAmount(24);
+            f.setSpeed(1.0);
         });
     }
 
