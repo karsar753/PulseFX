@@ -285,16 +285,14 @@ public final class PulseScreen extends Screen {
 
     private boolean hasModeSelector(Feature f) {
         return switch (f.name()) {
-            case "Attack Particle", "World Particle",
-                    "World Time", "Client Color" -> true;
+            case "Target ESP", "Client Color" -> true;
             default -> false;
         };
     }
 
     private String modeLabel(Feature f) {
-        if (f.name().equals("World Particle")
-                && f.mode().equalsIgnoreCase("blood_rain")) {
-            return "Blood Rain";
+        if (f.name().equals("Target ESP")) {
+            return f.mode().equalsIgnoreCase("scanner") ? "Scanner" : "Souls";
         }
 
         return f.mode();
@@ -555,22 +553,9 @@ public final class PulseScreen extends Screen {
 
             if (my >= py + 263 && my <= py + 294) {
                 switch (selected.name()) {
-                    case "Attack Particle" ->
+                    case "Target ESP" ->
                             selected.setMode(selected.mode()
-                                    .equalsIgnoreCase("blood") ? "snow" : "blood");
-
-                    case "World Particle" ->
-                            selected.setMode(selected.mode()
-                                    .equalsIgnoreCase("blood_rain") ? "snow" : "blood_rain");
-
-                    case "World Time" ->
-                            selected.setMode(switch (
-                                    selected.mode().toLowerCase(Locale.ROOT)) {
-                                case "morning" -> "day";
-                                case "day" -> "evening";
-                                case "evening" -> "night";
-                                default -> "morning";
-                            });
+                                    .equalsIgnoreCase("scanner") ? "souls" : "scanner");
 
                     case "Client Color" ->
                             selected.setMode(nextClientColor(selected.mode()));
