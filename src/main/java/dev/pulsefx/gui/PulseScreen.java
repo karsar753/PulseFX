@@ -54,7 +54,7 @@ public final class PulseScreen extends Screen {
         List<Feature> list = new ArrayList<>();
 
         java.util.Set<String> hidden = java.util.Set.of(
-                "aspect ratio", "2 gps", "free lock", "fullbright"
+                "aspect ratio", "2 gps", "free lock", "fullbright", "fast exp", "zoom"
         );
         java.util.Set<String> added = new java.util.HashSet<>();
 
@@ -98,246 +98,195 @@ public final class PulseScreen extends Screen {
 
             if (active) {
                 PulseDraw.rounded(ctx, x + 10, by - 7, 106, 32, 12, a);
-            } else if (mx >= x + 10 && mx <= x + 116
-                    && my >= by - 7 && my <= by + 25) {
-                PulseDraw.rounded(ctx, x + 10, by - 7, 106, 32, 12, 0xFF292930);
             }
 
-            ctx.drawTextWithShadow(textRenderer, Text.literal(CATEGORIES[i]),
-                    x + 22, by + 4,
-                    active ? 0xFFFFFFFF : 0xFFB9B9C1);
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal(CATEGORIES[i]),
+                    x + 22, by + 3,
+                    active ? 0xFFFFFFFF : 0xFF888890);
         }
 
         ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Right Shift  •  Close"),
-                x + 13, y + WH - 27, 0xFF777780);
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal(activeCategory),
-                x + 146, y + 20, 0xFFFFFFFF);
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Клик по названию — настройки"),
-                x + 146, y + 43, 0xFF85858D);
+                Text.literal("FUNCTIONS"),
+                x + 150, y + 24, 0xFFAAAAAA);
 
         List<Feature> features = visible();
 
-        int listX = x + 143;
-        int listY = y + 76;
-        int colW = 190;
-        int rowH = 51;
-        int rows = 6;
+        for (int i = 0; i < features.size(); i++) {
+            int col = i / 6;
+            int row = i % 6;
 
-        int maxScroll = Math.max(0, (features.size() + 1) / 2 - rows);
-        scroll = Math.min(scroll, maxScroll);
-
-        for (int i = scroll * 2;
-             i < features.size() && i < (scroll + rows) * 2;
-             i++) {
+            int fx = x + 143 + col * 198;
+            int fy = y + 58 + row * 51;
 
             Feature f = features.get(i);
+            boolean active = f.enabled();
+            boolean isSelected = selected == f;
 
-            int local = i - scroll * 2;
-            int col = local / rows;
-            int row = local % rows;
+            int color = active ? a : 0xFF24242B;
 
-            int rx = listX + col * (colW + 8);
-            int ry = listY + row * rowH;
-
-            boolean hover = mx >= rx && mx <= rx + colW
-                    && my >= ry && my <= ry + 43;
-
-            PulseDraw.rounded(ctx, rx, ry, colW, 43, 12,
-                    selected == f ? 0xFF303039
-                            : hover ? 0xFF292930 : 0xFF202026);
-
-            if (selected == f) {
-                ctx.fill(rx, ry, rx + 2, ry + 43, a);
-            }
+            PulseDraw.rounded(ctx, fx, fy, 184, 43, 12,
+                    isSelected ? 0xFF34343D : 0xFF1D1D23);
 
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal(f.name()),
-                    rx + 10, ry + 9, 0xFFFFFFFF);
-
-            String desc = f.description();
-
-            if (desc.length() > 25) {
-                desc = desc.substring(0, 22) + "...";
-            }
+                    fx + 10, fy + 9, 0xFFFFFFFF);
 
             ctx.drawTextWithShadow(textRenderer,
-                    Text.literal(desc),
-                    rx + 10, ry + 25, 0xFF85858D);
+                    Text.literal(active ? "ON" : "OFF"),
+                    fx + 10, fy + 25,
+                    active ? a : 0xFF777777);
 
-            int sx = rx + colW - 42;
-            int sy = ry + 12;
-
-            PulseDraw.rounded(ctx, sx, sy, 30, 16, 10,
-                    f.enabled() ? a : 0xFF55555E);
-
-            PulseDraw.rounded(ctx, sx + (f.enabled() ? 17 : 2), sy + 2,
-                    11, 12, 6, 0xFFFFFFFF);
+            PulseDraw.rounded(ctx, fx + 146, fy + 13, 28, 16, 8,
+                    color);
         }
 
-        if (features.isEmpty()) {
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal("В этом разделе пока нет функций"),
-                    listX + 10, listY + 12, 0xFFAAAAAA);
-        }
-
-        if (selected != null
-                && selected.category().equalsIgnoreCase(activeCategory)) {
-
-            if (selected.name().equals("Friends")) {
-                drawFriends(ctx, x + 545, y + 76, a);
-            } else if (selected.name().equals("HUD")) {
-                drawHudSettings(ctx, x + 545, y + 76, a, selected);
-            } else if (!java.util.Set.of("No Fire", "Target Info",
-                    "Item Cooldown", "Potions List", "Armor Display").contains(selected.name())) {
-                drawSettings(ctx, x + 545, y + 76, selected, a);
-            }
-        }
-
-        if (waitingForBind) {
-            ctx.fill(x + 140, y + WH - 38,
-                    x + WW - 12, y + WH - 12, 0xFF292930);
-
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal("НАЖМИ КЛАВИШУ ДЛЯ БИНДА — ESC ОТМЕНА"),
-                    x + 151, y + WH - 29, 0xFFFFFF55);
+        if (selected != null) {
+            renderSettings(ctx, selected, x, y);
         }
 
         matrices.popMatrix();
-        super.render(ctx, mx, my, delta);
     }
 
-    private void drawHudSettings(DrawContext ctx, int px, int py,
-                                 int a, Feature f) {
-        PulseDraw.rounded(ctx, px, py, 222, 300, 18, 0xFF19191F);
-        ctx.fill(px, py, px + 222, py + 2, a);
+    private void renderSettings(DrawContext ctx, Feature f, int x, int y) {
+        int px = x + 545;
+        int py = y + 76;
+
+        PulseDraw.rounded(ctx, px, py, 220, 280, 12, 0xFF18181E);
 
         ctx.drawTextWithShadow(textRenderer,
-                Text.literal("HUD НАСТРОЙКИ"),
-                px + 12, py + 12, a);
+                Text.literal(f.name()),
+                px + 12, py + 12, 0xFFFFFFFF);
 
         ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Видимые строки"),
-                px + 12, py + 32, 0xFFCCCCD2);
+                Text.literal(f.description()),
+                px + 12, py + 30, 0xFF999999);
 
-        String[] labels = {"Ник", "Пинг", "FPS"};
-        boolean[] values = {
-                f.showName(),
-                f.showPing(),
-                f.showFps()
-        };
+        String[] labels = settingLabels(f);
+
+        int[] offsets = settingOffsets(f);
 
         for (int i = 0; i < labels.length; i++) {
-            int yy = py + 58 + i * 35;
-
-            PulseDraw.rounded(ctx, px + 10, yy, 202, 27, 13, 0xFF292930);
+            int sy = py + offsets[i];
 
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal(labels[i]),
-                    px + 18, yy + 9, 0xFFFFFFFF);
+                    px + 12, sy, 0xFFCCCCCC);
 
-            ctx.fill(px + 174, yy + 6,
-                    px + 204, yy + 21,
-                    values[i] ? a : 0xFF55555E);
-
-            ctx.fill(px + 174 + (values[i] ? 17 : 2), yy + 8,
-                    px + 185 + (values[i] ? 17 : 2), yy + 19,
-                    0xFFFFFFFF);
+            renderSlider(ctx, f, i, px + 12, sy + 15);
         }
 
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Перетащи HUD в открытом чате"),
-                px + 12, py + 180, 0xFF85858D);
-    }
-
-    private void drawFriends(DrawContext ctx, int px, int py, int a) {
-        PulseDraw.rounded(ctx, px, py, 222, 300, 18, 0xFF19191F);
-        ctx.fill(px, py, px + 222, py + 2, a);
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("FRIENDS"),
-                px + 12, py + 12, a);
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Онлайн лист: " + (FeatureManager.find("Friends")
-                        .map(Feature::onlineList).orElse(false) ? "ВКЛ" : "ВЫКЛ") + " [клик]"),
-                px + 12, py + 34, a);
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Команды в чате:"),
-                px + 12, py + 56, 0xFFCCCCD2);
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("/pulsefx friend add ник"),
-                px + 12, py + 73, 0xFFFFFFFF);
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("/pulsefx friend remove ник"),
-                px + 12, py + 90, 0xFFFFFFFF);
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("/pulsefx friend list"),
-                px + 12, py + 107, 0xFFFFFFFF);
-
-        int i = 0;
-
-        for (String friend : dev.pulsefx.friends.FriendsManager.all()) {
-            if (i >= 9) break;
-
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal("• " + friend),
-                    px + 12, py + 133 + i * 18, 0xFF8DE28D);
-
-            i++;
-        }
-    }
-
-    private boolean hasModeSelector(Feature f) {
-        return f.name().equals("Client Color");
-    }
-
-    private String modeLabel(Feature f) {
         if (f.name().equals("Client Color")) {
-            return switch (f.mode().toLowerCase(Locale.ROOT)) {
-                case "red" -> "Красный";
-                case "blue" -> "Синий";
-                case "yellow" -> "Жёлтый";
-                case "acid" -> "Кислотный";
-                case "white" -> "Белый";
-                case "black" -> "Чёрный";
-                case "burgundy" -> "Бордовый";
-                case "orange" -> "Оранжевый";
-                case "ocean" -> "Морской";
-                case "cyan" -> "Бирюзовый";
-                case "beige" -> "Бежевый";
-                default -> "Красный";
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal("Цветовая тема: " + f.mode()),
+                    px + 12, py + 65, accent());
+        }
+
+        ctx.drawTextWithShadow(textRenderer,
+                Text.literal("Клавиша: " + (waitingForBind
+                        ? "Нажмите клавишу..."
+                        : GLFW.glfwGetKeyName(f.keyCode(), 0))),
+                px + 12, py + 245, 0xFFFFFFFF);
+    }
+
+    private void renderSlider(DrawContext ctx, Feature f,
+                              int index, int x, int y) {
+        int width = 196;
+
+        PulseDraw.rounded(ctx, x, y, width, 5, 3, 0xFF33333A);
+
+        double value = sliderValue(f, index);
+        double min = sliderMin(f, index);
+        double max = sliderMax(f, index);
+
+        double progress = (value - min) / (max - min);
+
+        int filled = (int) (width * progress);
+
+        PulseDraw.rounded(ctx, x, y, filled, 5, 3, accent());
+    }
+
+    private double sliderValue(Feature f, int index) {
+        if (f.name().equals("View Model")) {
+            return switch (index % 4) {
+                case 0 -> f.viewModelScale(index < 4);
+                case 1 -> f.viewModelX(index < 4);
+                case 2 -> f.viewModelY(index < 4);
+                default -> f.viewModelZ(index < 4);
             };
         }
-        return f.mode();
+
+        return switch (index) {
+            case 0 -> f.size();
+            case 1 -> f.speed();
+            case 2 -> f.amount();
+            default -> f.thickness();
+        };
     }
 
-    private String nextClientColor(String current) {
-        return switch (current.toLowerCase(Locale.ROOT)) {
-            case "red" -> "blue";
-            case "blue" -> "yellow";
-            case "yellow" -> "acid";
-            case "acid" -> "white";
-            case "white" -> "black";
-            case "black" -> "burgundy";
-            case "burgundy" -> "orange";
-            case "orange" -> "ocean";
-            case "ocean" -> "cyan";
-            case "cyan" -> "beige";
-            default -> "red";
+    private double sliderMin(Feature f, int index) {
+        if (f.name().equals("View Model")) {
+            return switch (index % 4) {
+                case 0 -> 0.1;
+                case 1, 2, 3 -> -2.0;
+                default -> 0.0;
+            };
+        }
+
+        return 0.1;
+    }
+
+    private double sliderMax(Feature f, int index) {
+        if (f.name().equals("View Model")) {
+            return switch (index % 4) {
+                case 0 -> 3.0;
+                case 1, 2, 3 -> 2.0;
+                default -> 3.0;
+            };
+        }
+
+        return switch (index) {
+            case 0 -> 10.0;
+            case 1 -> 10.0;
+            case 2 -> 100.0;
+            default -> 10.0;
+        };
+    }
+
+    private String[] settingLabels(Feature f) {
+        if (f.name().equals("View Model")) {
+            return new String[]{
+                    "Правая рука: Scale",
+                    "Правая рука: X",
+                    "Правая рука: Y",
+                    "Правая рука: Z",
+                    "Левая рука: Scale",
+                    "Левая рука: X",
+                    "Левая рука: Y",
+                    "Левая рука: Z"
+            };
+        }
+
+        if (f.name().equals("Auto Clicker")) {
+            return new String[]{"Интервал"};
+        }
+
+        return new String[]{
+                "Размер",
+                "Скорость",
+                "Количество",
+                "Толщина"
         };
     }
 
     private int[] settingOffsets(Feature f) {
-        return switch (f.name()) {
+        if (f.name().equals("View Model")) {
+            return new int[]{55, 85, 115, 145, 175, 205, 235, 265};
+        }
+
+        return new int[]{55, 95, 135, 175};
+    }
+                return switch (f.name()) {
             case "Target ESP" -> new int[]{78, 172};
             case "Auto Clicker" -> new int[]{125};
             case "View Model" -> new int[]{54, 84, 114, 144, 174, 204, 234, 264};
@@ -348,7 +297,7 @@ public final class PulseScreen extends Screen {
     }
 
     private String[] settingLabels(Feature f) {
-                    return switch (f.name()) {
+        return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
             case "Auto Clicker" -> new String[]{"Интервал (тики)"};
             case "View Model" -> new String[]{
