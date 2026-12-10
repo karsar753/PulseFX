@@ -1,3 +1,4 @@
+
 package dev.pulsefx.gui;
 
 import net.minecraft.client.input.CharInput;
@@ -74,7 +75,7 @@ public final class PulseScreen extends Screen {
         int x = left(), y = top(), a = accent();
 
         ctx.fill(0, 0, width, height, 0x99000000);
-        PulseDraw.rounded(ctx, x, y, WW, WH, 12, 0xF0141419);
+        PulseDraw.rounded(ctx, x, y, WW, WH, 18, 0xF0141419);
         ctx.fill(x, y, x + WW, y + 3, a);
         ctx.fill(x, y + 3, x + 126, y + WH, 0xFF101014);
 
@@ -89,10 +90,10 @@ public final class PulseScreen extends Screen {
             boolean active = activeCategory.equals(CATEGORIES[i]);
 
             if (active) {
-                PulseDraw.rounded(ctx, x + 10, by - 7, 106, 32, 7, a);
+                PulseDraw.rounded(ctx, x + 10, by - 7, 106, 32, 12, a);
             } else if (mx >= x + 10 && mx <= x + 116
                     && my >= by - 7 && my <= by + 25) {
-                PulseDraw.rounded(ctx, x + 10, by - 7, 106, 32, 7, 0xFF292930);
+                PulseDraw.rounded(ctx, x + 10, by - 7, 106, 32, 12, 0xFF292930);
             }
 
             ctx.drawTextWithShadow(textRenderer, Text.literal(CATEGORIES[i]),
@@ -139,7 +140,7 @@ public final class PulseScreen extends Screen {
             boolean hover = mx >= rx && mx <= rx + colW
                     && my >= ry && my <= ry + 43;
 
-            PulseDraw.rounded(ctx, rx, ry, colW, 43, 7,
+            PulseDraw.rounded(ctx, rx, ry, colW, 43, 12,
                     selected == f ? 0xFF303039
                             : hover ? 0xFF292930 : 0xFF202026);
 
@@ -164,7 +165,7 @@ public final class PulseScreen extends Screen {
             int sx = rx + colW - 42;
             int sy = ry + 12;
 
-            PulseDraw.rounded(ctx, sx, sy, 30, 16, 8,
+            PulseDraw.rounded(ctx, sx, sy, 30, 16, 10,
                     f.enabled() ? a : 0xFF55555E);
 
             PulseDraw.rounded(ctx, sx + (f.enabled() ? 17 : 2), sy + 2,
@@ -185,7 +186,7 @@ public final class PulseScreen extends Screen {
             } else if (selected.name().equals("HUD")) {
                 drawHudSettings(ctx, x + 545, y + 76, a, selected);
             } else if (!java.util.Set.of("No Fire", "Target Info",
-                    "Item Cooldown", "Potions List", "Armor Display", "GPS").contains(selected.name())) {
+                    "Item Cooldown", "Potions List", "Armor Display").contains(selected.name())) {
                 drawSettings(ctx, x + 545, y + 76, selected, a);
             }
         }
@@ -205,7 +206,7 @@ public final class PulseScreen extends Screen {
 
     private void drawHudSettings(DrawContext ctx, int px, int py,
                                  int a, Feature f) {
-        PulseDraw.rounded(ctx, px, py, 222, 300, 8, 0xFF19191F);
+        PulseDraw.rounded(ctx, px, py, 222, 300, 18, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
 
         ctx.drawTextWithShadow(textRenderer,
@@ -223,10 +224,16 @@ public final class PulseScreen extends Screen {
                 f.showFps()
         };
 
+        boolean[] values = {
+                f.showName(),
+                f.showPing(),
+                f.showFps()
+        };
+
         for (int i = 0; i < labels.length; i++) {
             int yy = py + 58 + i * 35;
 
-            PulseDraw.rounded(ctx, px + 10, yy, 202, 27, 5, 0xFF292930);
+            PulseDraw.rounded(ctx, px + 10, yy, 202, 27, 13, 0xFF292930);
 
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal(labels[i]),
@@ -247,7 +254,7 @@ public final class PulseScreen extends Screen {
     }
 
     private void drawFriends(DrawContext ctx, int px, int py, int a) {
-        PulseDraw.rounded(ctx, px, py, 222, 300, 8, 0xFF19191F);
+        PulseDraw.rounded(ctx, px, py, 222, 300, 18, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
 
         ctx.drawTextWithShadow(textRenderer,
@@ -332,7 +339,7 @@ public final class PulseScreen extends Screen {
         return switch (f.name()) {
             case "Target ESP" -> new int[]{78, 172};
             case "Auto Clicker" -> new int[]{125};
-            case "View Model" -> new int[]{78, 125, 172, 219};
+            case "View Model" -> new int[]{54, 84, 114, 144, 174, 204, 234, 264};
             case "No Fire", "Target Info", "Item Cooldown", "Potions List", "Armor Display" ->
                     new int[0];
             default -> new int[]{78, 125, 172};
@@ -343,7 +350,7 @@ public final class PulseScreen extends Screen {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
             case "Auto Clicker" -> new String[]{"Интервал (тики)"};
-            case "View Model" -> new String[]{"Масштаб", "X", "Y", "Z"};
+            case "View Model" -> new String[]{"Левая рука — масштаб", "Левая рука — X", "Левая рука — Y", "Левая рука — Z", "Правая рука — масштаб", "Правая рука — X", "Правая рука — Y", "Правая рука — Z"};
             case "Attack Particle" -> new String[]{"Разброс", "Скорость частиц", "Кол-во частиц"};
             case "World Particle" -> new String[]{"Расстояние", "Скорость появления", "Кол-во частиц"};
             case "Jump Circle" -> new String[]{"Размер круга", "Скорость частиц", "Время жизни (сек)"};
@@ -351,9 +358,10 @@ public final class PulseScreen extends Screen {
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
     }
-        private void drawSettings(DrawContext ctx, int px, int py,
+
+    private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
-        PulseDraw.rounded(ctx, px, py, 222, 300, 8, 0xFF19191F);
+        PulseDraw.rounded(ctx, px, py, 222, 340, 18, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
         ctx.drawTextWithShadow(textRenderer, Text.literal("НАСТРОЙКИ"),
                 px + 12, py + 12, a);
@@ -376,20 +384,20 @@ public final class PulseScreen extends Screen {
             double value = switch (f.name()) {
                 case "Target ESP" -> i == 0 ? f.size() : f.amount();
                 case "Auto Clicker" -> f.intervalTicks();
-                case "View Model" -> switch (i) {
-                    case 0 -> f.viewModelScale();
-                    case 1 -> f.viewModelX();
-                    case 2 -> f.viewModelY();
-                    default -> f.viewModelZ();
+                case "View Model" -> switch (i % 4) {
+                    case 0 -> f.viewModelScale(i < 4);
+                    case 1 -> f.viewModelX(i < 4);
+                    case 2 -> f.viewModelY(i < 4);
+                    default -> f.viewModelZ(i < 4);
                 };
                 default -> i == 0 ? f.size() : i == 1 ? f.speed() : f.amount();
             };
-            double min = f.name().equals("View Model") ? (i == 0 ? 0.5 : -1.0)
+            double min = f.name().equals("View Model") ? (i % 4 == 0 ? 0.5 : -1.0)
                     : f.name().equals("Auto Clicker") ? 1 : i == 0 ? ((f.name().equals("Jump Circle") || f.name().equals("China Hat")) ? 1 : 0.1)
                     : f.name().equals("World Particle") && i == 2 ? 25
                     : f.name().equals("Jump Circle") && i == 2 ? 2
                     : f.name().equals("China Hat") && i == 2 ? 10 : 1;
-            double max = f.name().equals("View Model") ? (i == 0 ? 2.0 : 1.0)
+            double max = f.name().equals("View Model") ? (i % 4 == 0 ? 2.0 : 1.0)
                     : f.name().equals("Auto Clicker") ? 100 : i == 0 ? ((f.name().equals("Jump Circle") || f.name().equals("China Hat")) ? 3 : 10)
                     : f.name().equals("World Particle") && i == 2 ? 250
                     : f.name().equals("Jump Circle") && i == 2 ? 5
@@ -399,7 +407,7 @@ public final class PulseScreen extends Screen {
         }
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("СКМ по функции: бинд"),
-                px + 12, py + 286, 0xFF85858D);
+                px + 12, py + 326, 0xFF85858D);
     }
 
     private void slider(DrawContext ctx, int px, int py,
@@ -433,12 +441,12 @@ public final class PulseScreen extends Screen {
             int by = py + offsets[i] + 24;
             if (my < by - 7 || my > by + 10) continue;
             double r = Math.max(0, Math.min(1, (mx - (px + 12)) / 196.0));
-            double min = selected.name().equals("View Model") ? (i == 0 ? 0.5 : -1.0)
+            double min = selected.name().equals("View Model") ? (i % 4 == 0 ? 0.5 : -1.0)
                     : selected.name().equals("Auto Clicker") ? 1 : i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 1 : 0.1)
                     : selected.name().equals("World Particle") && i == 2 ? 25
                     : selected.name().equals("Jump Circle") && i == 2 ? 2
                     : selected.name().equals("China Hat") && i == 2 ? 10 : 1;
-            double max = selected.name().equals("View Model") ? (i == 0 ? 2.0 : 1.0)
+            double max = selected.name().equals("View Model") ? (i % 4 == 0 ? 2.0 : 1.0)
                     : selected.name().equals("Auto Clicker") ? 100 : i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 3 : 10)
                     : selected.name().equals("World Particle") && i == 2 ? 250
                     : selected.name().equals("Jump Circle") && i == 2 ? 5
@@ -446,11 +454,47 @@ public final class PulseScreen extends Screen {
                     : selected.name().equals("Target ESP") && i == 1 ? 5 : 10;
             double value = min + r * (max - min);
             if (selected.name().equals("View Model")) {
-                switch (i) {
-                    case 0 -> selected.setViewModelScale(value);
-                    case 1 -> selected.setViewModelX(value);
-                    case 2 -> selected.setViewModelY(value);
-                    case 3 -> selected.setViewModelZ(value);
+                boolean left = i < 4;
+                switch (i % 4) {
+                    case 0 -> selected.setViewModelScale(left, value);
+                    case 1 -> selected.setViewModelX(left, value);
+                    case 2 -> selected.setViewModelY(left, value);
+                    case 3 -> selected.setViewModelZ(left, value);
+                }
+            } else if (selected.name().equals("Auto Clicker")) {
+                selected.setIntervalTicks((int) Math.round(value));
+            } else if (selected.name().equals("Target ESP")) {
+                if (i == 0) selected.setSize(value); else selected.setAmount(value);
+            } else {
+
+    private void updateSlider(double mx, double my) {
+        if (selected == null) return;
+        int px = left() + 545;
+        int py = top() + 76;
+        int[] offsets = settingOffsets(selected);
+        for (int i = 0; i < offsets.length; i++) {
+            int by = py + offsets[i] + 24;
+            if (my < by - 7 || my > by + 10) continue;
+            double r = Math.max(0, Math.min(1, (mx - (px + 12)) / 196.0));
+            double min = selected.name().equals("View Model") ? (i % 4 == 0 ? 0.5 : -1.0)
+                    : selected.name().equals("Auto Clicker") ? 1 : i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 1 : 0.1)
+                    : selected.name().equals("World Particle") && i == 2 ? 25
+                    : selected.name().equals("Jump Circle") && i == 2 ? 2
+                    : selected.name().equals("China Hat") && i == 2 ? 10 : 1;
+            double max = selected.name().equals("View Model") ? (i % 4 == 0 ? 2.0 : 1.0)
+                    : selected.name().equals("Auto Clicker") ? 100 : i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 3 : 10)
+                    : selected.name().equals("World Particle") && i == 2 ? 250
+                    : selected.name().equals("Jump Circle") && i == 2 ? 5
+                    : selected.name().equals("China Hat") && i == 2 ? 40
+                    : selected.name().equals("Target ESP") && i == 1 ? 5 : 10;
+            double value = min + r * (max - min);
+            if (selected.name().equals("View Model")) {
+                boolean left = i < 4;
+                switch (i % 4) {
+                    case 0 -> selected.setViewModelScale(left, value);
+                    case 1 -> selected.setViewModelX(left, value);
+                    case 2 -> selected.setViewModelY(left, value);
+                    case 3 -> selected.setViewModelZ(left, value);
                 }
             } else if (selected.name().equals("Auto Clicker")) {
                 selected.setIntervalTicks((int) Math.round(value));
@@ -471,7 +515,7 @@ public final class PulseScreen extends Screen {
         int py = top() + 76;
 
         return mx >= px && mx <= px + 222
-                && my >= py && my <= py + 300;
+                && my >= py && my <= py + (selected != null && selected.name().equals("View Model") ? 340 : 300);
     }
 
     @Override
@@ -667,4 +711,4 @@ public final class PulseScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-        }
+}
