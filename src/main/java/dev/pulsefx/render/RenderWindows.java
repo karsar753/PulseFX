@@ -199,8 +199,8 @@ public final class RenderWindows {
 
         if (enabled(TARGET)) renderTarget(ctx, mc);
         if (enabled(COOLDOWN)) renderCooldown(ctx, mc);
-        if (enabled(POTIONS)) renderPotions(ctx, mc);
-        if (enabled(ARMOR)) renderArmor(ctx, mc);
+        if (enabled(POTIONS)) renderPotions(mc, ctx);
+        if (enabled(ARMOR)) renderArmor(mc, ctx);
     }
 
     private static void renderTarget(DrawContext ctx, MinecraftClient mc) {
