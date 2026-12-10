@@ -1,4 +1,3 @@
-
 package dev.pulsefx.gui;
 
 import net.minecraft.client.input.CharInput;
@@ -224,12 +223,6 @@ public final class PulseScreen extends Screen {
                 f.showFps()
         };
 
-        boolean[] values = {
-                f.showName(),
-                f.showPing(),
-                f.showFps()
-        };
-
         for (int i = 0; i < labels.length; i++) {
             int yy = py + 58 + i * 35;
 
@@ -358,8 +351,7 @@ public final class PulseScreen extends Screen {
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
     }
-
-    private void drawSettings(DrawContext ctx, int px, int py,
+        private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
         PulseDraw.rounded(ctx, px, py, 222, 340, 18, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
@@ -431,41 +423,6 @@ public final class PulseScreen extends Screen {
         ctx.fill(bx + fw - 4, by - 3,
                 bx + fw + 4, by + 8, 0xFFFFFFFF);
     }
-
-    private void updateSlider(double mx, double my) {
-        if (selected == null) return;
-        int px = left() + 545;
-        int py = top() + 76;
-        int[] offsets = settingOffsets(selected);
-        for (int i = 0; i < offsets.length; i++) {
-            int by = py + offsets[i] + 24;
-            if (my < by - 7 || my > by + 10) continue;
-            double r = Math.max(0, Math.min(1, (mx - (px + 12)) / 196.0));
-            double min = selected.name().equals("View Model") ? (i % 4 == 0 ? 0.5 : -1.0)
-                    : selected.name().equals("Auto Clicker") ? 1 : i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 1 : 0.1)
-                    : selected.name().equals("World Particle") && i == 2 ? 25
-                    : selected.name().equals("Jump Circle") && i == 2 ? 2
-                    : selected.name().equals("China Hat") && i == 2 ? 10 : 1;
-            double max = selected.name().equals("View Model") ? (i % 4 == 0 ? 2.0 : 1.0)
-                    : selected.name().equals("Auto Clicker") ? 100 : i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 3 : 10)
-                    : selected.name().equals("World Particle") && i == 2 ? 250
-                    : selected.name().equals("Jump Circle") && i == 2 ? 5
-                    : selected.name().equals("China Hat") && i == 2 ? 40
-                    : selected.name().equals("Target ESP") && i == 1 ? 5 : 10;
-            double value = min + r * (max - min);
-            if (selected.name().equals("View Model")) {
-                boolean left = i < 4;
-                switch (i % 4) {
-                    case 0 -> selected.setViewModelScale(left, value);
-                    case 1 -> selected.setViewModelX(left, value);
-                    case 2 -> selected.setViewModelY(left, value);
-                    case 3 -> selected.setViewModelZ(left, value);
-                }
-            } else if (selected.name().equals("Auto Clicker")) {
-                selected.setIntervalTicks((int) Math.round(value));
-            } else if (selected.name().equals("Target ESP")) {
-                if (i == 0) selected.setSize(value); else selected.setAmount(value);
-            } else {
 
     private void updateSlider(double mx, double my) {
         if (selected == null) return;
@@ -711,4 +668,4 @@ public final class PulseScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-}
+                                }
