@@ -5,7 +5,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 public final class GpsManager {
+
     private static boolean hasTarget;
+
     private static double targetX;
     private static double targetY;
     private static double targetZ;
@@ -21,10 +23,18 @@ public final class GpsManager {
 
     public static void setTargetHere() {
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.player == null) return;
+
+        if (mc.player == null) {
+            return;
+        }
 
         BlockPos pos = mc.player.getBlockPos();
-        setTarget(pos.getX(), pos.getY(), pos.getZ());
+
+        setTarget(
+                pos.getX(),
+                pos.getY(),
+                pos.getZ()
+        );
     }
 
     public static void clearTarget() {
@@ -62,9 +72,11 @@ public final class GpsManager {
     public static double distanceToTarget() {
         MinecraftClient mc = MinecraftClient.getInstance();
 
-        if (mc.player == null || !hasTarget) return 0;
+        if (mc.player == null || !hasTarget) {
+            return 0.0;
+        }
 
-        return mc.player.getPos().distanceTo(
+        return mc.player.getEntityPos().distanceTo(
                 new Vec3d(targetX, targetY, targetZ)
         );
     }
@@ -72,28 +84,50 @@ public final class GpsManager {
     public static String directionToTarget() {
         MinecraftClient mc = MinecraftClient.getInstance();
 
-        if (mc.player == null || !hasTarget) return "—";
+        if (mc.player == null || !hasTarget) {
+            return "—";
+        }
 
         double dx = targetX - mc.player.getX();
         double dz = targetZ - mc.player.getZ();
 
-        double bearing = Math.toDegrees(Math.atan2(dx, dz));
-        double relative = wrapDegrees(bearing - mc.player.getYaw());
+        double bearing = Math.toDegrees(
+                Math.atan2(dx, dz)
+        );
+
+        double relative = wrapDegrees(
+                bearing - mc.player.getYaw()
+        );
 
         String[] directions = {
-                "Юг", "ЮЗ", "Запад", "СЗ",
-                "Север", "СВ", "Восток", "ЮВ"
+                "Юг",
+                "ЮЗ",
+                "Запад",
+                "СЗ",
+                "Север",
+                "СВ",
+                "Восток",
+                "ЮВ"
         };
 
         return directions[
-                Math.floorMod((int) Math.round(relative / 45.0), 8)
+                Math.floorMod(
+                        (int) Math.round(relative / 45.0),
+                        8
+                )
         ];
     }
 
     public static String facingDirection(float yaw) {
         String[] directions = {
-                "Юг", "ЮЗ", "Запад", "СЗ",
-                "Север", "СВ", "Восток", "ЮВ"
+                "Юг",
+                "ЮЗ",
+                "Запад",
+                "СЗ",
+                "Север",
+                "СВ",
+                "Восток",
+                "ЮВ"
         };
 
         return directions[
@@ -107,8 +141,13 @@ public final class GpsManager {
     private static double wrapDegrees(double value) {
         value %= 360.0;
 
-        if (value >= 180.0) value -= 360.0;
-        if (value < -180.0) value += 360.0;
+        if (value >= 180.0) {
+            value -= 360.0;
+        }
+
+        if (value < -180.0) {
+            value += 360.0;
+        }
 
         return value;
     }
