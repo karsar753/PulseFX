@@ -1,4 +1,3 @@
-
 package dev.pulsefx.gui;
 
 import net.minecraft.client.input.CharInput;
@@ -186,7 +185,7 @@ public final class PulseScreen extends Screen {
             } else if (selected.name().equals("HUD")) {
                 drawHudSettings(ctx, x + 545, y + 76, a, selected);
             } else if (!java.util.Set.of("No Fire", "Target Info",
-                    "Item Cooldown", "Potions List").contains(selected.name())) {
+                    "Item Cooldown", "Potions List", "Armor Display", "GPS").contains(selected.name())) {
                 drawSettings(ctx, x + 545, y + 76, selected, a);
             }
         }
@@ -332,7 +331,8 @@ public final class PulseScreen extends Screen {
     private int[] settingOffsets(Feature f) {
         return switch (f.name()) {
             case "Target ESP" -> new int[]{78, 172};
-            case "No Fire", "Target Info", "Item Cooldown", "Potions List" ->
+            case "Auto Clicker" -> new int[]{125};
+            case "No Fire", "Target Info", "Item Cooldown", "Potions List", "Armor Display" ->
                     new int[0];
             default -> new int[]{78, 125, 172};
         };
@@ -341,6 +341,7 @@ public final class PulseScreen extends Screen {
     private String[] settingLabels(Feature f) {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
+            case "Auto Clicker" -> new String[]{"Интервал (тики)"};
             case "Attack Particle" -> new String[]{"Разброс", "Скорость частиц", "Кол-во частиц"};
             case "World Particle" -> new String[]{"Расстояние", "Скорость появления", "Кол-во частиц"};
             case "Jump Circle" -> new String[]{"Размер круга", "Скорость частиц", "Время жизни (сек)"};
@@ -373,13 +374,14 @@ public final class PulseScreen extends Screen {
         for (int i = 0; i < offsets.length; i++) {
             double value = switch (f.name()) {
                 case "Target ESP" -> i == 0 ? f.size() : f.amount();
+                case "Auto Clicker" -> f.intervalTicks();
                 default -> i == 0 ? f.size() : i == 1 ? f.speed() : f.amount();
             };
-            double min = i == 0 ? ((f.name().equals("Jump Circle") || f.name().equals("China Hat")) ? 1 : 0.1)
+            double min = f.name().equals("Auto Clicker") ? 1 : i == 0 ? ((f.name().equals("Jump Circle") || f.name().equals("China Hat")) ? 1 : 0.1)
                     : f.name().equals("World Particle") && i == 2 ? 25
                     : f.name().equals("Jump Circle") && i == 2 ? 2
                     : f.name().equals("China Hat") && i == 2 ? 10 : 1;
-            double max = i == 0 ? ((f.name().equals("Jump Circle") || f.name().equals("China Hat")) ? 3 : 10)
+            double max = f.name().equals("Auto Clicker") ? 100 : i == 0 ? ((f.name().equals("Jump Circle") || f.name().equals("China Hat")) ? 3 : 10)
                     : f.name().equals("World Particle") && i == 2 ? 250
                     : f.name().equals("Jump Circle") && i == 2 ? 5
                     : f.name().equals("China Hat") && i == 2 ? 40
@@ -411,9 +413,8 @@ public final class PulseScreen extends Screen {
         PulseDraw.rounded(ctx, bx, by, Math.max(1, fw), 5, 3, a);
         ctx.fill(bx + fw - 4, by - 3,
                 bx + fw + 4, by + 8, 0xFFFFFFFF);
-    }
-
-    private void updateSlider(double mx, double my) {
+                             }
+        private void updateSlider(double mx, double my) {
         if (selected == null) return;
         int px = left() + 545;
         int py = top() + 76;
@@ -422,17 +423,19 @@ public final class PulseScreen extends Screen {
             int by = py + offsets[i] + 24;
             if (my < by - 7 || my > by + 10) continue;
             double r = Math.max(0, Math.min(1, (mx - (px + 12)) / 196.0));
-            double min = i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 1 : 0.1)
+            double min = selected.name().equals("Auto Clicker") ? 1 : i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 1 : 0.1)
                     : selected.name().equals("World Particle") && i == 2 ? 25
                     : selected.name().equals("Jump Circle") && i == 2 ? 2
                     : selected.name().equals("China Hat") && i == 2 ? 10 : 1;
-            double max = i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 3 : 10)
+            double max = selected.name().equals("Auto Clicker") ? 100 : i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 3 : 10)
                     : selected.name().equals("World Particle") && i == 2 ? 250
                     : selected.name().equals("Jump Circle") && i == 2 ? 5
                     : selected.name().equals("China Hat") && i == 2 ? 40
                     : selected.name().equals("Target ESP") && i == 1 ? 5 : 10;
             double value = min + r * (max - min);
-            if (selected.name().equals("Target ESP")) {
+            if (selected.name().equals("Auto Clicker")) {
+                selected.setIntervalTicks((int) Math.round(value));
+            } else if (selected.name().equals("Target ESP")) {
                 if (i == 0) selected.setSize(value); else selected.setAmount(value);
             } else {
                 if (i == 0) selected.setSize(value);
