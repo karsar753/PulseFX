@@ -36,7 +36,6 @@ public final class ConfigManager {
         addPanelPosition(root, "targetInfo");
         addPanelPosition(root, "itemCooldown");
         addPanelPosition(root, "potionsList");
-        addPanelPosition(root, "armorDisplay");
 
         JsonObject features = new JsonObject();
 
@@ -52,6 +51,11 @@ public final class ConfigManager {
             item.addProperty("thickness", feature.thickness());
 
             item.addProperty("windowScale", feature.windowScale());
+
+            item.addProperty("viewModelScale", feature.viewModelScale());
+            item.addProperty("viewModelX", feature.viewModelX());
+            item.addProperty("viewModelY", feature.viewModelY());
+            item.addProperty("viewModelZ", feature.viewModelZ());
 
             item.addProperty("mode", feature.mode());
             item.addProperty("intervalTicks", feature.intervalTicks());
@@ -91,14 +95,20 @@ public final class ConfigManager {
         }
     }
 
-    private static void addPanelPosition(JsonObject root, String id) {
+    private static void addPanelPosition(
+            JsonObject root,
+            String id
+    ) {
         int[] position = RenderWindows.position(id);
 
         root.addProperty(id + "X", position[0]);
         root.addProperty(id + "Y", position[1]);
     }
 
-    private static void loadPanelPosition(JsonObject root, String id) {
+    private static void loadPanelPosition(
+            JsonObject root,
+            String id
+    ) {
         if (root.has(id + "X") && root.has(id + "Y")) {
             RenderWindows.setPosition(
                     id,
@@ -135,7 +145,6 @@ public final class ConfigManager {
             loadPanelPosition(root, "targetInfo");
             loadPanelPosition(root, "itemCooldown");
             loadPanelPosition(root, "potionsList");
-            loadPanelPosition(root, "armorDisplay");
 
             loadFriends(root);
             loadFeatures(root);
@@ -207,6 +216,30 @@ public final class ConfigManager {
             if (item.has("windowScale")) {
                 feature.setWindowScale(
                         item.get("windowScale").getAsDouble()
+                );
+            }
+
+            if (item.has("viewModelScale")) {
+                feature.setViewModelScale(
+                        item.get("viewModelScale").getAsDouble()
+                );
+            }
+
+            if (item.has("viewModelX")) {
+                feature.setViewModelX(
+                        item.get("viewModelX").getAsDouble()
+                );
+            }
+
+            if (item.has("viewModelY")) {
+                feature.setViewModelY(
+                        item.get("viewModelY").getAsDouble()
+                );
+            }
+
+            if (item.has("viewModelZ")) {
+                feature.setViewModelZ(
+                        item.get("viewModelZ").getAsDouble()
                 );
             }
 
