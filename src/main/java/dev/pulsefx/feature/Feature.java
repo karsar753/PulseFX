@@ -1,3 +1,4 @@
+
 package dev.pulsefx.feature;
 
 public final class Feature {
@@ -13,10 +14,9 @@ public final class Feature {
     private double windowScale = 1.0;
 
     // View Model
-    private double viewModelScale = 1.0;
-    private double viewModelX = 0.0;
-    private double viewModelY = 0.0;
-    private double viewModelZ = 0.0;
+    private double viewModelLeftScale = 1.0, viewModelRightScale = 1.0;
+    private double viewModelLeftX = 0.0, viewModelLeftY = 0.0, viewModelLeftZ = 0.0;
+    private double viewModelRightX = 0.0, viewModelRightY = 0.0, viewModelRightZ = 0.0;
 
     private String mode = "snow";
     private int intervalTicks = 10;
@@ -152,39 +152,24 @@ public final class Feature {
         windowScale = clamp(value, 0.5, 2.0);
     }
 
-    // View Model settings
-
-    public double viewModelScale() {
-        return viewModelScale;
-    }
-
-    public void setViewModelScale(double value) {
-        viewModelScale = clamp(value, 0.5, 2.0);
-    }
-
-    public double viewModelX() {
-        return viewModelX;
-    }
-
-    public void setViewModelX(double value) {
-        viewModelX = clamp(value, -1.0, 1.0);
-    }
-
-    public double viewModelY() {
-        return viewModelY;
-    }
-
-    public void setViewModelY(double value) {
-        viewModelY = clamp(value, -1.0, 1.0);
-    }
-
-    public double viewModelZ() {
-        return viewModelZ;
-    }
-
-    public void setViewModelZ(double value) {
-        viewModelZ = clamp(value, -1.0, 1.0);
-    }
+    // Independent View Model settings for each hand.
+    public double viewModelScale( boolean left) { return left ? viewModelLeftScale : viewModelRightScale; }
+    public double viewModelX(boolean left) { return left ? viewModelLeftX : viewModelRightX; }
+    public double viewModelY(boolean left) { return left ? viewModelLeftY : viewModelRightY; }
+    public double viewModelZ(boolean left) { return left ? viewModelLeftZ : viewModelRightZ; }
+    public void setViewModelScale(boolean left, double v) { if(left) viewModelLeftScale=clamp(v,.5,2); else viewModelRightScale=clamp(v,.5,2); }
+    public void setViewModelX(boolean left, double v) { if(left) viewModelLeftX=clamp(v,-1,1); else viewModelRightX=clamp(v,-1,1); }
+    public void setViewModelY(boolean left, double v) { if(left) viewModelLeftY=clamp(v,-1,1); else viewModelRightY=clamp(v,-1,1); }
+    public void setViewModelZ(boolean left, double v) { if(left) viewModelLeftZ=clamp(v,-1,1); else viewModelRightZ=clamp(v,-1,1); }
+    // Legacy values retained for old config compatibility (right hand).
+    public double viewModelScale() { return viewModelRightScale; }
+    public double viewModelX() { return viewModelRightX; }
+    public double viewModelY() { return viewModelRightY; }
+    public double viewModelZ() { return viewModelRightZ; }
+    public void setViewModelScale(double v) { setViewModelScale(false,v); }
+    public void setViewModelX(double v) { setViewModelX(false,v); }
+    public void setViewModelY(double v) { setViewModelY(false,v); }
+    public void setViewModelZ(double v) { setViewModelZ(false,v); }
 
     private static double clamp(double value, double min, double max) {
         return Math.max(min, Math.min(max, value));
