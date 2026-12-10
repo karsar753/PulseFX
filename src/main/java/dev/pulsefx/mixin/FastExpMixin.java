@@ -1,4 +1,3 @@
-
 package dev.pulsefx.mixin;
 
 import dev.pulsefx.feature.FeatureManager;
@@ -17,6 +16,29 @@ public abstract class FastExpMixin {
 
     @Shadow
     private int itemUseCooldown;
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void pulsefx$refreshFastExpCooldown(CallbackInfo ci) {
+        MinecraftClient client = (MinecraftClient) (Object) this;
+        if (isFastExpActive(client)) {
+            itemUseCooldown = 0;
+        }
+    }
+
+    private boolean isFastExpActive(MinecraftClient client) {
+        if (client.player == null || !client.options.useKey.isPressed()) {
+            return false;
+        }
+
+        boolean enabled = FeatureManager.find("Fast EXP")
+                .map(feature -> feature.enabled())
+                .orElse(false);
+
+        if (!enabled) return false;
+
+        return client.player.getMainHandStack().isOf(Items.EXPERIENCE_BOTTLE)
+                || client.player.getOffHandStack().isOf(Items.EXPERIENCE_BOTTLE);
+    }
 
     @Inject(
             method = "doItemUse",
