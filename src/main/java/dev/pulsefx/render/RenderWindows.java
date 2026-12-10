@@ -1,3 +1,4 @@
+
 package dev.pulsefx.render;
 
 import dev.pulsefx.config.ConfigManager;
@@ -8,13 +9,15 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
-import net.minecraft.entity.effect.StatusEffectCategory;
 import org.lwjgl.glfw.GLFW;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -24,7 +27,7 @@ public final class RenderWindows {
     private static final Panel TARGET = new Panel(215, 12, 150, 54);
     private static final Panel COOLDOWN = new Panel(215, 78, 190, 160);
     private static final Panel POTIONS = new Panel(215, 250, 190, 100);
-    private static final Panel ARMOR = new Panel(215, 360, 244, 58);
+    private static final Panel ARMOR = new Panel(215, 370, 164, 58);
 
     private static final int CORNER_RADIUS = 7;
     private static final int RESIZE_SIZE = 12;
@@ -44,7 +47,6 @@ public final class RenderWindows {
     }
 
     private static void tick(MinecraftClient mc) {
-
         if (mc.getWindow() == null
                 || !(mc.currentScreen instanceof ChatScreen)) {
             dragging = null;
@@ -73,11 +75,9 @@ public final class RenderWindows {
         ) == GLFW.GLFW_PRESS;
 
         if (down && !mouseDown) {
-
             Panel[] panels = {ARMOR, POTIONS, COOLDOWN, TARGET};
 
             for (Panel panel : panels) {
-
                 if (!enabled(panel)) continue;
 
                 int height = currentHeight(panel);
@@ -91,7 +91,6 @@ public final class RenderWindows {
 
                 if (x >= panel.x && x <= panel.x + panel.w
                         && y >= panel.y && y <= panel.y + height) {
-
                     dragging = panel;
                     offsetX = x - panel.x;
                     offsetY = y - panel.y;
@@ -166,15 +165,24 @@ public final class RenderWindows {
             case "itemCooldown" -> COOLDOWN;
             case "potionsList" -> POTIONS;
             case "armorDisplay" -> ARMOR;
-            default -> throw new IllegalArgumentException("Unknown panel: " + id);
+            default -> throw new IllegalArgumentException(
+                    "Unknown panel: " + id
+            );
         };
     }
 
     private static boolean enabled(Panel p) {
-        String name = p == TARGET ? "Target Info"
-                : p == COOLDOWN ? "Item Cooldown"
-                : p == ARMOR ? "Armor Display"
-                : "Potions List";
+        String name;
+
+        if (p == TARGET) {
+            name = "Target Info";
+        } else if (p == COOLDOWN) {
+            name = "Item Cooldown";
+        } else if (p == POTIONS) {
+            name = "Potions List";
+        } else {
+            name = "Armor Display";
+        }
 
         return FeatureManager.find(name)
                 .map(Feature::enabled)
@@ -182,7 +190,7 @@ public final class RenderWindows {
     }
 
     private static int currentHeight(Panel p) {
-        return p.h;
+        return p == ARMOR ? 58 : p.h;
     }
 
     private static void render(DrawContext ctx) {
@@ -203,7 +211,6 @@ public final class RenderWindows {
         if (mc.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                 && hit.getEntity() instanceof PlayerEntity player
                 && player.isAlive()) {
-
             name = player.getName().getString();
 
             hp = String.format(
@@ -252,7 +259,6 @@ public final class RenderWindows {
             for (int slot = 0;
                  slot < mc.player.getInventory().size();
                  slot++) {
-
                 ItemStack stack = mc.player.getInventory().getStack(slot);
 
                 if (stack.isEmpty() || !stack.isOf(item)) continue;
@@ -262,68 +268,10 @@ public final class RenderWindows {
 
                 if (cooldown > 0.0f) {
                     int percent = Math.round(cooldown * 100.0f);
-
                     lines.add(stack.getName().getString() + ": " + percent + "%");
                 }
 
                 break;
-            }
-        }
-    }
-        /** Draws the four equipped armor pieces in a compact, draggable HUD. */
-    private static void renderArmor(DrawContext ctx, MinecraftClient mc) {
-        final int slotSize = 54;
-        final int gap = 7;
-        final int innerX = ARMOR.x + 5;
-        final int innerY = ARMOR.y + 2;
-
-        // PlayerInventory armor slots: feet, legs, chest, head.
-        // Display them in the familiar head-to-feet order.
-        int[] armorSlots = {3, 2, 1, 0};
-
-        for (int i = 0; i < armorSlots.length; i++) {
-            int x = innerX + i * (slotSize + gap);
-            int y = innerY;
-            ItemStack stack = mc.player.getInventory().getArmorStack(armorSlots[i]);
-
-            PulseDraw.roundedRect(ctx, x, y, slotSize, slotSize, 5, 0xE51A1A20);
-            PulseDraw.roundedRect(ctx, x, y, slotSize, 2, 2, PulseColors.accent());
-            PulseDraw.roundedRect(ctx, x + 3, y + 3, slotSize - 6, slotSize - 6, 4, 0xFF282830);
-
-            if (stack.isEmpty()) {
-                ctx.drawTextWithShadow(mc.textRenderer, Text.literal("—"),
-                        x + 23, y + 20, 0xFF777780);
-                continue;
-            }
-
-            ctx.drawItem(stack, x + 19, y + 8);
-
-            if (stack.isDamageable()) {
-                int maxDamage = stack.getMaxDamage();
-                int remaining = Math.max(0, maxDamage - stack.getDamage());
-                int percent = maxDamage <= 0 ? 100
-                        : Math.round(remaining * 100.0f / maxDamage);
-                percent = Math.max(0, Math.min(100, percent));
-
-                int barX = x + 8;
-                int barY = y + 42;
-                int barWidth = slotSize - 16;
-                int filled = Math.round(barWidth * percent / 100.0f);
-                int barColor = percent <= 20 ? 0xFFFF3B3B
-                        : percent <= 50 ? 0xFFFFC247 : 0xFF55E06F;
-
-                PulseDraw.roundedRect(ctx, barX, barY, barWidth, 4, 2, 0xFF45454D);
-                if (filled > 0) {
-                    PulseDraw.roundedRect(ctx, barX, barY, filled, 4, 2, barColor);
-                }
-
-                if (percent <= 20) {
-                    ctx.drawTextWithShadow(mc.textRenderer, Text.literal("!!"),
-                            x + 37, y + 5, 0xFFFF3333);
-                }
-            } else {
-                // Non-damageable armor pieces do not have a durability bar.
-                PulseDraw.roundedRect(ctx, x + 8, y + 42, slotSize - 16, 4, 2, 0xFF55E06F);
             }
         }
     }
@@ -373,6 +321,100 @@ public final class RenderWindows {
             );
 
             y += 11;
+        }
+    }
+
+    private static void renderArmor(DrawContext ctx, MinecraftClient mc) {
+        drawPanel(ctx, mc, ARMOR, "Armor Display", ARMOR.h);
+
+        EquipmentSlot[] armorSlots = {
+                EquipmentSlot.HEAD,
+                EquipmentSlot.CHEST,
+                EquipmentSlot.LEGS,
+                EquipmentSlot.FEET
+        };
+
+        int slotSize = 30;
+        int gap = 7;
+        int startX = ARMOR.x + 8;
+        int itemY = ARMOR.y + 22;
+
+        for (int i = 0; i < armorSlots.length; i++) {
+            int x = startX + i * (slotSize + gap);
+
+            ItemStack stack = mc.player.getEquippedStack(armorSlots[i]);
+
+            PulseDraw.roundedRect(
+                    ctx,
+                    x,
+                    itemY,
+                    slotSize,
+                    slotSize,
+                    4,
+                    0xFF252530
+            );
+
+            if (!stack.isEmpty()) {
+                ctx.drawItem(stack, x + 7, itemY + 3);
+
+                if (stack.isDamageable()) {
+                    int maxDamage = stack.getMaxDamage();
+                    int damage = stack.getDamage();
+                    int remaining = Math.max(0, maxDamage - damage);
+                    int percent = Math.round(
+                            remaining * 100.0f / maxDamage
+                    );
+
+                    int barWidth = 24;
+                    int filled = Math.round(barWidth * percent / 100.0f);
+
+                    PulseDraw.roundedRect(
+                            ctx,
+                            x + 3,
+                            itemY + 25,
+                            barWidth,
+                            3,
+                            1,
+                            0xFF44444D
+                    );
+
+                    if (filled > 0) {
+                        int color = percent <= 25
+                                ? 0xFFFF4444
+                                : percent <= 50
+                                ? 0xFFFFB347
+                                : 0xFF65D66E;
+
+                        PulseDraw.roundedRect(
+                                ctx,
+                                x + 3,
+                                itemY + 25,
+                                filled,
+                                3,
+                                1,
+                                color
+                        );
+                    }
+
+                    if (percent <= 25) {
+                        ctx.drawTextWithShadow(
+                                mc.textRenderer,
+                                Text.literal("!!"),
+                                x + 17,
+                                itemY - 2,
+                                0xFFFF4444
+                        );
+                    }
+                }
+            } else {
+                ctx.drawTextWithShadow(
+                        mc.textRenderer,
+                        Text.literal("-"),
+                        x + 12,
+                        itemY + 9,
+                        0xFF777780
+                );
+            }
         }
     }
 
@@ -454,7 +496,7 @@ public final class RenderWindows {
     }
 
     private static int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
+        return Math.max(min, Math.min(value, max));
     }
 
     private static final class Panel {
@@ -470,4 +512,4 @@ public final class RenderWindows {
             this.h = h;
         }
     }
-            }
+}
