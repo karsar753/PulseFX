@@ -6,7 +6,7 @@
   "client": [
     "NoFireOverlayMixin",
     "HeldItemRendererMixin",
-    "FastExpMixin"
+    "FastExpMixin",
     "FulbrightMixin"
   ],
   "injectors": {
