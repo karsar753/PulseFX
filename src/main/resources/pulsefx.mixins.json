@@ -7,7 +7,9 @@
     "NoFireOverlayMixin",
     "HeldItemRendererMixin",
     "FastExpMixin",
-    "FulbrightMixin"
+    "FulbrightMixin",
+    "MouseMixin",
+    "CameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1
