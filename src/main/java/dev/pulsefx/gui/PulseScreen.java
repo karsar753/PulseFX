@@ -54,7 +54,7 @@ public final class PulseScreen extends Screen {
         List<Feature> list = new ArrayList<>();
 
         java.util.Set<String> hidden = java.util.Set.of(
-                "aspect ratio", "2 gps", "free lock", "fullbright", "fast exp", "zoom"
+                "aspect ratio", "2 gps", "free lock", "fullbright"
         );
         java.util.Set<String> added = new java.util.HashSet<>();
 
