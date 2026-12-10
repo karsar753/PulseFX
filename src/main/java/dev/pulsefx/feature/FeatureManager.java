@@ -63,19 +63,12 @@ public final class FeatureManager {
                 "Отдельное окно прочности и предметов брони.",
                 "RENDER");
 
-        add("GPS", "Метки координат в мире.", "RENDER");
         add("View Model", "Настройка положения рук.", "RENDER");
 
-        add("Fulbright",
-                "Постоянное освещение мира.",
-                "RENDER");
 
         add("Fast EXP", "Ускоренное использование пузырьков опыта.", "RENDER");
+        add("Zoom", "Приближение при удержании C.", "RENDER");
         add("Auto Clicker", "Автоматическая атака с интервалом в тиках.", "RENDER");
-        add("Totem Tracker", "Локальные уведомления о потере тотема.", "RENDER");
-        add("Free Look", "Осмотр вокруг без поворота персонажа.", "RENDER");
-        add("Aspect Ratio", "Растяжение изображения.", "VISUALS");
-        add("Hit Color", "Подсветка игрока после получения урона.", "VISUALS");
 
         find("Target ESP").ifPresent(f -> {
             f.setMode("souls");
@@ -106,7 +99,9 @@ public final class FeatureManager {
     }
 
     private static void add(String name, String description, String category) {
-        FEATURES.add(new Feature(name, description, category));
+        if (FEATURES.stream().noneMatch(f -> f.name().equalsIgnoreCase(name))) {
+            FEATURES.add(new Feature(name, description, category));
+        }
     }
 
     public static List<Feature> all() {
