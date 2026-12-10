@@ -45,13 +45,14 @@ public abstract class HeldItemRendererMixin {
             return;
         }
 
+        boolean left = hand == Hand.OFF_HAND;
         matrices.translate(
-                feature.viewModelX(),
-                feature.viewModelY(),
-                feature.viewModelZ()
+                feature.viewModelX(left),
+                feature.viewModelY(left),
+                feature.viewModelZ(left)
         );
 
-        float scale = (float) feature.viewModelScale();
+        float scale = (float) feature.viewModelScale(left);
         matrices.scale(scale, scale, scale);
     }
 
