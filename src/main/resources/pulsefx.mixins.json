@@ -3,7 +3,8 @@
   "package": "dev.pulsefx.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "NoFireOverlayMixin"
+    "NoFireOverlayMixin",
+    "HeldItemRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
