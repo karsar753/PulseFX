@@ -1,9 +1,9 @@
-
 package dev.pulsefx.render;
 
 import dev.pulsefx.config.ConfigManager;
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
+import dev.pulsefx.gps.GpsManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
@@ -16,6 +16,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ public final class RenderWindows {
     private static final Panel COOLDOWN = new Panel(215, 78, 190, 160);
     private static final Panel POTIONS = new Panel(215, 250, 190, 100);
     private static final Panel ARMOR = new Panel(215, 370, 164, 58);
+    private static final Panel GPS = new Panel(420, 12, 190, 78);
 
     private static final int CORNER_RADIUS = 7;
     private static final int RESIZE_SIZE = 12;
@@ -75,7 +77,7 @@ public final class RenderWindows {
         ) == GLFW.GLFW_PRESS;
 
         if (down && !mouseDown) {
-            Panel[] panels = {ARMOR, POTIONS, COOLDOWN, TARGET};
+            Panel[] panels = {GPS, ARMOR, POTIONS, COOLDOWN, TARGET};
 
             for (Panel panel : panels) {
                 if (!enabled(panel)) continue;
@@ -165,6 +167,7 @@ public final class RenderWindows {
             case "itemCooldown" -> COOLDOWN;
             case "potionsList" -> POTIONS;
             case "armorDisplay" -> ARMOR;
+            case "gps" -> GPS;
             default -> throw new IllegalArgumentException(
                     "Unknown panel: " + id
             );
@@ -174,7 +177,9 @@ public final class RenderWindows {
     private static boolean enabled(Panel p) {
         String name;
 
-        if (p == TARGET) {
+        if (p == GPS) {
+            name = "GPS";
+        } else if (p == TARGET) {
             name = "Target Info";
         } else if (p == COOLDOWN) {
             name = "Item Cooldown";
@@ -190,7 +195,7 @@ public final class RenderWindows {
     }
 
     private static int currentHeight(Panel p) {
-        return p == ARMOR ? 58 : p.h;
+        return p == ARMOR ? 58 : p == GPS ? 78 : p.h;
     }
 
     private static void render(DrawContext ctx) {
@@ -202,6 +207,7 @@ public final class RenderWindows {
         if (enabled(COOLDOWN)) renderCooldown(ctx, mc);
         if (enabled(POTIONS)) renderPotions(ctx, mc);
         if (enabled(ARMOR)) renderArmor(ctx, mc);
+        if (enabled(GPS)) renderGps(ctx, mc);
     }
 
     private static void renderTarget(DrawContext ctx, MinecraftClient mc) {
@@ -323,6 +329,37 @@ public final class RenderWindows {
             y += 11;
         }
     }
+        private static void renderGps(DrawContext ctx, MinecraftClient mc) {
+        BlockPos pos = mc.player.getBlockPos();
+        List<String> lines = new ArrayList<>();
+
+        lines.add("X: " + pos.getX() + "   Y: " + pos.getY() + "   Z: " + pos.getZ());
+
+        lines.add("Направление: "
+                + GpsManager.facingDirection(mc.player.getYaw()));
+
+        if (GpsManager.hasTarget()) {
+            lines.add(String.format(
+                    Locale.ROOT,
+                    "Метка: %.0f, %.0f, %.0f",
+                    GpsManager.targetX(),
+                    GpsManager.targetY(),
+                    GpsManager.targetZ()
+            ));
+
+            lines.add(String.format(
+                    Locale.ROOT,
+                    "До метки: %.1f блоков • %s",
+                    GpsManager.distanceToTarget(),
+                    GpsManager.directionToTarget()
+            ));
+        } else {
+            lines.add("Метка не установлена");
+            lines.add("/pulsefx gps here — поставить метку");
+        }
+
+        panel(ctx, mc, GPS, "GPS", lines);
+    }
 
     private static void renderArmor(DrawContext ctx, MinecraftClient mc) {
         drawPanel(ctx, mc, ARMOR, "Armor Display", ARMOR.h);
@@ -361,6 +398,7 @@ public final class RenderWindows {
                     int maxDamage = stack.getMaxDamage();
                     int damage = stack.getDamage();
                     int remaining = Math.max(0, maxDamage - damage);
+
                     int percent = Math.round(
                             remaining * 100.0f / maxDamage
                     );
@@ -457,13 +495,23 @@ public final class RenderWindows {
         int accent = PulseColors.accent();
 
         PulseDraw.roundedRect(
-                ctx, p.x, p.y, p.w, height,
-                CORNER_RADIUS, 0xE5101018
+                ctx,
+                p.x,
+                p.y,
+                p.w,
+                height,
+                CORNER_RADIUS,
+                0xE5101018
         );
 
         PulseDraw.roundedRect(
-                ctx, p.x, p.y, p.w, 3,
-                2, accent
+                ctx,
+                p.x,
+                p.y,
+                p.w,
+                3,
+                2,
+                accent
         );
 
         ctx.drawTextWithShadow(
