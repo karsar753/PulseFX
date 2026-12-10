@@ -1,4 +1,3 @@
-
 package dev.pulsefx.feature;
 
 public final class Feature {
@@ -12,6 +11,12 @@ public final class Feature {
     private double amount = 12.0;
     private double thickness = 1.0;
     private double windowScale = 1.0;
+
+    // View Model
+    private double viewModelScale = 1.0;
+    private double viewModelX = 0.0;
+    private double viewModelY = 0.0;
+    private double viewModelZ = 0.0;
 
     private String mode = "snow";
     private int intervalTicks = 10;
@@ -145,6 +150,40 @@ public final class Feature {
 
     public void setWindowScale(double value) {
         windowScale = clamp(value, 0.5, 2.0);
+    }
+
+    // View Model settings
+
+    public double viewModelScale() {
+        return viewModelScale;
+    }
+
+    public void setViewModelScale(double value) {
+        viewModelScale = clamp(value, 0.5, 2.0);
+    }
+
+    public double viewModelX() {
+        return viewModelX;
+    }
+
+    public void setViewModelX(double value) {
+        viewModelX = clamp(value, -1.0, 1.0);
+    }
+
+    public double viewModelY() {
+        return viewModelY;
+    }
+
+    public void setViewModelY(double value) {
+        viewModelY = clamp(value, -1.0, 1.0);
+    }
+
+    public double viewModelZ() {
+        return viewModelZ;
+    }
+
+    public void setViewModelZ(double value) {
+        viewModelZ = clamp(value, -1.0, 1.0);
     }
 
     private static double clamp(double value, double min, double max) {
