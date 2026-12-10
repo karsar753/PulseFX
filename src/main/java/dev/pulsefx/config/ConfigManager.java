@@ -2,11 +2,14 @@
 package dev.pulsefx.config;
 
 import com.google.gson.*;
+
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
 import dev.pulsefx.friends.FriendsManager;
+import dev.pulsefx.gps.GpsManager;
 import dev.pulsefx.hud.PulseHud;
 import dev.pulsefx.render.RenderWindows;
+
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.*;
@@ -37,6 +40,13 @@ public final class ConfigManager {
         addPanelPosition(root, "itemCooldown");
         addPanelPosition(root, "potionsList");
 
+        // GPS
+        root.addProperty("gpsHasTarget", GpsManager.hasTarget());
+        root.addProperty("gpsX", GpsManager.targetX());
+        root.addProperty("gpsY", GpsManager.targetY());
+        root.addProperty("gpsZ", GpsManager.targetZ());
+
+        // FEATURES
         JsonObject features = new JsonObject();
 
         for (Feature feature : FeatureManager.all()) {
@@ -69,6 +79,7 @@ public final class ConfigManager {
 
         root.add("features", features);
 
+        // FRIENDS
         JsonArray friends = new JsonArray();
 
         for (String friend : FriendsManager.all()) {
@@ -145,6 +156,21 @@ public final class ConfigManager {
             loadPanelPosition(root, "targetInfo");
             loadPanelPosition(root, "itemCooldown");
             loadPanelPosition(root, "potionsList");
+
+            // LOAD GPS
+            boolean hasTarget = root.has("gpsHasTarget")
+                    && root.get("gpsHasTarget").getAsBoolean();
+
+            double gpsX = root.has("gpsX")
+                    ? root.get("gpsX").getAsDouble() : 0;
+
+            double gpsY = root.has("gpsY")
+                    ? root.get("gpsY").getAsDouble() : 0;
+
+            double gpsZ = root.has("gpsZ")
+                    ? root.get("gpsZ").getAsDouble() : 0;
+
+            GpsManager.loadTarget(hasTarget, gpsX, gpsY, gpsZ);
 
             loadFriends(root);
             loadFeatures(root);
