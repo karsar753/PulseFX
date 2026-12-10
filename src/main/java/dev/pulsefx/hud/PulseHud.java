@@ -1,4 +1,3 @@
-
 package dev.pulsefx.hud;
 
 import dev.pulsefx.feature.Feature;
@@ -166,7 +165,7 @@ public final class PulseHud {
             matrices.scale(hudScale, hudScale);
             matrices.translate(-x, -y);
 
-            PulseDraw.rounded(ctx, x, y, width, height, 7, 0xD9101013);
+            PulseDraw.rounded(ctx, x, y, width, height, 14, 0xD9101013);
 
             if (mc.currentScreen instanceof ChatScreen) {
                 ctx.fill(x - 2, y - 2, x + width + 2, y + height + 2, 0x55FFFFFF);
