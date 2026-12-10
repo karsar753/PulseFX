@@ -1,4 +1,3 @@
-
 package dev.pulsefx;
 
 import dev.pulsefx.config.ConfigManager;
@@ -8,6 +7,7 @@ import dev.pulsefx.hud.PulseHud;
 import dev.pulsefx.render.VisualEffects;
 import dev.pulsefx.render.RenderWindows;
 import dev.pulsefx.friends.FriendsManager;
+import dev.pulsefx.gps.GpsManager;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -21,6 +21,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+
 import org.lwjgl.glfw.GLFW;
 
 import java.util.HashSet;
@@ -46,8 +48,11 @@ public final class PulseFXClient implements ClientModInitializer {
         RenderWindows.register();
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
+
                 dispatcher.register(
                         ClientCommandManager.literal("pulsefx")
+
+                                // FRIEND COMMANDS
                                 .then(ClientCommandManager.literal("friend")
 
                                         .then(ClientCommandManager.literal("add")
@@ -97,6 +102,63 @@ public final class PulseFXClient implements ClientModInitializer {
 
                                                     return 1;
                                                 }))
+                                )
+
+                                // GPS COMMANDS
+                                .then(ClientCommandManager.literal("gps")
+
+                                        .then(ClientCommandManager.literal("here")
+                                                .executes(ctx -> {
+                                                    GpsManager.setTargetHere();
+                                                    ConfigManager.save();
+
+                                                    ctx.getSource().sendFeedback(Text.literal(
+                                                            "[PulseFX] GPS marker set at your position."
+                                                    ));
+
+                                                    return 1;
+                                                })
+                                        )
+
+                                        .then(ClientCommandManager.literal("set")
+                                                .then(ClientCommandManager.argument(
+                                                        "x",
+                                                        DoubleArgumentType.doubleArg()
+                                                ).then(ClientCommandManager.argument(
+                                                        "y",
+                                                        DoubleArgumentType.doubleArg()
+                                                ).then(ClientCommandManager.argument(
+                                                        "z",
+                                                        DoubleArgumentType.doubleArg()
+                                                ).executes(ctx -> {
+                                                    double x = DoubleArgumentType.getDouble(ctx, "x");
+                                                    double y = DoubleArgumentType.getDouble(ctx, "y");
+                                                    double z = DoubleArgumentType.getDouble(ctx, "z");
+
+                                                    GpsManager.setTarget(x, y, z);
+                                                    ConfigManager.save();
+
+                                                    ctx.getSource().sendFeedback(Text.literal(
+                                                            "[PulseFX] GPS marker set: "
+                                                                    + x + " " + y + " " + z
+                                                    ));
+
+                                                    return 1;
+                                                }))))
+                                        )
+
+                                        .then(ClientCommandManager.literal("clear")
+                                                .executes(ctx -> {
+                                                    GpsManager.clearTarget();
+                                                    ConfigManager.save();
+
+                                                    ctx.getSource().sendFeedback(Text.literal(
+                                                            "[PulseFX] GPS marker cleared."
+                                                    ));
+
+                                                    return 1;
+                                                })
+                                        )
                                 )
                 )
         );
