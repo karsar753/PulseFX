@@ -1,18 +1,16 @@
-
 {
   "required": true,
   "package": "dev.pulsefx.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "NoFireOverlayMixin",
+    "ZoomMixin",
     "HeldItemRendererMixin",
     "FastExpMixin",
-    "FulbrightMixin",
-    "MouseMixin",
-    "CameraMixin",
     "AutoClickerInvoker",
-    "TotemTrackerMixin",
-    "HitColorMixin"
+    "FulbrightMixin",
+    "HitColorMixin",
+    "TotemTrackerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
