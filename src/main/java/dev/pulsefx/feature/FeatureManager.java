@@ -65,7 +65,11 @@ public final class FeatureManager {
 
         add("GPS", "Метки координат в мире.", "RENDER");
         add("View Model", "Настройка положения рук.", "RENDER");
-        add("Fulbright", "Постоянное ночное зрение.", "RENDER");
+
+        add("Fulbright",
+                "Постоянное освещение мира.",
+                "RENDER");
+
         add("Fast EXP", "Ускоренное использование пузырьков опыта.", "RENDER");
         add("Auto Clicker", "Автоматическая атака с интервалом в тиках.", "RENDER");
         add("Totem Tracker", "Локальные уведомления о потере тотема.", "RENDER");
