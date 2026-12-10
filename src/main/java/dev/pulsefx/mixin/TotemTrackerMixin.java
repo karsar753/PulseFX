@@ -11,6 +11,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.EntityDamageS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
 import net.minecraft.text.Text;
+import net.minecraft.text.MutableText;
 import net.minecraft.util.Formatting;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -65,7 +66,6 @@ public abstract class TotemTrackerMixin {
             return;
         }
 
-        // 35 — активация тотема бессмертия
         if (packet.getStatus() != 35) {
             return;
         }
@@ -105,7 +105,7 @@ public abstract class TotemTrackerMixin {
 
         if (target == client.player) {
 
-            Text message = pulsefx$prefix()
+            MutableText message = pulsefx$prefix()
                     .append(Text.literal("Вам снёс тотем ")
                             .formatted(Formatting.WHITE))
                     .append(Text.literal(attackerName)
@@ -117,7 +117,7 @@ public abstract class TotemTrackerMixin {
 
         } else if (attackerPlayer == client.player) {
 
-            Text message = pulsefx$prefix()
+            MutableText message = pulsefx$prefix()
                     .append(Text.literal("Вы снесли тотем игроку ")
                             .formatted(Formatting.WHITE))
                     .append(Text.literal(targetName)
@@ -137,7 +137,7 @@ public abstract class TotemTrackerMixin {
     }
 
     @Unique
-    private Text pulsefx$prefix() {
+    private MutableText pulsefx$prefix() {
         return Text.literal("[PFX] ")
                 .styled(style -> style.withColor(PulseColors.accent()));
     }
