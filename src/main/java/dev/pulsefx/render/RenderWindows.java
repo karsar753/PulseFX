@@ -3,7 +3,6 @@ package dev.pulsefx.render;
 import dev.pulsefx.config.ConfigManager;
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
-import dev.pulsefx.gps.GpsManager;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
@@ -16,7 +15,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -28,10 +26,9 @@ public final class RenderWindows {
     private static final Panel TARGET = new Panel(215, 12, 150, 54);
     private static final Panel COOLDOWN = new Panel(215, 78, 190, 160);
     private static final Panel POTIONS = new Panel(215, 250, 190, 100);
-    private static final Panel ARMOR = new Panel(215, 370, 164, 58);
-    private static final Panel GPS = new Panel(420, 12, 190, 78);
+    private static final Panel ARMOR = new Panel(215, 370, 82, 42);
 
-    private static final int CORNER_RADIUS = 7;
+    private static final int CORNER_RADIUS = 16;
     private static final int RESIZE_SIZE = 12;
 
     private static boolean mouseDown;
@@ -77,7 +74,7 @@ public final class RenderWindows {
         ) == GLFW.GLFW_PRESS;
 
         if (down && !mouseDown) {
-            Panel[] panels = {GPS, ARMOR, POTIONS, COOLDOWN, TARGET};
+            Panel[] panels = {ARMOR, POTIONS, COOLDOWN, TARGET};
 
             for (Panel panel : panels) {
                 if (!enabled(panel)) continue;
@@ -167,7 +164,6 @@ public final class RenderWindows {
             case "itemCooldown" -> COOLDOWN;
             case "potionsList" -> POTIONS;
             case "armorDisplay" -> ARMOR;
-            case "gps" -> GPS;
             default -> throw new IllegalArgumentException(
                     "Unknown panel: " + id
             );
@@ -177,9 +173,7 @@ public final class RenderWindows {
     private static boolean enabled(Panel p) {
         String name;
 
-        if (p == GPS) {
-            name = "GPS";
-        } else if (p == TARGET) {
+        if (p == TARGET) {
             name = "Target Info";
         } else if (p == COOLDOWN) {
             name = "Item Cooldown";
@@ -195,7 +189,7 @@ public final class RenderWindows {
     }
 
     private static int currentHeight(Panel p) {
-        return p == ARMOR ? 58 : p == GPS ? 78 : p.h;
+        return p == ARMOR ? 42 : p.h;
     }
 
     private static void render(DrawContext ctx) {
@@ -207,7 +201,6 @@ public final class RenderWindows {
         if (enabled(COOLDOWN)) renderCooldown(ctx, mc);
         if (enabled(POTIONS)) renderPotions(ctx, mc);
         if (enabled(ARMOR)) renderArmor(ctx, mc);
-        if (enabled(GPS)) renderGps(ctx, mc);
     }
 
     private static void renderTarget(DrawContext ctx, MinecraftClient mc) {
@@ -282,7 +275,7 @@ public final class RenderWindows {
         }
     }
 
-    private static void renderPotions(DrawContext ctx, MinecraftClient mc) {
+    private static void renderPotions(MinecraftClient mc, DrawContext ctx) {
         List<String> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
 
@@ -329,39 +322,8 @@ public final class RenderWindows {
             y += 11;
         }
     }
-        private static void renderGps(DrawContext ctx, MinecraftClient mc) {
-        BlockPos pos = mc.player.getBlockPos();
-        List<String> lines = new ArrayList<>();
 
-        lines.add("X: " + pos.getX() + "   Y: " + pos.getY() + "   Z: " + pos.getZ());
-
-        lines.add("Направление: "
-                + GpsManager.facingDirection(mc.player.getYaw()));
-
-        if (GpsManager.hasTarget()) {
-            lines.add(String.format(
-                    Locale.ROOT,
-                    "Метка: %.0f, %.0f, %.0f",
-                    GpsManager.targetX(),
-                    GpsManager.targetY(),
-                    GpsManager.targetZ()
-            ));
-
-            lines.add(String.format(
-                    Locale.ROOT,
-                    "До метки: %.1f блоков • %s",
-                    GpsManager.distanceToTarget(),
-                    GpsManager.directionToTarget()
-            ));
-        } else {
-            lines.add("Метка не установлена");
-            lines.add("/pulsefx gps here — поставить метку");
-        }
-
-        panel(ctx, mc, GPS, "GPS", lines);
-    }
-
-    private static void renderArmor(DrawContext ctx, MinecraftClient mc) {
+    private static void renderArmor(MinecraftClient mc, DrawContext ctx) {
         drawPanel(ctx, mc, ARMOR, "Armor Display", ARMOR.h);
 
         EquipmentSlot[] armorSlots = {
@@ -371,10 +333,10 @@ public final class RenderWindows {
                 EquipmentSlot.FEET
         };
 
-        int slotSize = 30;
-        int gap = 7;
-        int startX = ARMOR.x + 8;
-        int itemY = ARMOR.y + 22;
+        int slotSize = 16;
+        int gap = 3;
+        int startX = ARMOR.x + 5;
+        int itemY = ARMOR.y + 18;
 
         for (int i = 0; i < armorSlots.length; i++) {
             int x = startX + i * (slotSize + gap);
@@ -392,7 +354,7 @@ public final class RenderWindows {
             );
 
             if (!stack.isEmpty()) {
-                ctx.drawItem(stack, x + 7, itemY + 3);
+                ctx.drawItem(stack, x, itemY);
 
                 if (stack.isDamageable()) {
                     int maxDamage = stack.getMaxDamage();
@@ -403,13 +365,13 @@ public final class RenderWindows {
                             remaining * 100.0f / maxDamage
                     );
 
-                    int barWidth = 24;
+                    int barWidth = 16;
                     int filled = Math.round(barWidth * percent / 100.0f);
 
                     PulseDraw.roundedRect(
                             ctx,
-                            x + 3,
-                            itemY + 25,
+                            x,
+                            itemY + 18,
                             barWidth,
                             3,
                             1,
@@ -426,7 +388,7 @@ public final class RenderWindows {
                         PulseDraw.roundedRect(
                                 ctx,
                                 x + 3,
-                                itemY + 25,
+                                itemY + 18,
                                 filled,
                                 3,
                                 1,
