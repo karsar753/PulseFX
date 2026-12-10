@@ -1,3 +1,4 @@
+
 package dev.pulsefx.config;
 
 import com.google.gson.*;
@@ -90,20 +91,14 @@ public final class ConfigManager {
         }
     }
 
-    private static void addPanelPosition(
-            JsonObject root,
-            String id
-    ) {
+    private static void addPanelPosition(JsonObject root, String id) {
         int[] position = RenderWindows.position(id);
 
         root.addProperty(id + "X", position[0]);
         root.addProperty(id + "Y", position[1]);
     }
 
-    private static void loadPanelPosition(
-            JsonObject root,
-            String id
-    ) {
+    private static void loadPanelPosition(JsonObject root, String id) {
         if (root.has(id + "X") && root.has(id + "Y")) {
             RenderWindows.setPosition(
                     id,
