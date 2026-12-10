@@ -1,4 +1,3 @@
-
 package dev.pulsefx.config;
 
 import com.google.gson.*;
@@ -33,9 +32,10 @@ public final class ConfigManager {
         root.addProperty("hudX", PulseHud.x());
         root.addProperty("hudY", PulseHud.y());
 
-        addPanelPosition(root, "targetInfo");
-        addPanelPosition(root, "itemCooldown");
-        addPanelPosition(root, "potionsList");
+        for (String id : new String[]{"targetInfo", "itemCooldown", "potionsList", "armorDisplay"}) {
+            addPanelPosition(root, id);
+            addPanelSize(root, id);
+        }
 
         JsonObject features = new JsonObject();
 
@@ -108,6 +108,20 @@ public final class ConfigManager {
         root.addProperty(id + "Y", position[1]);
     }
 
+    private static void addPanelSize(JsonObject root, String id) {
+        int[] size = RenderWindows.size(id);
+        root.addProperty(id + "W", size[0]);
+        root.addProperty(id + "H", size[1]);
+    }
+
+    private static void loadPanelSize(JsonObject root, String id) {
+        if (root.has(id + "W") && root.has(id + "H")) {
+            RenderWindows.setSize(id,
+                    root.get(id + "W").getAsInt(),
+                    root.get(id + "H").getAsInt());
+        }
+    }
+
     private static void loadPanelPosition(
             JsonObject root,
             String id
@@ -145,9 +159,10 @@ public final class ConfigManager {
                 );
             }
 
-            loadPanelPosition(root, "targetInfo");
-            loadPanelPosition(root, "itemCooldown");
-            loadPanelPosition(root, "potionsList");
+            for (String id : new String[]{"targetInfo", "itemCooldown", "potionsList", "armorDisplay"}) {
+                loadPanelPosition(root, id);
+                loadPanelSize(root, id);
+            }
 
             loadFriends(root);
             loadFeatures(root);
