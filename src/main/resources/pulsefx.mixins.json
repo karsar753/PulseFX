@@ -10,7 +10,7 @@
     "FulbrightMixin",
     "MouseMixin",
     "CameraMixin",
-    "AutoClickerInvoker"
+    "TotemTrackerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
