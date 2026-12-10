@@ -1,3 +1,4 @@
+
 package dev.pulsefx.feature;
 
 import java.util.*;
@@ -58,7 +59,10 @@ public final class FeatureManager {
                 "Активные эффекты игрока и их время.",
                 "RENDER");
 
-        add("Armor Display", "Отдельное окно прочности и предметов брони.", "RENDER");
+        add("Armor Display",
+                "Отдельное окно прочности и предметов брони.",
+                "RENDER");
+
         add("GPS", "Метки координат в мире.", "RENDER");
         add("View Model", "Настройка положения рук.", "RENDER");
         add("Fulbright", "Постоянное ночное зрение.", "RENDER");
