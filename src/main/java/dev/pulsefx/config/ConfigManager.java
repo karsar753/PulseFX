@@ -1,10 +1,10 @@
+
 package dev.pulsefx.config;
 
 import com.google.gson.*;
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
 import dev.pulsefx.friends.FriendsManager;
-import dev.pulsefx.gps.GpsManager;
 import dev.pulsefx.hud.PulseHud;
 import dev.pulsefx.render.RenderWindows;
 import net.fabricmc.loader.api.FabricLoader;
@@ -36,12 +36,6 @@ public final class ConfigManager {
         addPanelPosition(root, "targetInfo");
         addPanelPosition(root, "itemCooldown");
         addPanelPosition(root, "potionsList");
-        addPanelPosition(root, "gps");
-
-        root.addProperty("gpsHasTarget", GpsManager.hasTarget());
-        root.addProperty("gpsTargetX", GpsManager.targetX());
-        root.addProperty("gpsTargetY", GpsManager.targetY());
-        root.addProperty("gpsTargetZ", GpsManager.targetZ());
 
         JsonObject features = new JsonObject();
 
@@ -58,10 +52,13 @@ public final class ConfigManager {
 
             item.addProperty("windowScale", feature.windowScale());
 
-            item.addProperty("viewModelScale", feature.viewModelScale());
-            item.addProperty("viewModelX", feature.viewModelX());
-            item.addProperty("viewModelY", feature.viewModelY());
-            item.addProperty("viewModelZ", feature.viewModelZ());
+            for (boolean left : new boolean[]{true, false}) {
+                String side = left ? "Left" : "Right";
+                item.addProperty("viewModel" + side + "Scale", feature.viewModelScale(left));
+                item.addProperty("viewModel" + side + "X", feature.viewModelX(left));
+                item.addProperty("viewModel" + side + "Y", feature.viewModelY(left));
+                item.addProperty("viewModel" + side + "Z", feature.viewModelZ(left));
+            }
 
             item.addProperty("mode", feature.mode());
             item.addProperty("intervalTicks", feature.intervalTicks());
@@ -123,7 +120,8 @@ public final class ConfigManager {
             );
         }
     }
-        public static void load() {
+
+    public static void load() {
         if (!FILE.exists()) {
             return;
         }
@@ -150,14 +148,6 @@ public final class ConfigManager {
             loadPanelPosition(root, "targetInfo");
             loadPanelPosition(root, "itemCooldown");
             loadPanelPosition(root, "potionsList");
-            loadPanelPosition(root, "gps");
-
-            GpsManager.loadTarget(
-                    root.has("gpsHasTarget") && root.get("gpsHasTarget").getAsBoolean(),
-                    root.has("gpsTargetX") ? root.get("gpsTargetX").getAsDouble() : 0.0,
-                    root.has("gpsTargetY") ? root.get("gpsTargetY").getAsDouble() : 0.0,
-                    root.has("gpsTargetZ") ? root.get("gpsTargetZ").getAsDouble() : 0.0
-            );
 
             loadFriends(root);
             loadFeatures(root);
@@ -232,29 +222,35 @@ public final class ConfigManager {
                 );
             }
 
-            if (item.has("viewModelScale")) {
-                feature.setViewModelScale(
-                        item.get("viewModelScale").getAsDouble()
-                );
+            for (boolean left : new boolean[]{true, false}) {
+                String side = left ? "Left" : "Right";
+                String prefix = "viewModel" + side;
+
+                if (item.has(prefix + "Scale"))
+                    feature.setViewModelScale(left, item.get(prefix + "Scale").getAsDouble());
+
+                if (item.has(prefix + "X"))
+                    feature.setViewModelX(left, item.get(prefix + "X").getAsDouble());
+
+                if (item.has(prefix + "Y"))
+                    feature.setViewModelY(left, item.get(prefix + "Y").getAsDouble());
+
+                if (item.has(prefix + "Z"))
+                    feature.setViewModelZ(left, item.get(prefix + "Z").getAsDouble());
             }
 
-            if (item.has("viewModelX")) {
-                feature.setViewModelX(
-                        item.get("viewModelX").getAsDouble()
-                );
-            }
+            // Migrate old single-hand config values to the right hand.
+            if (item.has("viewModelScale"))
+                feature.setViewModelScale(false, item.get("viewModelScale").getAsDouble());
 
-            if (item.has("viewModelY")) {
-                feature.setViewModelY(
-                        item.get("viewModelY").getAsDouble()
-                );
-            }
+            if (item.has("viewModelX"))
+                feature.setViewModelX(false, item.get("viewModelX").getAsDouble());
 
-            if (item.has("viewModelZ")) {
-                feature.setViewModelZ(
-                        item.get("viewModelZ").getAsDouble()
-                );
-            }
+            if (item.has("viewModelY"))
+                feature.setViewModelY(false, item.get("viewModelY").getAsDouble());
+
+            if (item.has("viewModelZ"))
+                feature.setViewModelZ(false, item.get("viewModelZ").getAsDouble());
 
             if (item.has("mode")) {
                 feature.setMode(item.get("mode").getAsString());
