@@ -1,4 +1,3 @@
-
 package dev.pulsefx.render;
 
 import dev.pulsefx.feature.FeatureManager;
@@ -23,7 +22,14 @@ public final class PulseColors {
             case "ocean" -> 0xFF25C5C9;
             case "cyan" -> 0xFF55DDF2;
             case "beige" -> 0xFFD8C3A5;
+            case "dark_green" -> 0xFF176B3A;
+            case "pink" -> 0xFFFF78B7;
+            case "brown" -> 0xFF8B5A2B;
+            case "lemon" -> 0xFFE6F542;
+            case "purple" -> 0xFF9B59FF;
+            case "crystal" -> 0xFFBDEFFF;
+            case "neon" -> 0xFF39FF14;
             default -> 0xFFE53945;
         };
     }
-}
+        }
