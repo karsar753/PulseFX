@@ -9,7 +9,6 @@ import dev.pulsefx.hud.PulseHud;
 import dev.pulsefx.render.VisualEffects;
 import dev.pulsefx.render.RenderWindows;
 import dev.pulsefx.friends.FriendsManager;
-import dev.pulsefx.gps.GpsManager;
 import dev.pulsefx.mixin.AutoClickerInvoker;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -24,7 +23,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
 
 import org.lwjgl.glfw.GLFW;
 
@@ -109,62 +107,7 @@ public final class PulseFXClient implements ClientModInitializer {
                                                 }))
                                 )
 
-                                // GPS COMMANDS
-                                .then(ClientCommandManager.literal("gps")
 
-                                        .then(ClientCommandManager.literal("here")
-                                                .executes(ctx -> {
-                                                    GpsManager.setTargetHere();
-                                                    ConfigManager.save();
-
-                                                    ctx.getSource().sendFeedback(Text.literal(
-                                                            "[PulseFX] GPS marker set at your position."
-                                                    ));
-
-                                                    return 1;
-                                                })
-                                        )
-
-                                        .then(ClientCommandManager.literal("set")
-                                                .then(ClientCommandManager.argument(
-                                                        "x",
-                                                        DoubleArgumentType.doubleArg()
-                                                ).then(ClientCommandManager.argument(
-                                                        "y",
-                                                        DoubleArgumentType.doubleArg()
-                                                ).then(ClientCommandManager.argument(
-                                                        "z",
-                                                        DoubleArgumentType.doubleArg()
-                                                ).executes(ctx -> {
-                                                    double x = DoubleArgumentType.getDouble(ctx, "x");
-                                                    double y = DoubleArgumentType.getDouble(ctx, "y");
-                                                    double z = DoubleArgumentType.getDouble(ctx, "z");
-
-                                                    GpsManager.setTarget(x, y, z);
-                                                    ConfigManager.save();
-
-                                                    ctx.getSource().sendFeedback(Text.literal(
-                                                            "[PulseFX] GPS marker set: "
-                                                                    + x + " " + y + " " + z
-                                                    ));
-
-                                                    return 1;
-                                                }))))
-                                        )
-
-                                        .then(ClientCommandManager.literal("clear")
-                                                .executes(ctx -> {
-                                                    GpsManager.clearTarget();
-                                                    ConfigManager.save();
-
-                                                    ctx.getSource().sendFeedback(Text.literal(
-                                                            "[PulseFX] GPS marker cleared."
-                                                    ));
-
-                                                    return 1;
-                                                })
-                                        )
-                                )
                 )
         );
 
