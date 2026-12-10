@@ -1,4 +1,3 @@
-
 package dev.pulsefx.feature;
 
 import java.util.*;
@@ -58,6 +57,17 @@ public final class FeatureManager {
         add("Potions List",
                 "Активные эффекты игрока и их время.",
                 "RENDER");
+
+        add("Armor Display", "Отдельное окно прочности и предметов брони.", "RENDER");
+        add("GPS", "Метки координат в мире.", "RENDER");
+        add("View Model", "Настройка положения рук.", "RENDER");
+        add("Fulbright", "Постоянное ночное зрение.", "RENDER");
+        add("Fast EXP", "Ускоренное использование пузырьков опыта.", "RENDER");
+        add("Auto Clicker", "Автоматическая атака с интервалом в тиках.", "RENDER");
+        add("Totem Tracker", "Локальные уведомления о потере тотема.", "RENDER");
+        add("Free Look", "Осмотр вокруг без поворота персонажа.", "RENDER");
+        add("Aspect Ratio", "Растяжение изображения.", "VISUALS");
+        add("Hit Color", "Подсветка игрока после получения урона.", "VISUALS");
 
         find("Target ESP").ifPresent(f -> {
             f.setMode("souls");
