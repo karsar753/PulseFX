@@ -1,15 +1,12 @@
-
 package dev.pulsefx.config;
 
 import com.google.gson.*;
-
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
 import dev.pulsefx.friends.FriendsManager;
 import dev.pulsefx.gps.GpsManager;
 import dev.pulsefx.hud.PulseHud;
 import dev.pulsefx.render.RenderWindows;
-
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.*;
@@ -39,14 +36,13 @@ public final class ConfigManager {
         addPanelPosition(root, "targetInfo");
         addPanelPosition(root, "itemCooldown");
         addPanelPosition(root, "potionsList");
+        addPanelPosition(root, "gps");
 
-        // GPS
         root.addProperty("gpsHasTarget", GpsManager.hasTarget());
-        root.addProperty("gpsX", GpsManager.targetX());
-        root.addProperty("gpsY", GpsManager.targetY());
-        root.addProperty("gpsZ", GpsManager.targetZ());
+        root.addProperty("gpsTargetX", GpsManager.targetX());
+        root.addProperty("gpsTargetY", GpsManager.targetY());
+        root.addProperty("gpsTargetZ", GpsManager.targetZ());
 
-        // FEATURES
         JsonObject features = new JsonObject();
 
         for (Feature feature : FeatureManager.all()) {
@@ -79,7 +75,6 @@ public final class ConfigManager {
 
         root.add("features", features);
 
-        // FRIENDS
         JsonArray friends = new JsonArray();
 
         for (String friend : FriendsManager.all()) {
@@ -128,8 +123,7 @@ public final class ConfigManager {
             );
         }
     }
-
-    public static void load() {
+        public static void load() {
         if (!FILE.exists()) {
             return;
         }
@@ -156,21 +150,14 @@ public final class ConfigManager {
             loadPanelPosition(root, "targetInfo");
             loadPanelPosition(root, "itemCooldown");
             loadPanelPosition(root, "potionsList");
+            loadPanelPosition(root, "gps");
 
-            // LOAD GPS
-            boolean hasTarget = root.has("gpsHasTarget")
-                    && root.get("gpsHasTarget").getAsBoolean();
-
-            double gpsX = root.has("gpsX")
-                    ? root.get("gpsX").getAsDouble() : 0;
-
-            double gpsY = root.has("gpsY")
-                    ? root.get("gpsY").getAsDouble() : 0;
-
-            double gpsZ = root.has("gpsZ")
-                    ? root.get("gpsZ").getAsDouble() : 0;
-
-            GpsManager.loadTarget(hasTarget, gpsX, gpsY, gpsZ);
+            GpsManager.loadTarget(
+                    root.has("gpsHasTarget") && root.get("gpsHasTarget").getAsBoolean(),
+                    root.has("gpsTargetX") ? root.get("gpsTargetX").getAsDouble() : 0.0,
+                    root.has("gpsTargetY") ? root.get("gpsTargetY").getAsDouble() : 0.0,
+                    root.has("gpsTargetZ") ? root.get("gpsTargetZ").getAsDouble() : 0.0
+            );
 
             loadFriends(root);
             loadFeatures(root);
