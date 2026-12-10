@@ -1,4 +1,3 @@
-
 package dev.pulsefx.config;
 
 import com.google.gson.*;
@@ -36,6 +35,7 @@ public final class ConfigManager {
         addPanelPosition(root, "targetInfo");
         addPanelPosition(root, "itemCooldown");
         addPanelPosition(root, "potionsList");
+        addPanelPosition(root, "armorDisplay");
 
         JsonObject features = new JsonObject();
 
@@ -140,6 +140,7 @@ public final class ConfigManager {
             loadPanelPosition(root, "targetInfo");
             loadPanelPosition(root, "itemCooldown");
             loadPanelPosition(root, "potionsList");
+            loadPanelPosition(root, "armorDisplay");
 
             loadFriends(root);
             loadFeatures(root);
