@@ -53,8 +53,16 @@ public final class PulseScreen extends Screen {
     private List<Feature> visible() {
         List<Feature> list = new ArrayList<>();
 
+        java.util.Set<String> hidden = java.util.Set.of(
+                "aspect ratio", "2 gps", "free lock", "fullbright"
+        );
+        java.util.Set<String> added = new java.util.HashSet<>();
+
         for (Feature f : FeatureManager.all()) {
-            if (f.category().equalsIgnoreCase(activeCategory)) {
+            String key = f.name().toLowerCase(Locale.ROOT);
+            if (f.category().equalsIgnoreCase(activeCategory)
+                    && !hidden.contains(key)
+                    && added.add(key)) {
                 list.add(f);
             }
         }
@@ -340,10 +348,19 @@ public final class PulseScreen extends Screen {
     }
 
     private String[] settingLabels(Feature f) {
-        return switch (f.name()) {
+                    return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
             case "Auto Clicker" -> new String[]{"Интервал (тики)"};
-            case "View Model" -> new String[]{"Левая рука — масштаб", "Левая рука — X", "Левая рука — Y", "Левая рука — Z", "Правая рука — масштаб", "Правая рука — X", "Правая рука — Y", "Правая рука — Z"};
+            case "View Model" -> new String[]{
+                    "Левая рука — масштаб",
+                    "Левая рука — X",
+                    "Левая рука — Y",
+                    "Левая рука — Z",
+                    "Правая рука — масштаб",
+                    "Правая рука — X",
+                    "Правая рука — Y",
+                    "Правая рука — Z"
+            };
             case "Attack Particle" -> new String[]{"Разброс", "Скорость частиц", "Кол-во частиц"};
             case "World Particle" -> new String[]{"Расстояние", "Скорость появления", "Кол-во частиц"};
             case "Jump Circle" -> new String[]{"Размер круга", "Скорость частиц", "Время жизни (сек)"};
@@ -351,7 +368,8 @@ public final class PulseScreen extends Screen {
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
     }
-        private void drawSettings(DrawContext ctx, int px, int py,
+
+    private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
         PulseDraw.rounded(ctx, px, py, 222, 340, 18, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
@@ -668,4 +686,4 @@ public final class PulseScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-                                }
+}
