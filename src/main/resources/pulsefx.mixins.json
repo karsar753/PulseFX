@@ -9,7 +9,8 @@
     "FastExpMixin",
     "FulbrightMixin",
     "MouseMixin",
-    "CameraMixin"
+    "CameraMixin",
+    "AutoClickerInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
