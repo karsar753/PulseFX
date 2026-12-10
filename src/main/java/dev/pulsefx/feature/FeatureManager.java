@@ -1,4 +1,3 @@
-
 package dev.pulsefx.feature;
 
 import java.util.*;
@@ -65,9 +64,9 @@ public final class FeatureManager {
 
         add("View Model", "Настройка положения рук.", "RENDER");
 
-
         add("Fast EXP", "Ускоренное использование пузырьков опыта.", "RENDER");
         add("Zoom", "Приближение при удержании C.", "RENDER");
+        add("Totem Tracker", "Уведомления о срабатывании тотема у игроков.", "RENDER");
         add("Auto Clicker", "Автоматическая атака с интервалом в тиках.", "RENDER");
 
         find("Target ESP").ifPresent(f -> {
