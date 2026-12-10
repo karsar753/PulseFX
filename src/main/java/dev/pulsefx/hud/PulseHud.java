@@ -78,7 +78,7 @@ public final class PulseHud {
                 int lines = FeatureManager.find("HUD")
                         .map(f -> (f.showName() ? 1 : 0)
                                 + (f.showPing() ? 1 : 0)
-                                + (f.showFps() ? 1 : 0) + 1)
+                                + (f.showFps() ? 1 : 0) + 3)
                         .orElse(1);
 
                 height = Math.round((18 + lines * 12) * hudScale);
@@ -151,6 +151,14 @@ public final class PulseHud {
                 lines.add("FPS: " + mc.getCurrentFps());
             }
 
+            var pos = mc.player.getBlockPos();
+            lines.add("XYZ: " + pos.getX() + " " + pos.getY() + " " + pos.getZ());
+
+            String moscowTime = java.time.ZonedDateTime.now(
+                    java.time.ZoneId.of("Europe/Moscow")
+            ).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
+            lines.add("МСК: " + moscowTime);
+
             // Пустая строка в HUD
             lines.add("");
 
@@ -174,7 +182,6 @@ public final class PulseHud {
             int accent = PulseColors.accent();
 
             ctx.fill(x, y, x + width, y + 2, accent);
-            ctx.fill(x, y + 2, x + 2, y + height, accent);
 
             ctx.drawTextWithShadow(
                     mc.textRenderer,
