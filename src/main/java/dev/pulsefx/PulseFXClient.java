@@ -2,7 +2,6 @@
 package dev.pulsefx;
 
 import dev.pulsefx.config.ConfigManager;
-import dev.pulsefx.feature.ConfigManager;
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
 import dev.pulsefx.gui.PulseScreen;
