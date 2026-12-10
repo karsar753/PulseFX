@@ -314,6 +314,13 @@ public final class PulseScreen extends Screen {
                 case "ocean" -> "Морской";
                 case "cyan" -> "Бирюзовый";
                 case "beige" -> "Бежевый";
+                case "dark_green" -> "Тёмно-зелёный";
+                case "pink" -> "Розовый";
+                case "brown" -> "Коричневый";
+                case "lemon" -> "Лимонный";
+                case "purple" -> "Фиолетовый";
+                case "crystal" -> "Хрустальный";
+                case "neon" -> "Неоновый";
                 default -> "Красный";
             };
         }
@@ -332,6 +339,13 @@ public final class PulseScreen extends Screen {
             case "orange" -> "ocean";
             case "ocean" -> "cyan";
             case "cyan" -> "beige";
+            case "beige" -> "dark_green";
+            case "dark_green" -> "pink";
+            case "pink" -> "brown";
+            case "brown" -> "lemon";
+            case "lemon" -> "purple";
+            case "purple" -> "crystal";
+            case "crystal" -> "neon";
             default -> "red";
         };
     }
@@ -346,7 +360,8 @@ public final class PulseScreen extends Screen {
             default -> new int[]{78, 125, 172};
         };
     }
-        private String[] settingLabels(Feature f) {
+
+    private String[] settingLabels(Feature f) {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
             case "Auto Clicker" -> new String[]{"Интервал (тики)"};
@@ -366,9 +381,8 @@ public final class PulseScreen extends Screen {
             case "China Hat" -> new String[]{"Размер", "Высота", "Кол-во частиц"};
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
-    }
-
-    private void drawSettings(DrawContext ctx, int px, int py,
+                                   }
+         private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
         PulseDraw.rounded(ctx, px, py, 222, 340, 18, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
@@ -685,4 +699,4 @@ public final class PulseScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-                }
+         }
