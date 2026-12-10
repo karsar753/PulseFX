@@ -217,8 +217,7 @@ public final class RenderWindows {
     private static void renderTarget(DrawContext ctx, MinecraftClient mc) {
         String name = "Нет цели";
         String hp = "HP: —";
-
-        if (mc.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
+                if (mc.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                 && hit.getEntity() instanceof PlayerEntity player
                 && player.isAlive()) {
             name = player.getName().getString();
@@ -242,6 +241,7 @@ public final class RenderWindows {
             lines.add("Нет предметов в инвентаре");
         }
 
+        COOLDOWN.h = clamp(27 + lines.size() * 12, 42, 500);
         panel(ctx, mc, COOLDOWN, "Item Cooldown", lines);
     }
 
@@ -315,12 +315,11 @@ public final class RenderWindows {
             lines.add(type.getName().getString() + " " + levelText + ": " + duration);
         }
 
+        POTIONS.h = clamp(27 + Math.max(1, lines.size()) * 11, 42, 500);
         drawPanel(ctx, mc, POTIONS, "Potions List", POTIONS.h);
 
         int y = POTIONS.y + 23;
-        int visibleLines = Math.max(0, Math.min(20, (POTIONS.h - 27) / 11));
-
-        for (int i = 0; i < lines.size() && i < visibleLines; i++) {
+        for (int i = 0; i < lines.size(); i++) {
             ctx.drawTextWithShadow(
                     mc.textRenderer,
                     Text.literal(lines.get(i)),
