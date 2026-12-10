@@ -1,6 +1,9 @@
+
 package dev.pulsefx;
 
 import dev.pulsefx.config.ConfigManager;
+import dev.pulsefx.feature.ConfigManager;
+import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
 import dev.pulsefx.gui.PulseScreen;
 import dev.pulsefx.hud.PulseHud;
@@ -8,6 +11,7 @@ import dev.pulsefx.render.VisualEffects;
 import dev.pulsefx.render.RenderWindows;
 import dev.pulsefx.friends.FriendsManager;
 import dev.pulsefx.gps.GpsManager;
+import dev.pulsefx.mixin.AutoClickerInvoker;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -38,6 +42,8 @@ public final class PulseFXClient implements ClientModInitializer {
     private static KeyBinding menuKey;
 
     private static final Set<Integer> heldBinds = new HashSet<>();
+
+    private static int autoClickTicks = 0;
 
     @Override
     public void onInitializeClient() {
@@ -200,6 +206,34 @@ public final class PulseFXClient implements ClientModInitializer {
 
             } else {
                 heldBinds.clear();
+            }
+
+            // AUTO CLICKER
+            Feature autoClicker = FeatureManager.find("Auto Clicker")
+                    .orElse(null);
+
+            if (autoClicker == null
+                    || !autoClicker.enabled()
+                    || client.player == null
+                    || client.interactionManager == null
+                    || client.currentScreen != null) {
+
+                autoClickTicks = 0;
+                return;
+            }
+
+            autoClickTicks++;
+
+            int interval = Math.max(
+                    1,
+                    Math.min(100, autoClicker.intervalTicks())
+            );
+
+            if (autoClickTicks >= interval) {
+
+                autoClickTicks = 0;
+
+                ((AutoClickerInvoker) client).pulsefx$invokeDoAttack();
             }
         });
 
