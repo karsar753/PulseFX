@@ -115,13 +115,13 @@ public final class RenderWindows {
         if (down && resizing != null) {
             resizing.w = clamp(
                     (int) (x - resizing.x + offsetX),
-                    120,
+                    82,
                     mc.getWindow().getScaledWidth() - resizing.x
             );
 
             resizing.h = clamp(
                     (int) (y - resizing.y + offsetY),
-                    55,
+                    42,
                     mc.getWindow().getScaledHeight() - resizing.y
             );
         }
@@ -150,6 +150,17 @@ public final class RenderWindows {
     public static int[] position(String id) {
         Panel p = panel(id);
         return new int[]{p.x, p.y};
+    }
+
+    public static int[] size(String id) {
+        Panel p = panel(id);
+        return new int[]{p.w, p.h};
+    }
+
+    public static void setSize(String id, int width, int height) {
+        Panel p = panel(id);
+        p.w = clamp(width, 82, 600);
+        p.h = clamp(height, 42, 500);
     }
 
     public static void setPosition(String id, int x, int y) {
@@ -189,7 +200,7 @@ public final class RenderWindows {
     }
 
     private static int currentHeight(Panel p) {
-        return p == ARMOR ? 42 : p.h;
+        return p.h;
     }
 
     private static void render(DrawContext ctx) {
@@ -298,19 +309,18 @@ public final class RenderWindows {
                             seconds % 60
                     );
 
-            lines.add(type.getName().getString() + ": " + duration);
+            // Amplifier is zero-based: 0 = level I, 1 = level II, etc.
+            int level = effect.getAmplifier() + 1;
+            String levelText = "ур. " + level;
+            lines.add(type.getName().getString() + " " + levelText + ": " + duration);
         }
 
-        int height = Math.max(
-                POTIONS.h,
-                23 + Math.min(lines.size(), 20) * 11 + 5
-        );
-
-        drawPanel(ctx, mc, POTIONS, "Potions List", height);
+        drawPanel(ctx, mc, POTIONS, "Potions List", POTIONS.h);
 
         int y = POTIONS.y + 23;
+        int visibleLines = Math.max(0, Math.min(20, (POTIONS.h - 27) / 11));
 
-        for (int i = 0; i < lines.size() && i < 20; i++) {
+        for (int i = 0; i < lines.size() && i < visibleLines; i++) {
             ctx.drawTextWithShadow(
                     mc.textRenderer,
                     Text.literal(lines.get(i)),
@@ -335,85 +345,37 @@ public final class RenderWindows {
 
         int slotSize = 16;
         int gap = 3;
-        int startX = ARMOR.x + 5;
-        int itemY = ARMOR.y + 18;
+        int columns = Math.max(1, (ARMOR.w - 10) / (slotSize + gap));
+        int rows = Math.max(1, (ARMOR.h - 25) / 24);
 
-        for (int i = 0; i < armorSlots.length; i++) {
-            int x = startX + i * (slotSize + gap);
-
+        for (int i = 0; i < armorSlots.length && i < columns * rows; i++) {
+            int col = i % columns;
+            int row = i / columns;
+            int x = ARMOR.x + 5 + col * (slotSize + gap);
+            int itemY = ARMOR.y + 20 + row * 24;
             ItemStack stack = mc.player.getEquippedStack(armorSlots[i]);
 
-            PulseDraw.roundedRect(
-                    ctx,
-                    x,
-                    itemY,
-                    slotSize,
-                    slotSize,
-                    4,
-                    0xFF252530
-            );
+            PulseDraw.roundedRect(ctx, x, itemY, slotSize, slotSize, 4, 0xFF252530);
 
             if (!stack.isEmpty()) {
                 ctx.drawItem(stack, x, itemY);
 
                 if (stack.isDamageable()) {
                     int maxDamage = stack.getMaxDamage();
-                    int damage = stack.getDamage();
-                    int remaining = Math.max(0, maxDamage - damage);
+                    int remaining = Math.max(0, maxDamage - stack.getDamage());
+                    int percent = Math.round(remaining * 100.0f / maxDamage);
+                    int filled = Math.round(slotSize * percent / 100.0f);
 
-                    int percent = Math.round(
-                            remaining * 100.0f / maxDamage
-                    );
-
-                    int barWidth = 16;
-                    int filled = Math.round(barWidth * percent / 100.0f);
-
-                    PulseDraw.roundedRect(
-                            ctx,
-                            x,
-                            itemY + 18,
-                            barWidth,
-                            3,
-                            1,
-                            0xFF44444D
-                    );
-
+                    PulseDraw.roundedRect(ctx, x, itemY + 18, slotSize, 3, 1, 0xFF44444D);
                     if (filled > 0) {
-                        int color = percent <= 25
-                                ? 0xFFFF4444
-                                : percent <= 50
-                                ? 0xFFFFB347
-                                : 0xFF65D66E;
-
-                        PulseDraw.roundedRect(
-                                ctx,
-                                x + 3,
-                                itemY + 18,
-                                filled,
-                                3,
-                                1,
-                                color
-                        );
-                    }
-
-                    if (percent <= 25) {
-                        ctx.drawTextWithShadow(
-                                mc.textRenderer,
-                                Text.literal("!!"),
-                                x + 17,
-                                itemY - 2,
-                                0xFFFF4444
-                        );
+                        int color = percent <= 25 ? 0xFFFF4444
+                                : percent <= 50 ? 0xFFFFB347 : 0xFF65D66E;
+                        PulseDraw.roundedRect(ctx, x, itemY + 18, filled, 3, 1, color);
                     }
                 }
             } else {
-                ctx.drawTextWithShadow(
-                        mc.textRenderer,
-                        Text.literal("-"),
-                        x + 12,
-                        itemY + 9,
-                        0xFF777780
-                );
+                ctx.drawTextWithShadow(mc.textRenderer, Text.literal("-"),
+                        x + 12, itemY + 9, 0xFF777780);
             }
         }
     }
@@ -425,16 +387,13 @@ public final class RenderWindows {
             String title,
             List<String> lines
     ) {
-        int height = Math.max(
-                p.h,
-                23 + Math.min(lines.size(), 20) * 12 + 5
-        );
-
+        int height = p.h;
         drawPanel(ctx, mc, p, title, height);
 
         int y = p.y + 23;
+        int visibleLines = Math.max(0, Math.min(20, (height - 27) / 12));
 
-        for (int i = 0; i < lines.size() && i < 20; i++) {
+        for (int i = 0; i < lines.size() && i < visibleLines; i++) {
             ctx.drawTextWithShadow(
                     mc.textRenderer,
                     Text.literal(lines.get(i)),
