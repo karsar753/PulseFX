@@ -1,35 +1,31 @@
 package dev.pulsefx.feature;
 
 public final class Feature {
-    private final String name;
-    private final String description;
-    private final String category;
+    private final String name, description, category;
 
     private boolean enabled;
     private int keyCode;
 
-    private String mode = "default";
     private double size = 1.0;
     private double speed = 1.0;
-    private double amount = 1.0;
-    private int intervalTicks = 1;
+    private double amount = 12.0;
+    private double thickness = 1.0;
+    private double windowScale = 1.0;
 
-    private boolean showName = true;
-    private boolean showPing = true;
+    // View Model
+    private double viewModelLeftScale = 1.0, viewModelRightScale = 1.0;
+    private double viewModelLeftX = 0.0, viewModelLeftY = 0.0, viewModelLeftZ = 0.0;
+    private double viewModelRightX = 0.0, viewModelRightY = 0.0, viewModelRightZ = 0.0;
+
+    private String mode = "snow";
+    private int intervalTicks = 10;
+
     private boolean showFps = true;
-    private boolean showMsK = true;
-    private boolean showXYZ = true;
-    private boolean onlineList = true;
-
-    private double viewModelLeftScale = 1.0;
-    private double viewModelLeftX = 0.0;
-    private double viewModelLeftY = 0.0;
-    private double viewModelLeftZ = 0.0;
-
-    private double viewModelRightScale = 1.0;
-    private double viewModelRightX = 0.0;
-    private double viewModelRightY = 0.0;
-    private double viewModelRightZ = 0.0;
+    private boolean showPing = true;
+    private boolean showName = true;
+    private boolean showMsk = true;
+    private boolean showXyz = true;
+    private boolean onlineList;
 
     public Feature(String name, String description, String category) {
         this.name = name;
@@ -53,8 +49,8 @@ public final class Feature {
         return enabled;
     }
 
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
+    public void setEnabled(boolean value) {
+        enabled = value;
     }
 
     public void toggle() {
@@ -65,131 +61,185 @@ public final class Feature {
         return keyCode;
     }
 
-    public void setKeyCode(int keyCode) {
-        this.keyCode = keyCode;
-    }
-
-    public String mode() {
-        return mode;
-    }
-
-    public void setMode(String mode) {
-        this.mode = mode;
+    public void setKeyCode(int value) {
+        keyCode = value;
     }
 
     public double size() {
         return size;
     }
 
-    public void setSize(double size) {
-        this.size = size;
+    public void setSize(double value) {
+        size = clamp(value, 0.1, 10.0);
     }
 
     public double speed() {
         return speed;
     }
 
-    public void setSpeed(double speed) {
-        this.speed = speed;
+    public void setSpeed(double value) {
+        speed = clamp(value, 0.1, 10.0);
     }
 
     public double amount() {
         return amount;
     }
 
-    public void setAmount(double amount) {
-        this.amount = amount;
+    public void setAmount(double value) {
+        amount = clamp(value, 1, 250);
+    }
+
+    public double thickness() {
+        return thickness;
+    }
+
+    public void setThickness(double value) {
+        thickness = clamp(value, 0.5, 5);
+    }
+
+    public String mode() {
+        return mode;
+    }
+
+    public void setMode(String value) {
+        mode = value;
     }
 
     public int intervalTicks() {
         return intervalTicks;
     }
 
-    public void setIntervalTicks(int intervalTicks) {
-        this.intervalTicks = intervalTicks;
-    }
-
-    public boolean showName() {
-        return showName;
-    }
-
-    public void setShowName(boolean showName) {
-        this.showName = showName;
-    }
-
-    public boolean showPing() {
-        return showPing;
-    }
-
-    public void setShowPing(boolean showPing) {
-        this.showPing = showPing;
+    public void setIntervalTicks(int value) {
+        intervalTicks = Math.max(1, Math.min(100, value));
     }
 
     public boolean showFps() {
         return showFps;
     }
 
-    public void setShowFps(boolean showFps) {
-        this.showFps = showFps;
+    public void setShowFps(boolean value) {
+        showFps = value;
     }
 
-    public boolean showMsK() {
-        return showMsK;
+    public boolean showPing() {
+        return showPing;
     }
 
-    public void setShowMsK(boolean showMsK) {
-        this.showMsK = showMsK;
+    public void setShowPing(boolean value) {
+        showPing = value;
     }
 
-    public boolean showXYZ() {
-        return showXYZ;
+    public boolean showName() {
+        return showName;
     }
 
-    public void setShowXYZ(boolean showXYZ) {
-        this.showXYZ = showXYZ;
+    public void setShowName(boolean value) {
+        showName = value;
+    }
+
+    public boolean showMsk() {
+        return showMsk;
+    }
+
+    public void setShowMsk(boolean value) {
+        showMsk = value;
+    }
+
+    public boolean showXyz() {
+        return showXyz;
+    }
+
+    public void setShowXyz(boolean value) {
+        showXyz = value;
     }
 
     public boolean onlineList() {
         return onlineList;
     }
 
-    public void setOnlineList(boolean onlineList) {
-        this.onlineList = onlineList;
+    public void setOnlineList(boolean value) {
+        onlineList = value;
     }
 
+    public double windowScale() {
+        return windowScale;
+    }
+
+    public void setWindowScale(double value) {
+        windowScale = clamp(value, 0.5, 2.0);
+    }
+
+    // Independent View Model settings for each hand.
     public double viewModelScale(boolean left) {
         return left ? viewModelLeftScale : viewModelRightScale;
-    }
-
-    public void setViewModelScale(boolean left, double value) {
-        if (left) viewModelLeftScale = value;
-        else viewModelRightScale = value;
     }
 
     public double viewModelX(boolean left) {
         return left ? viewModelLeftX : viewModelRightX;
     }
 
-    public void setViewModelX(boolean left, double value) {
-        if (left) viewModelLeftX = value;
-        else viewModelRightX = value;
-    }
-
     public double viewModelY(boolean left) {
         return left ? viewModelLeftY : viewModelRightY;
-    }
-
-    public void setViewModelY(boolean left, double value) {
-        if (left) viewModelLeftY = value;
-        else viewModelRightY = value;
     }
 
     public double viewModelZ(boolean left) {
         return left ? viewModelLeftZ : viewModelRightZ;
     }
 
-    public void setViewModelZ(boolean left, double value) {
-        if (left) viewModelLeftZ = value;
-        else viewModelRightZ = value;
+    public void setViewModelScale(boolean left, double v) {
+        if (left) viewModelLeftScale = clamp(v, .5, 2);
+        else viewModelRightScale = clamp(v, .5, 2);
+    }
+
+    public void setViewModelX(boolean left, double v) {
+        if (left) viewModelLeftX = clamp(v, -1, 1);
+        else viewModelRightX = clamp(v, -1, 1);
+    }
+
+    public void setViewModelY(boolean left, double v) {
+        if (left) viewModelLeftY = clamp(v, -1, 1);
+        else viewModelRightY = clamp(v, -1, 1);
+    }
+
+    public void setViewModelZ(boolean left, double v) {
+        if (left) viewModelLeftZ = clamp(v, -1, 1);
+        else viewModelRightZ = clamp(v, -1, 1);
+    }
+
+    // Legacy values retained for old config compatibility (right hand).
+    public double viewModelScale() {
+        return viewModelRightScale;
+    }
+
+    public double viewModelX() {
+        return viewModelRightX;
+    }
+
+    public double viewModelY() {
+        return viewModelRightY;
+    }
+
+    public double viewModelZ() {
+        return viewModelRightZ;
+    }
+
+    public void setViewModelScale(double v) {
+        setViewModelScale(false, v);
+    }
+
+    public void setViewModelX(double v) {
+        setViewModelX(false, v);
+    }
+
+    public void setViewModelY(double v) {
+        setViewModelY(false, v);
+    }
+
+    public void setViewModelZ(double v) {
+        setViewModelZ(false, v);
+    }
+
+    private static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
     }
 }
