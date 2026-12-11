@@ -1,3 +1,4 @@
+
 package dev.pulsefx.config;
 
 import com.google.gson.*;
@@ -54,10 +55,17 @@ public final class ConfigManager {
 
             for (boolean left : new boolean[]{true, false}) {
                 String side = left ? "Left" : "Right";
-                item.addProperty("viewModel" + side + "Scale", feature.viewModelScale(left));
-                item.addProperty("viewModel" + side + "X", feature.viewModelX(left));
-                item.addProperty("viewModel" + side + "Y", feature.viewModelY(left));
-                item.addProperty("viewModel" + side + "Z", feature.viewModelZ(left));
+
+                item.addProperty("viewModel" + side + "Scale",
+                        feature.viewModelScale(left));
+                item.addProperty("viewModel" + side + "X",
+                        feature.viewModelX(left));
+                item.addProperty("viewModel" + side + "Y",
+                        feature.viewModelY(left));
+                item.addProperty("viewModel" + side + "Z",
+                        feature.viewModelZ(left));
+                item.addProperty("viewModel" + side + "Rotation",
+                        feature.viewModelRotation(left));
             }
 
             item.addProperty("mode", feature.mode());
@@ -243,31 +251,52 @@ public final class ConfigManager {
                 String side = left ? "Left" : "Right";
                 String prefix = "viewModel" + side;
 
-                if (item.has(prefix + "Scale"))
-                    feature.setViewModelScale(left, item.get(prefix + "Scale").getAsDouble());
+                if (item.has(prefix + "Scale")) {
+                    feature.setViewModelScale(left,
+                            item.get(prefix + "Scale").getAsDouble());
+                }
 
-                if (item.has(prefix + "X"))
-                    feature.setViewModelX(left, item.get(prefix + "X").getAsDouble());
+                if (item.has(prefix + "X")) {
+                    feature.setViewModelX(left,
+                            item.get(prefix + "X").getAsDouble());
+                }
 
-                if (item.has(prefix + "Y"))
-                    feature.setViewModelY(left, item.get(prefix + "Y").getAsDouble());
+                if (item.has(prefix + "Y")) {
+                    feature.setViewModelY(left,
+                            item.get(prefix + "Y").getAsDouble());
+                }
 
-                if (item.has(prefix + "Z"))
-                    feature.setViewModelZ(left, item.get(prefix + "Z").getAsDouble());
+                if (item.has(prefix + "Z")) {
+                    feature.setViewModelZ(left,
+                            item.get(prefix + "Z").getAsDouble());
+                }
+
+                if (item.has(prefix + "Rotation")) {
+                    feature.setViewModelRotation(left,
+                            item.get(prefix + "Rotation").getAsDouble());
+                }
             }
 
             // Migrate old single-hand config values to the right hand.
-            if (item.has("viewModelScale"))
-                feature.setViewModelScale(false, item.get("viewModelScale").getAsDouble());
+            if (item.has("viewModelScale")) {
+                feature.setViewModelScale(false,
+                        item.get("viewModelScale").getAsDouble());
+            }
 
-            if (item.has("viewModelX"))
-                feature.setViewModelX(false, item.get("viewModelX").getAsDouble());
+            if (item.has("viewModelX")) {
+                feature.setViewModelX(false,
+                        item.get("viewModelX").getAsDouble());
+            }
 
-            if (item.has("viewModelY"))
-                feature.setViewModelY(false, item.get("viewModelY").getAsDouble());
+            if (item.has("viewModelY")) {
+                feature.setViewModelY(false,
+                        item.get("viewModelY").getAsDouble());
+            }
 
-            if (item.has("viewModelZ"))
-                feature.setViewModelZ(false, item.get("viewModelZ").getAsDouble());
+            if (item.has("viewModelZ")) {
+                feature.setViewModelZ(false,
+                        item.get("viewModelZ").getAsDouble());
+            }
 
             if (item.has("mode")) {
                 feature.setMode(item.get("mode").getAsString());
