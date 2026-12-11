@@ -362,7 +362,10 @@ public final class PulseScreen extends Screen {
         return switch (f.name()) {
             case "Target ESP" -> new int[]{78, 172};
             case "Auto Clicker" -> new int[]{125};
-            case "View Model" -> new int[]{54, 84, 114, 144, 174, 204, 234, 264};
+            case "View Model" -> new int[]{
+                    54, 84, 114, 144, 174,
+                    204, 234, 264, 294, 324
+            };
             case "No Fire", "Target Info", "Item Cooldown", "Potions List",
                     "Armor Display", "Hit Color", "Totem Tracker", "Fast EXP", "Zoom"
                     -> new int[0];
@@ -379,10 +382,12 @@ public final class PulseScreen extends Screen {
                     "Левая рука — X",
                     "Левая рука — Y",
                     "Левая рука — Z",
+                    "Левая рука — поворот",
                     "Правая рука — масштаб",
                     "Правая рука — X",
                     "Правая рука — Y",
-                    "Правая рука — Z"
+                    "Правая рука — Z",
+                    "Правая рука — поворот"
             };
             case "Attack Particle" -> new String[]{"Разброс", "Скорость частиц", "Кол-во частиц"};
             case "World Particle" -> new String[]{"Расстояние", "Скорость появления", "Кол-во частиц"};
@@ -394,8 +399,10 @@ public final class PulseScreen extends Screen {
 
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
-            PulseDraw.rounded(ctx, px, py, 222, 340, 18, 0xFF19191F);
+            int panelHeight = f.name().equals("View Model") ? 400 : 340;
+        PulseDraw.rounded(ctx, px, py, 222, panelHeight, 18, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
+
         ctx.drawTextWithShadow(textRenderer, Text.literal("НАСТРОЙКИ"),
                 px + 12, py + 12, a);
         ctx.drawTextWithShadow(textRenderer, Text.literal(f.name()),
@@ -413,34 +420,50 @@ public final class PulseScreen extends Screen {
 
         int[] offsets = settingOffsets(f);
         String[] labels = settingLabels(f);
+
         for (int i = 0; i < offsets.length; i++) {
             double value = switch (f.name()) {
                 case "Target ESP" -> i == 0 ? f.size() : f.amount();
                 case "Auto Clicker" -> f.intervalTicks();
-                case "View Model" -> switch (i % 4) {
-                    case 0 -> f.viewModelScale(i < 4);
-                    case 1 -> f.viewModelX(i < 4);
-                    case 2 -> f.viewModelY(i < 4);
-                    default -> f.viewModelZ(i < 4);
-                };
+                case "View Model" -> {
+                    boolean left = i < 5;
+                    yield switch (i % 5) {
+                        case 0 -> f.viewModelScale(left);
+                        case 1 -> f.viewModelX(left);
+                        case 2 -> f.viewModelY(left);
+                        case 3 -> f.viewModelZ(left);
+                        default -> f.viewModelRotation(left);
+                    };
+                }
                 default -> i == 0 ? f.size() : i == 1 ? f.speed() : f.amount();
             };
-            double min = f.name().equals("View Model") ? (i % 4 == 0 ? 0.5 : -1.0)
-                    : f.name().equals("Auto Clicker") ? 1 : i == 0 ? ((f.name().equals("Jump Circle") || f.name().equals("China Hat")) ? 1 : 0.1)
+
+            double min = f.name().equals("View Model")
+                    ? (i % 5 == 0 ? 0.5 : i % 5 == 4 ? -180.0 : -1.0)
+                    : f.name().equals("Auto Clicker") ? 1
+                    : i == 0 ? ((f.name().equals("Jump Circle")
+                    || f.name().equals("China Hat")) ? 1 : 0.1)
                     : f.name().equals("World Particle") && i == 2 ? 25
                     : f.name().equals("Jump Circle") && i == 2 ? 2
                     : f.name().equals("China Hat") && i == 2 ? 10 : 1;
-            double max = f.name().equals("View Model") ? (i % 4 == 0 ? 2.0 : 1.0)
-                    : f.name().equals("Auto Clicker") ? 100 : i == 0 ? ((f.name().equals("Jump Circle") || f.name().equals("China Hat")) ? 3 : 10)
+
+            double max = f.name().equals("View Model")
+                    ? (i % 5 == 0 ? 2.0 : i % 5 == 4 ? 180.0 : 1.0)
+                    : f.name().equals("Auto Clicker") ? 100
+                    : i == 0 ? ((f.name().equals("Jump Circle")
+                    || f.name().equals("China Hat")) ? 3 : 10)
                     : f.name().equals("World Particle") && i == 2 ? 250
                     : f.name().equals("Jump Circle") && i == 2 ? 5
                     : f.name().equals("China Hat") && i == 2 ? 40
                     : f.name().equals("Target ESP") && i == 1 ? 5 : 10;
+
             slider(ctx, px, py + offsets[i], labels[i], value, min, max, a);
         }
+
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("СКМ по функции: бинд"),
-                px + 12, py + 326, 0xFF85858D);
+                px + 12, py + (f.name().equals("View Model") ? 376 : 326),
+                0xFF85858D);
     }
 
     private void slider(DrawContext ctx, int px, int py,
@@ -467,42 +490,60 @@ public final class PulseScreen extends Screen {
 
     private void updateSlider(double mx, double my) {
         if (selected == null) return;
+
         int px = left() + 545;
         int py = top() + 76;
         int[] offsets = settingOffsets(selected);
+
         for (int i = 0; i < offsets.length; i++) {
             int by = py + offsets[i] + 24;
             if (my < by - 7 || my > by + 10) continue;
-            double r = Math.max(0, Math.min(1, (mx - (px + 12)) / 196.0));
-            double min = selected.name().equals("View Model") ? (i % 4 == 0 ? 0.5 : -1.0)
-                    : selected.name().equals("Auto Clicker") ? 1 : i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 1 : 0.1)
+
+            double r = Math.max(0,
+                    Math.min(1, (mx - (px + 12)) / 196.0));
+
+            double min = selected.name().equals("View Model")
+                    ? (i % 5 == 0 ? 0.5 : i % 5 == 4 ? -180.0 : -1.0)
+                    : selected.name().equals("Auto Clicker") ? 1
+                    : i == 0 ? ((selected.name().equals("Jump Circle")
+                    || selected.name().equals("China Hat")) ? 1 : 0.1)
                     : selected.name().equals("World Particle") && i == 2 ? 25
                     : selected.name().equals("Jump Circle") && i == 2 ? 2
                     : selected.name().equals("China Hat") && i == 2 ? 10 : 1;
-            double max = selected.name().equals("View Model") ? (i % 4 == 0 ? 2.0 : 1.0)
-                    : selected.name().equals("Auto Clicker") ? 100 : i == 0 ? ((selected.name().equals("Jump Circle") || selected.name().equals("China Hat")) ? 3 : 10)
+
+            double max = selected.name().equals("View Model")
+                    ? (i % 5 == 0 ? 2.0 : i % 5 == 4 ? 180.0 : 1.0)
+                    : selected.name().equals("Auto Clicker") ? 100
+                    : i == 0 ? ((selected.name().equals("Jump Circle")
+                    || selected.name().equals("China Hat")) ? 3 : 10)
                     : selected.name().equals("World Particle") && i == 2 ? 250
                     : selected.name().equals("Jump Circle") && i == 2 ? 5
                     : selected.name().equals("China Hat") && i == 2 ? 40
                     : selected.name().equals("Target ESP") && i == 1 ? 5 : 10;
+
             double value = min + r * (max - min);
+
             if (selected.name().equals("View Model")) {
-                boolean left = i < 4;
-                switch (i % 4) {
+                boolean left = i < 5;
+
+                switch (i % 5) {
                     case 0 -> selected.setViewModelScale(left, value);
                     case 1 -> selected.setViewModelX(left, value);
                     case 2 -> selected.setViewModelY(left, value);
                     case 3 -> selected.setViewModelZ(left, value);
+                    case 4 -> selected.setViewModelRotation(left, value);
                 }
             } else if (selected.name().equals("Auto Clicker")) {
                 selected.setIntervalTicks((int) Math.round(value));
             } else if (selected.name().equals("Target ESP")) {
-                if (i == 0) selected.setSize(value); else selected.setAmount(value);
+                if (i == 0) selected.setSize(value);
+                else selected.setAmount(value);
             } else {
                 if (i == 0) selected.setSize(value);
                 else if (i == 1) selected.setSpeed(value);
                 else selected.setAmount(value);
             }
+
             ConfigManager.save();
             return;
         }
@@ -511,10 +552,12 @@ public final class PulseScreen extends Screen {
     private boolean inSettings(int mx, int my) {
         int px = left() + 545;
         int py = top() + 76;
+        int height = selected != null
+                && selected.name().equals("View Model") ? 400 : 300;
 
         return selected != null && hasSettingsPanel(selected)
                 && mx >= px && mx <= px + 222
-                && my >= py && my <= py + (selected.name().equals("View Model") ? 340 : 300);
+                && my >= py && my <= py + height;
     }
 
     @Override
@@ -581,17 +624,18 @@ public final class PulseScreen extends Screen {
                 && inSettings(mx, my)) {
             int px = x + 545;
             int py = y + 76;
+
             if (my >= py + 25 && my <= py + 52) {
                 selected.setOnlineList(!selected.onlineList());
                 ConfigManager.save();
             }
+
             return true;
         }
 
         if (button == 0 && selected != null
                 && selected.name().equals("HUD")
                 && inSettings(mx, my)) {
-
             int px = x + 545;
             int py = y + 76;
 
@@ -621,6 +665,7 @@ public final class PulseScreen extends Screen {
             int py = y + 76;
 
             int[] sliderOffsets = settingOffsets(selected);
+
             for (int off : sliderOffsets) {
                 int by = py + off + 24;
 
