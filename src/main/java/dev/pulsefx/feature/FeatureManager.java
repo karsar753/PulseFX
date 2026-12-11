@@ -43,10 +43,6 @@ public final class FeatureManager {
                 "Убирает огонь с экрана.",
                 "RENDER");
 
-        add("No Fog",
-                "Убирает туман в мире.",
-                "RENDER");
-
         add("Swing Animation",
                 "Изменяет анимацию взмаха предмета.",
                 "RENDER");
