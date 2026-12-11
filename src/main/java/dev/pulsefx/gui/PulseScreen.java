@@ -192,8 +192,7 @@ public final class PulseScreen extends Screen {
                 drawFriends(ctx, x + 545, y + 76, a);
             } else if (selected.name().equals("HUD")) {
                 drawHudSettings(ctx, x + 545, y + 76, a, selected);
-            } else if (!java.util.Set.of("No Fire", "Target Info",
-                    "Item Cooldown", "Potions List", "Armor Display").contains(selected.name())) {
+            } else if (hasSettingsPanel(selected)) {
                 drawSettings(ctx, x + 545, y + 76, selected, a);
             }
         }
@@ -296,6 +295,13 @@ public final class PulseScreen extends Screen {
         }
     }
 
+    private boolean hasSettingsPanel(Feature f) {
+        return !java.util.Set.of(
+                "No Fire", "Target Info", "Item Cooldown", "Potions List",
+                "Armor Display", "Hit Color", "Totem Tracker", "Fast EXP", "Zoom"
+        ).contains(f.name());
+    }
+
     private boolean hasModeSelector(Feature f) {
         return f.name().equals("Client Color");
     }
@@ -347,7 +353,7 @@ public final class PulseScreen extends Screen {
             case "purple" -> "crystal";
             case "crystal" -> "neon";
             default -> "red";
-        };
+                    };
     }
 
     private int[] settingOffsets(Feature f) {
@@ -355,7 +361,8 @@ public final class PulseScreen extends Screen {
             case "Target ESP" -> new int[]{78, 172};
             case "Auto Clicker" -> new int[]{125};
             case "View Model" -> new int[]{54, 84, 114, 144, 174, 204, 234, 264};
-            case "No Fire", "Target Info", "Item Cooldown", "Potions List", "Armor Display" ->
+            case "No Fire", "Target Info", "Item Cooldown", "Potions List",
+                    "Armor Display", "Hit Color", "Totem Tracker", "Fast EXP", "Zoom" ->
                     new int[0];
             default -> new int[]{78, 125, 172};
         };
@@ -502,8 +509,9 @@ public final class PulseScreen extends Screen {
         int px = left() + 545;
         int py = top() + 76;
 
-        return mx >= px && mx <= px + 222
-                && my >= py && my <= py + (selected != null && selected.name().equals("View Model") ? 340 : 300);
+        return selected != null && hasSettingsPanel(selected)
+                && mx >= px && mx <= px + 222
+                && my >= py && my <= py + (selected.name().equals("View Model") ? 340 : 300);
     }
 
     @Override
@@ -699,4 +707,4 @@ public final class PulseScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-         }
+}
