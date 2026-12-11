@@ -1,3 +1,4 @@
+
 package dev.pulsefx.sound;
 
 import net.minecraft.client.MinecraftClient;
@@ -8,36 +9,36 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 import net.minecraft.entity.LivingEntity;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public final class HitSoundManager {
 
-    private static final Map<String, SoundEvent> SOUNDS = Map.of(
-            "UwU", registerSound("hit_uwu"),
-            "Clime", registerSound("hit_clime"),
-            "Pay", registerSound("hit_pay"),
-            "SixSeven", registerSound("hit_sixseven"),
-            "Poop", registerSound("hit_poop"),
-            "Bomb", registerSound("hit_bomb"),
-            "bonk", registerSound("hit_bonk")
-    );
+    private static final Map<String, SoundEvent> SOUNDS = new HashMap<>();
 
     private HitSoundManager() {}
 
-    private static SoundEvent registerSound(String name) {
-        Identifier id = Identifier.of("pulsefx", name);
-        SoundEvent sound = SoundEvent.of(id);
-        return Registry.register(Registries.SOUND_EVENT, id, sound);
+    public static void register() {
+        registerSound("UwU", "hit_uwu");
+        registerSound("Clime", "hit_clime");
+        registerSound("Pay", "hit_pay");
+        registerSound("SixSeven", "hit_sixseven");
+        registerSound("Poop", "hit_poop");
+        registerSound("Bomb", "hit_bomb");
+        registerSound("bonk", "hit_bonk");
     }
 
-    public static void play(
-            LivingEntity target,
-            String soundName,
-            float volume
-    ) {
+    private static void registerSound(String name, String path) {
+        Identifier id = Identifier.of("pulsefx", path);
+        SoundEvent sound = SoundEvent.of(id);
+        Registry.register(Registries.SOUND_EVENT, id, sound);
+        SOUNDS.put(name, sound);
+    }
+
+    public static void play(LivingEntity target, String soundName, float volume) {
         MinecraftClient client = MinecraftClient.getInstance();
 
-        if (client.world == null || target == null) {
+        if (client.world == null || client.player == null || target == null) {
             return;
         }
 
@@ -45,6 +46,10 @@ public final class HitSoundManager {
 
         if (sound == null) {
             sound = SOUNDS.get("UwU");
+        }
+
+        if (sound == null) {
+            return;
         }
 
         client.world.playSound(
