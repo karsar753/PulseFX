@@ -223,11 +223,13 @@ public final class PulseScreen extends Screen {
                 Text.literal("Видимые строки"),
                 px + 12, py + 32, 0xFFCCCCD2);
 
-        String[] labels = {"Ник", "Пинг", "FPS"};
+        String[] labels = {"Ник", "Пинг", "FPS", "МСК", "XYZ"};
         boolean[] values = {
                 f.showName(),
                 f.showPing(),
-                f.showFps()
+                f.showFps(),
+                f.showMsk(),
+                f.showXyz()
         };
 
         for (int i = 0; i < labels.length; i++) {
@@ -353,7 +355,7 @@ public final class PulseScreen extends Screen {
             case "purple" -> "crystal";
             case "crystal" -> "neon";
             default -> "red";
-                    };
+                                };
     }
 
     private int[] settingOffsets(Feature f) {
@@ -594,7 +596,7 @@ public final class PulseScreen extends Screen {
 
             int row = (my - (py + 58)) / 35;
 
-            if (row >= 0 && row < 3
+            if (row >= 0 && row < 5
                     && my >= py + 58 + row * 35
                     && my <= py + 85 + row * 35) {
 
@@ -602,6 +604,8 @@ public final class PulseScreen extends Screen {
                     case 0 -> selected.setShowName(!selected.showName());
                     case 1 -> selected.setShowPing(!selected.showPing());
                     case 2 -> selected.setShowFps(!selected.showFps());
+                    case 3 -> selected.setShowMsk(!selected.showMsk());
+                    case 4 -> selected.setShowXyz(!selected.showXyz());
                 }
 
                 ConfigManager.save();
