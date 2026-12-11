@@ -10,7 +10,8 @@
     "AutoClickerInvoker",
     "FulbrightMixin",
     "HitColorMixin",
-    "TotemTrackerMixin"
+    "TotemTrackerMixin",
+    "HitSoundMixin"
   ],
   "injectors": {
     "defaultRequire": 1
