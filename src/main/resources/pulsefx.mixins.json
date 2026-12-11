@@ -1,13 +1,10 @@
-
 {
   "required": true,
   "package": "dev.pulsefx.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
     "NoFireOverlayMixin",
-    "ChunkAnimationMixin",
     "ZoomMixin",
-    "HeldItemRendererMixin",
     "FastExpMixin",
     "AutoClickerInvoker",
     "FulbrightMixin",
