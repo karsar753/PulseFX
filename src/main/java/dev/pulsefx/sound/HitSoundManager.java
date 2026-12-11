@@ -31,11 +31,16 @@ public final class HitSoundManager {
     private static void registerSound(String name, String path) {
         Identifier id = Identifier.of("pulsefx", path);
         SoundEvent sound = SoundEvent.of(id);
+
         Registry.register(Registries.SOUND_EVENT, id, sound);
         SOUNDS.put(name, sound);
     }
 
-    public static void play(LivingEntity target, String soundName, float volume) {
+    public static void play(
+            LivingEntity target,
+            String soundName,
+            float volume
+    ) {
         MinecraftClient client = MinecraftClient.getInstance();
 
         if (client.world == null || client.player == null || target == null) {
@@ -52,12 +57,14 @@ public final class HitSoundManager {
             return;
         }
 
-        client.world.playSound(
-                client.player,
-                target.getBlockPos(),
+        float safeVolume = Math.max(0.0f, Math.min(1.0f, volume));
+
+        client.world.playSoundFromEntity(
+                null,
+                target,
                 sound,
                 SoundCategory.PLAYERS,
-                Math.max(0.0f, Math.min(1.0f, volume)),
+                safeVolume,
                 1.0f
         );
     }
