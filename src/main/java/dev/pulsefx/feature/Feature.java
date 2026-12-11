@@ -13,11 +13,8 @@ public final class Feature {
     private double thickness = 1.0;
     private double windowScale = 1.0;
 
-    // Item Physics settings
-    private double itemPhysicsRotationSpeed = 1.0;
-    private double itemPhysicsBounce = 0.35;
-
     // Hit Sounds settings
+    private String hitSound = "UwU";
     private double hitSoundVolume = 0.8;
 
     // View Model
@@ -94,20 +91,28 @@ public final class Feature {
     public boolean onlineList() { return onlineList; }
     public void setOnlineList(boolean value) { onlineList = value; }
 
-    public double itemPhysicsRotationSpeed() {
-        return itemPhysicsRotationSpeed;
+    public double windowScale() { return windowScale; }
+    public void setWindowScale(double value) {
+        windowScale = clamp(value, 0.5, 2.0);
     }
 
-    public void setItemPhysicsRotationSpeed(double value) {
-        itemPhysicsRotationSpeed = clamp(value, 0.1, 5.0);
+    // Hit Sounds
+    public String hitSound() {
+        return hitSound;
     }
 
-    public double itemPhysicsBounce() {
-        return itemPhysicsBounce;
-    }
+    public void setHitSound(String value) {
+        if (value == null) return;
 
-    public void setItemPhysicsBounce(double value) {
-        itemPhysicsBounce = clamp(value, 0.0, 1.0);
+        if (value.equals("UwU")
+                || value.equals("Clime")
+                || value.equals("Pay")
+                || value.equals("SixSeven")
+                || value.equals("Poop")
+                || value.equals("Bomb")
+                || value.equals("bonk")) {
+            hitSound = value;
+        }
     }
 
     public double hitSoundVolume() {
@@ -116,11 +121,6 @@ public final class Feature {
 
     public void setHitSoundVolume(double value) {
         hitSoundVolume = clamp(value, 0.0, 1.0);
-    }
-
-    public double windowScale() { return windowScale; }
-    public void setWindowScale(double value) {
-        windowScale = clamp(value, 0.5, 2.0);
     }
 
     // Independent View Model settings for each hand.
@@ -172,7 +172,7 @@ public final class Feature {
         }
     }
 
-    // Legacy values retained for old config compatibility (right hand).
+    // Legacy values retained for old config compatibility.
     public double viewModelScale() { return viewModelRightScale; }
     public double viewModelX() { return viewModelRightX; }
     public double viewModelY() { return viewModelRightY; }
