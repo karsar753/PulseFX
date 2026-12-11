@@ -1,3 +1,4 @@
+
 package dev.pulsefx.mixin;
 
 import dev.pulsefx.feature.Feature;
@@ -11,11 +12,16 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 @Mixin(FogRenderer.class)
 public abstract class NoFogMixin {
 
+    /*
+     * Use Minecraft's intermediary method names for the selectors.
+     */
     @ModifyArgs(
-            method = "applyFog(Lnet/minecraft/client/render/Camera;ILnet/minecraft/client/render/RenderTickCounter;FLnet/minecraft/client/world/ClientWorld;)Lorg/joml/Vector4f;",
+            method = "method_3211(Lnet/minecraft/class_4184;ILnet/minecraft/class_9779;FLnet/minecraft/class_638;)Lorg/joml/Vector4f;",
+            remap = false,
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/render/fog/FogRenderer;applyFog(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V"
+                    target = "Lnet/minecraft/class_758;method_71110(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V",
+                    remap = false
             )
     )
     private void pulsefx$removeFog(Args args) {
