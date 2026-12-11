@@ -11,7 +11,8 @@
     "FulbrightMixin",
     "HitColorMixin",
     "TotemTrackerMixin",
-    "HitSoundMixin"
+    "HitSoundMixin",
+    "ItemPhysicsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
