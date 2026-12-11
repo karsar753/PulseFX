@@ -223,7 +223,7 @@ public final class PulseScreen extends Screen {
                 Text.literal("Видимые строки"),
                 px + 12, py + 32, 0xFFCCCCD2);
 
-        String[] labels = {"Ник", "Пинг", "FPS", "МСК", "XYZ"};
+        String[] labels = {"Ник", "Пинг", "FPS", "MSK", "XYZ"};
         boolean[] values = {
                 f.showName(),
                 f.showPing(),
@@ -252,7 +252,7 @@ public final class PulseScreen extends Screen {
 
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("Перетащи HUD в открытом чате"),
-                px + 12, py + 180, 0xFF85858D);
+                px + 12, py + 245, 0xFF85858D);
     }
 
     private void drawFriends(DrawContext ctx, int px, int py, int a) {
@@ -355,7 +355,7 @@ public final class PulseScreen extends Screen {
             case "purple" -> "crystal";
             case "crystal" -> "neon";
             default -> "red";
-                                };
+        };
     }
 
     private int[] settingOffsets(Feature f) {
@@ -390,8 +390,9 @@ public final class PulseScreen extends Screen {
             case "China Hat" -> new String[]{"Размер", "Высота", "Кол-во частиц"};
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
-                                   }
-         private void drawSettings(DrawContext ctx, int px, int py,
+    }
+
+    private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
         PulseDraw.rounded(ctx, px, py, 222, 340, 18, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
@@ -462,9 +463,8 @@ public final class PulseScreen extends Screen {
         PulseDraw.rounded(ctx, bx, by, Math.max(1, fw), 5, 3, a);
         ctx.fill(bx + fw - 4, by - 3,
                 bx + fw + 4, by + 8, 0xFFFFFFFF);
-    }
-
-    private void updateSlider(double mx, double my) {
+                              }
+        private void updateSlider(double mx, double my) {
         if (selected == null) return;
         int px = left() + 545;
         int py = top() + 76;
