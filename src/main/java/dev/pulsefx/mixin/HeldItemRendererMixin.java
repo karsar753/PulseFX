@@ -1,4 +1,3 @@
-
 package dev.pulsefx.mixin;
 
 import dev.pulsefx.feature.Feature;
@@ -72,40 +71,78 @@ public abstract class HeldItemRendererMixin {
         switch (mode.toLowerCase(java.util.Locale.ROOT)) {
             case "punch" -> {
                 matrices.translate(0.0, 0.0, -0.22f * wave);
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-18.0f * wave));
+                matrices.multiply(
+                        RotationAxis.POSITIVE_X.rotationDegrees(-18.0f * wave)
+                );
             }
+
             case "spin" -> matrices.multiply(
-                    RotationAxis.POSITIVE_Y.rotationDegrees(360.0f * progress));
+                    RotationAxis.POSITIVE_Y.rotationDegrees(360.0f * progress)
+            );
+
             case "inverted" -> {
-                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0f));
+                matrices.multiply(
+                        RotationAxis.POSITIVE_Z.rotationDegrees(180.0f * wave)
+                );
                 matrices.translate(0.0, -0.10f * wave, 0.0);
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(34.0f * wave));
+                matrices.multiply(
+                        RotationAxis.POSITIVE_X.rotationDegrees(34.0f * wave)
+                );
             }
+
             case "tilt_left" -> {
-                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(86.0f));
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-22.0f * wave));
+                matrices.multiply(
+                        RotationAxis.POSITIVE_Z.rotationDegrees(86.0f * wave)
+                );
+                matrices.multiply(
+                        RotationAxis.POSITIVE_X.rotationDegrees(-22.0f * wave)
+                );
             }
+
             case "tilt_right" -> {
-                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-86.0f));
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(22.0f * wave));
+                matrices.multiply(
+                        RotationAxis.POSITIVE_Z.rotationDegrees(-86.0f * wave)
+                );
+                matrices.multiply(
+                        RotationAxis.POSITIVE_X.rotationDegrees(22.0f * wave)
+                );
             }
+
             case "slam" -> {
                 matrices.translate(0.0, -0.16f * eased, -0.08f * eased);
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(68.0f * eased));
+                matrices.multiply(
+                        RotationAxis.POSITIVE_X.rotationDegrees(68.0f * eased)
+                );
             }
+
             case "smooth" -> {
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(28.0f * eased));
-                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-14.0f * eased));
+                matrices.multiply(
+                        RotationAxis.POSITIVE_X.rotationDegrees(28.0f * eased)
+                );
+                matrices.multiply(
+                        RotationAxis.POSITIVE_Y.rotationDegrees(-14.0f * eased)
+                );
             }
+
             case "wave" -> {
                 float sideWave = (float) Math.sin(progress * Math.PI * 2.0);
-                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(28.0f * sideWave));
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(20.0f * wave));
+                matrices.multiply(
+                        RotationAxis.POSITIVE_Z.rotationDegrees(28.0f * sideWave)
+                );
+                matrices.multiply(
+                        RotationAxis.POSITIVE_X.rotationDegrees(20.0f * wave)
+                );
             }
+
             case "classic" -> {
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(42.0f * wave));
-                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-20.0f * wave));
+                matrices.multiply(
+                        RotationAxis.POSITIVE_X.rotationDegrees(42.0f * wave)
+                );
+                matrices.multiply(
+                        RotationAxis.POSITIVE_Y.rotationDegrees(-20.0f * wave)
+                );
             }
+
             default -> { }
         }
 
