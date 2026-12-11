@@ -10,6 +10,7 @@ import dev.pulsefx.render.VisualEffects;
 import dev.pulsefx.render.RenderWindows;
 import dev.pulsefx.friends.FriendsManager;
 import dev.pulsefx.mixin.AutoClickerInvoker;
+import dev.pulsefx.sound.HitSoundManager;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -46,6 +47,7 @@ public final class PulseFXClient implements ClientModInitializer {
     public void onInitializeClient() {
 
         FeatureManager.registerDefaults();
+        HitSoundManager.register();
         ConfigManager.load();
         VisualEffects.register();
         RenderWindows.register();
@@ -55,7 +57,6 @@ public final class PulseFXClient implements ClientModInitializer {
                 dispatcher.register(
                         ClientCommandManager.literal("pulsefx")
 
-                                // FRIEND COMMANDS
                                 .then(ClientCommandManager.literal("friend")
 
                                         .then(ClientCommandManager.literal("add")
@@ -106,8 +107,6 @@ public final class PulseFXClient implements ClientModInitializer {
                                                     return 1;
                                                 }))
                                 )
-
-
                 )
         );
 
@@ -150,7 +149,6 @@ public final class PulseFXClient implements ClientModInitializer {
                 heldBinds.clear();
             }
 
-            // AUTO CLICKER
             Feature autoClicker = FeatureManager.find("Auto Clicker")
                     .orElse(null);
 
