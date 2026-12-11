@@ -1,3 +1,4 @@
+
 package dev.pulsefx.feature;
 
 import java.util.*;
@@ -28,6 +29,14 @@ public final class FeatureManager {
 
         add("China Hat",
                 "Нимб над игроком и друзьями.",
+                "VISUALS");
+
+        add("Item Physics",
+                "Физика выброшенных предметов.",
+                "VISUALS");
+
+        add("Hit Sounds",
+                "Кастомные звуки при попадании.",
                 "VISUALS");
 
         add("HUD",
@@ -68,9 +77,12 @@ public final class FeatureManager {
 
         add("View Model", "Настройка положения рук.", "RENDER");
 
-        add("Fast EXP", "Ускоренное использования пузырьков опыта.", "RENDER");
+        add("Fast EXP", "Ускоренное использование пузырьков опыта.", "RENDER");
+
         add("Zoom", "Приближение при удержании C.", "RENDER");
+
         add("Totem Tracker", "Уведомления о срабатывании тотема у игроков.", "RENDER");
+
         add("Auto Clicker", "Автоматическая атака.", "RENDER");
 
         find("Target ESP").ifPresent(f -> {
