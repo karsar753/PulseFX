@@ -1,4 +1,3 @@
-
 package dev.pulsefx.gui;
 
 import net.minecraft.client.input.CharInput;
@@ -301,8 +300,7 @@ public final class PulseScreen extends Screen {
     private boolean hasSettingsPanel(Feature f) {
         return !java.util.Set.of(
                 "No Fire", "Target Info", "Item Cooldown", "Potions List",
-                "Armor Display", "Hit Color", "Totem Tracker", "Fast EXP", "Zoom",
-                "Chunk Animation"
+                "Armor Display", "Hit Color", "Totem Tracker", "Fast EXP", "Zoom"
         ).contains(f.name());
     }
 
@@ -366,8 +364,8 @@ public final class PulseScreen extends Screen {
             case "Auto Clicker" -> new int[]{125};
             case "View Model" -> new int[]{54, 84, 114, 144, 174, 204, 234, 264};
             case "No Fire", "Target Info", "Item Cooldown", "Potions List",
-                    "Armor Display", "Hit Color", "Totem Tracker", "Fast EXP", "Zoom",
-                    "Swing Animation" -> new int[0];
+                    "Armor Display", "Hit Color", "Totem Tracker", "Fast EXP", "Zoom"
+                    -> new int[0];
             default -> new int[]{78, 125, 172};
         };
     }
@@ -396,18 +394,12 @@ public final class PulseScreen extends Screen {
 
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
-
-        PulseDraw.rounded(ctx, px, py, 222, 340, 18, 0xFF19191F);
+            PulseDraw.rounded(ctx, px, py, 222, 340, 18, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
         ctx.drawTextWithShadow(textRenderer, Text.literal("НАСТРОЙКИ"),
                 px + 12, py + 12, a);
         ctx.drawTextWithShadow(textRenderer, Text.literal(f.name()),
                 px + 12, py + 30, 0xFFFFFFFF);
-
-        if (f.name().equals("Swing Animation")) {
-            drawSwingAnimationSettings(ctx, px, py, f, a);
-            return;
-        }
 
         if (f.name().equals("Client Color")) {
             ctx.drawTextWithShadow(textRenderer,
@@ -448,61 +440,6 @@ public final class PulseScreen extends Screen {
         }
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("СКМ по функции: бинд"),
-                px + 12, py + 326, 0xFF85858D);
-    }
-
-    private void drawSwingAnimationSettings(
-            DrawContext ctx,
-            int px,
-            int py,
-            Feature f,
-            int accent
-    ) {
-        PulseDraw.rounded(ctx, px, py, 222, 340, 18, 0xFF19191F);
-        ctx.fill(px, py, px + 222, py + 2, accent);
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("НАСТРОЙКИ"),
-                px + 12, py + 12, accent);
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Тип анимации"),
-                px + 12, py + 32, 0xFFFFFFFF);
-
-        String[][] modes = {
-                {"punch", "Punch", "Резкий толчок при ударе"},
-                {"spin", "Spin", "Вращение предмета"},
-                {"inverted", "Inverted", "Перевёрнутый взмах предмета"},
-                {"tilt_left", "Tilt Left", "Наклон к хотбару"},
-                {"tilt_right", "Tilt Right", "Наклон от хотбара"},
-                {"slam", "Slam", "Резкий взмах вниз"},
-                {"smooth", "Smooth", "Плавный взмах"},
-                {"wave", "Wave", "Волнообразное движение"},
-                {"classic", "Classic", "Классическая анимация"}
-        };
-
-        for (int i = 0; i < modes.length; i++) {
-            int yy = py + 54 + i * 29;
-            boolean active = f.mode().equalsIgnoreCase(modes[i][0]);
-
-            PulseDraw.rounded(ctx, px + 10, yy, 202, 25, 8,
-                    active ? 0xFF34343E : 0xFF25252C);
-
-            if (active) {
-                ctx.fill(px + 10, yy + 4, px + 13, yy + 21, accent);
-            }
-
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal(modes[i][1]),
-                    px + 19, yy + 4,
-                    active ? accent : 0xFFE6E6EA);
-
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal(modes[i][2]),
-                    px + 82, yy + 4, 0xFF92929B);
-        }
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Нажми на режим, чтобы выбрать"),
                 px + 12, py + 326, 0xFF85858D);
     }
 
@@ -577,8 +514,7 @@ public final class PulseScreen extends Screen {
 
         return selected != null && hasSettingsPanel(selected)
                 && mx >= px && mx <= px + 222
-                && my >= py && my <= py + ((selected.name().equals("View Model")
-                        || selected.name().equals("Swing Animation")) ? 340 : 300);
+                && my >= py && my <= py + (selected.name().equals("View Model") ? 340 : 300);
     }
 
     @Override
@@ -693,23 +629,6 @@ public final class PulseScreen extends Screen {
                     updateSlider(mx, my);
                     return true;
                 }
-            }
-
-            if (selected.name().equals("Swing Animation")) {
-                String[] modes = {
-                        "punch", "spin", "inverted", "tilt_left", "tilt_right",
-                        "slam", "smooth", "wave", "classic"
-                };
-
-                for (int i = 0; i < modes.length; i++) {
-                    int rowY = py + 54 + i * 29;
-                    if (my >= rowY && my <= rowY + 25) {
-                        selected.setMode(modes[i]);
-                        ConfigManager.save();
-                        return true;
-                    }
-                }
-                return true;
             }
 
             if (selected.name().equals("Client Color")
