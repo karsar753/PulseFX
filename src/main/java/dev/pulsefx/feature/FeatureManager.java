@@ -18,6 +18,10 @@ public final class FeatureManager {
                 "Частицы при атаке.",
                 "VISUALS");
 
+        add("Hit Color",
+                "Окрашивает игрока цветом Client Color при получении урона.",
+                "VISUALS");
+
         add("World Particle",
                 "Мировые частицы.",
                 "VISUALS");
