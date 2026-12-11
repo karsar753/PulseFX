@@ -5,6 +5,7 @@
   "client": [
     "NoFireOverlayMixin",
     "ZoomMixin",
+    "HeldItemRendererMixin",
     "FastExpMixin",
     "AutoClickerInvoker",
     "FulbrightMixin",
