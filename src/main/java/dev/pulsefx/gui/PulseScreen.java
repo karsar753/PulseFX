@@ -300,7 +300,8 @@ public final class PulseScreen extends Screen {
     private boolean hasSettingsPanel(Feature f) {
         return !java.util.Set.of(
                 "No Fire", "Target Info", "Item Cooldown", "Potions List",
-                "Armor Display", "Hit Color", "Totem Tracker", "Fast EXP", "Zoom"
+                "Armor Display", "Hit Color", "Totem Tracker", "Fast EXP", "Zoom",
+                "Item Physics"
         ).contains(f.name());
     }
 
@@ -362,6 +363,7 @@ public final class PulseScreen extends Screen {
         return switch (f.name()) {
             case "Target ESP" -> new int[]{78, 172};
             case "Auto Clicker" -> new int[]{125};
+            case "Hit Sounds" -> new int[]{125};
             case "View Model" -> new int[]{
                     54, 84, 114, 144, 174,
                     204, 234, 264, 294, 324
@@ -377,6 +379,7 @@ public final class PulseScreen extends Screen {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
             case "Auto Clicker" -> new String[]{"Интервал (тики)"};
+            case "Hit Sounds" -> new String[]{"Громкость"};
             case "View Model" -> new String[]{
                     "Левая рука — масштаб",
                     "Левая рука — X",
@@ -394,12 +397,11 @@ public final class PulseScreen extends Screen {
             case "Jump Circle" -> new String[]{"Размер круга", "Скорость частиц", "Время жизни (сек)"};
             case "China Hat" -> new String[]{"Размер", "Высота", "Кол-во частиц"};
             default -> new String[]{"Размер", "Скорость", "Количество"};
-        };
-    }
-
-    private void drawSettings(DrawContext ctx, int px, int py,
+       };
+  }
+      private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
-            int panelHeight = f.name().equals("View Model") ? 400 : 340;
+        int panelHeight = f.name().equals("View Model") ? 400 : 340;
         PulseDraw.rounded(ctx, px, py, 222, panelHeight, 18, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
 
@@ -418,6 +420,15 @@ public final class PulseScreen extends Screen {
             return;
         }
 
+        if (f.name().equals("Hit Sounds")) {
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal("Звук: " + f.hitSound() + "  [клик]"),
+                    px + 12, py + 82, 0xFFE0E0E5);
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal("Нажми, чтобы выбрать следующий звук"),
+                    px + 12, py + 101, 0xFF85858D);
+        }
+
         int[] offsets = settingOffsets(f);
         String[] labels = settingLabels(f);
 
@@ -425,6 +436,7 @@ public final class PulseScreen extends Screen {
             double value = switch (f.name()) {
                 case "Target ESP" -> i == 0 ? f.size() : f.amount();
                 case "Auto Clicker" -> f.intervalTicks();
+                case "Hit Sounds" -> f.hitSoundVolume();
                 case "View Model" -> {
                     boolean left = i < 5;
                     yield switch (i % 5) {
@@ -438,7 +450,8 @@ public final class PulseScreen extends Screen {
                 default -> i == 0 ? f.size() : i == 1 ? f.speed() : f.amount();
             };
 
-            double min = f.name().equals("View Model")
+            double min = f.name().equals("Hit Sounds") ? 0.0
+                    : f.name().equals("View Model")
                     ? (i % 5 == 0 ? 0.5 : i % 5 == 4 ? -180.0 : -1.0)
                     : f.name().equals("Auto Clicker") ? 1
                     : i == 0 ? ((f.name().equals("Jump Circle")
@@ -447,7 +460,8 @@ public final class PulseScreen extends Screen {
                     : f.name().equals("Jump Circle") && i == 2 ? 2
                     : f.name().equals("China Hat") && i == 2 ? 10 : 1;
 
-            double max = f.name().equals("View Model")
+            double max = f.name().equals("Hit Sounds") ? 1.0
+                    : f.name().equals("View Model")
                     ? (i % 5 == 0 ? 2.0 : i % 5 == 4 ? 180.0 : 1.0)
                     : f.name().equals("Auto Clicker") ? 100
                     : i == 0 ? ((f.name().equals("Jump Circle")
@@ -502,7 +516,8 @@ public final class PulseScreen extends Screen {
             double r = Math.max(0,
                     Math.min(1, (mx - (px + 12)) / 196.0));
 
-            double min = selected.name().equals("View Model")
+            double min = selected.name().equals("Hit Sounds") ? 0.0
+                    : selected.name().equals("View Model")
                     ? (i % 5 == 0 ? 0.5 : i % 5 == 4 ? -180.0 : -1.0)
                     : selected.name().equals("Auto Clicker") ? 1
                     : i == 0 ? ((selected.name().equals("Jump Circle")
@@ -511,7 +526,8 @@ public final class PulseScreen extends Screen {
                     : selected.name().equals("Jump Circle") && i == 2 ? 2
                     : selected.name().equals("China Hat") && i == 2 ? 10 : 1;
 
-            double max = selected.name().equals("View Model")
+            double max = selected.name().equals("Hit Sounds") ? 1.0
+                    : selected.name().equals("View Model")
                     ? (i % 5 == 0 ? 2.0 : i % 5 == 4 ? 180.0 : 1.0)
                     : selected.name().equals("Auto Clicker") ? 100
                     : i == 0 ? ((selected.name().equals("Jump Circle")
@@ -523,7 +539,9 @@ public final class PulseScreen extends Screen {
 
             double value = min + r * (max - min);
 
-            if (selected.name().equals("View Model")) {
+            if (selected.name().equals("Hit Sounds")) {
+                selected.setHitSoundVolume(value);
+            } else if (selected.name().equals("View Model")) {
                 boolean left = i < 5;
 
                 switch (i % 5) {
@@ -622,7 +640,6 @@ public final class PulseScreen extends Screen {
         if (button == 0 && selected != null
                 && selected.name().equals("Friends")
                 && inSettings(mx, my)) {
-            int px = x + 545;
             int py = y + 76;
 
             if (my >= py + 25 && my <= py + 52) {
@@ -636,7 +653,6 @@ public final class PulseScreen extends Screen {
         if (button == 0 && selected != null
                 && selected.name().equals("HUD")
                 && inSettings(mx, my)) {
-            int px = x + 545;
             int py = y + 76;
 
             int row = (my - (py + 58)) / 35;
@@ -663,6 +679,26 @@ public final class PulseScreen extends Screen {
         if (button == 0 && selected != null && inSettings(mx, my)) {
             int px = x + 545;
             int py = y + 76;
+
+            if (selected.name().equals("Hit Sounds")
+                    && my >= py + 70 && my <= py + 115) {
+                String[] sounds = {
+                        "UwU", "Clime", "Pay", "SixSeven",
+                        "Poop", "Bomb", "bonk"
+                };
+
+                int current = 0;
+                for (int i = 0; i < sounds.length; i++) {
+                    if (sounds[i].equals(selected.hitSound())) {
+                        current = i;
+                        break;
+                    }
+                }
+
+                selected.setHitSound(sounds[(current + 1) % sounds.length]);
+                ConfigManager.save();
+                return true;
+            }
 
             int[] sliderOffsets = settingOffsets(selected);
 
@@ -757,4 +793,4 @@ public final class PulseScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-}
+                                }
