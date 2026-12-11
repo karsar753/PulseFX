@@ -1,4 +1,3 @@
-
 package dev.pulsefx.mixin;
 
 import dev.pulsefx.feature.Feature;
@@ -33,17 +32,9 @@ public abstract class ItemPhysicsMixin {
             return;
         }
 
-        float age = state.age;
-        float offset = state.uniqueOffset;
-
-        float spin = (age * 3.0f + offset * 40.0f) % 360.0f;
-
         matrices.translate(0.0, 0.08, 0.0);
         matrices.multiply(
                 RotationAxis.POSITIVE_X.rotationDegrees(90.0f)
-        );
-        matrices.multiply(
-                RotationAxis.POSITIVE_Y.rotationDegrees(spin)
         );
     }
 
