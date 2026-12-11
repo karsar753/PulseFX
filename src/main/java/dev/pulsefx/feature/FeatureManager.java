@@ -12,7 +12,7 @@ public final class FeatureManager {
         if (!FEATURES.isEmpty()) return;
 
         add("Target ESP",
-                "Подсветка цели частицами Souls.",
+                "Подсветка цели.",
                 "VISUALS");
 
         add("Attack Particle",
@@ -20,23 +20,23 @@ public final class FeatureManager {
                 "VISUALS");
 
         add("Hit Color",
-                "Окрашивает игрока цветом Client Color при получении урона.",
+                "Окрашивает игрока при ударе.",
                 "VISUALS");
 
         add("World Particle",
-                "Мировые частицы.",
+                "Включает снег в мире.",
                 "VISUALS");
 
         add("China Hat",
-                "Нимб из частиц над игроком и друзьями.",
+                "Нимб над игроком и друзьями.",
                 "VISUALS");
 
         add("Chunk Animation",
-                "Анимация появления загруженных чанков.",
+                "Анимация чанков.",
                 "VISUALS");
 
         add("HUD",
-                "Отображение ника, пинга и FPS.",
+                "Отображение ника, пинга, FPS, MSK, XYZ.",
                 "HUD");
 
         add("No Fire",
@@ -52,15 +52,15 @@ public final class FeatureManager {
                 "RENDER");
 
         add("Client Color",
-                "Цветовая тема интерфейса PulseFX.",
+                "Цветовая тема PulseFX.",
                 "VISUALS");
 
         add("Jump Circle",
-                "Круг при приземлении после прыжка.",
+                "Круг при приземлении.",
                 "VISUALS");
 
         add("Friends",
-                "Список друзей и их онлайн-статус.",
+                "Список друзей.",
                 "RENDER");
 
         add("Target Info",
@@ -72,29 +72,29 @@ public final class FeatureManager {
                 "RENDER");
 
         add("Potions List",
-                "Активные эффекты игрока и их время.",
+                "Активные эффекты игрока.",
                 "RENDER");
 
         add("Armor Display",
-                "Отдельное окно прочности и предметов брони.",
+                "Отдельное окно брони.",
                 "RENDER");
 
         add("View Model", "Настройка положения рук.", "RENDER");
 
-        add("Fast EXP", "Ускоренное использование пузырьков опыта.", "RENDER");
+        add("Fast EXP", "Ускоренное использования пузырьков опыта.", "RENDER");
         add("Zoom", "Приближение при удержании C.", "RENDER");
         add("Totem Tracker", "Уведомления о срабатывании тотема у игроков.", "RENDER");
-        add("Auto Clicker", "Автоматическая атака с интервалом в тиках.", "RENDER");
+        add("Auto Clicker", "Автоматическая атака.", "RENDER");
 
         find("Target ESP").ifPresent(f -> {
             f.setMode("souls");
-            f.setAmount(2.0);
-            f.setSpeed(3.0);
+            f.setAmount(5.0);
+            f.setSpeed(10.0);
         });
 
         find("World Particle").ifPresent(f -> {
             f.setMode("snow");
-            f.setAmount(250);
+            f.setAmount(500);
             f.setSpeed(3);
         });
 
@@ -104,14 +104,14 @@ public final class FeatureManager {
         find("Jump Circle").ifPresent(f -> {
             f.setSize(1.0);
             f.setSpeed(1.0);
-            f.setAmount(3.0);
+            f.setAmount(5.0);
         });
 
         find("China Hat").ifPresent(f -> {
             f.setMode("snow");
-            f.setAmount(24);
+            f.setAmount(50);
             f.setSpeed(1.0);
-            f.setSize(2.0);
+            f.setSize(3.0);
         });
     }
 
