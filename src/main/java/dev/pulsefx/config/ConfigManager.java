@@ -1,4 +1,3 @@
-
 package dev.pulsefx.config;
 
 import com.google.gson.*;
@@ -33,7 +32,9 @@ public final class ConfigManager {
         root.addProperty("hudX", PulseHud.x());
         root.addProperty("hudY", PulseHud.y());
 
-        for (String id : new String[]{"targetInfo", "itemCooldown", "potionsList", "armorDisplay"}) {
+        for (String id : new String[]{
+                "targetInfo", "itemCooldown", "potionsList", "armorDisplay"
+        }) {
             addPanelPosition(root, id);
             addPanelSize(root, id);
         }
@@ -77,6 +78,11 @@ public final class ConfigManager {
             item.addProperty("showMsk", feature.showMsk());
             item.addProperty("showXyz", feature.showXyz());
 
+            if (feature.name().equals("Hit Sounds")) {
+                item.addProperty("hitSound", feature.hitSound());
+                item.addProperty("hitSoundVolume", feature.hitSoundVolume());
+            }
+
             features.add(feature.name(), item);
         }
 
@@ -108,10 +114,7 @@ public final class ConfigManager {
         }
     }
 
-    private static void addPanelPosition(
-            JsonObject root,
-            String id
-    ) {
+    private static void addPanelPosition(JsonObject root, String id) {
         int[] position = RenderWindows.position(id);
 
         root.addProperty(id + "X", position[0]);
@@ -120,22 +123,22 @@ public final class ConfigManager {
 
     private static void addPanelSize(JsonObject root, String id) {
         int[] size = RenderWindows.size(id);
+
         root.addProperty(id + "W", size[0]);
         root.addProperty(id + "H", size[1]);
     }
 
     private static void loadPanelSize(JsonObject root, String id) {
         if (root.has(id + "W") && root.has(id + "H")) {
-            RenderWindows.setSize(id,
+            RenderWindows.setSize(
+                    id,
                     root.get(id + "W").getAsInt(),
-                    root.get(id + "H").getAsInt());
+                    root.get(id + "H").getAsInt()
+            );
         }
     }
 
-    private static void loadPanelPosition(
-            JsonObject root,
-            String id
-    ) {
+    private static void loadPanelPosition(JsonObject root, String id) {
         if (root.has(id + "X") && root.has(id + "Y")) {
             RenderWindows.setPosition(
                     id,
@@ -169,7 +172,9 @@ public final class ConfigManager {
                 );
             }
 
-            for (String id : new String[]{"targetInfo", "itemCooldown", "potionsList", "armorDisplay"}) {
+            for (String id : new String[]{
+                    "targetInfo", "itemCooldown", "potionsList", "armorDisplay"
+            }) {
                 loadPanelPosition(root, id);
                 loadPanelSize(root, id);
             }
@@ -277,7 +282,7 @@ public final class ConfigManager {
                 }
             }
 
-            // Migrate old single-hand config values to the right hand.
+            // Миграция старых настроек View Model.
             if (item.has("viewModelScale")) {
                 feature.setViewModelScale(false,
                         item.get("viewModelScale").getAsDouble());
@@ -326,6 +331,20 @@ public final class ConfigManager {
 
             if (item.has("showXyz")) {
                 feature.setShowXyz(item.get("showXyz").getAsBoolean());
+            }
+
+            if (feature.name().equals("Hit Sounds")) {
+                if (item.has("hitSound")) {
+                    feature.setHitSound(
+                            item.get("hitSound").getAsString()
+                    );
+                }
+
+                if (item.has("hitSoundVolume")) {
+                    feature.setHitSoundVolume(
+                            item.get("hitSoundVolume").getAsDouble()
+                    );
+                }
             }
         }
     }
