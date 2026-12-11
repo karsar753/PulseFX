@@ -66,6 +66,8 @@ public final class ConfigManager {
             item.addProperty("showFps", feature.showFps());
             item.addProperty("showPing", feature.showPing());
             item.addProperty("showName", feature.showName());
+            item.addProperty("showMsk", feature.showMsk());
+            item.addProperty("showXyz", feature.showXyz());
 
             features.add(feature.name(), item);
         }
@@ -287,6 +289,14 @@ public final class ConfigManager {
 
             if (item.has("showName")) {
                 feature.setShowName(item.get("showName").getAsBoolean());
+            }
+
+            if (item.has("showMsk")) {
+                feature.setShowMsk(item.get("showMsk").getAsBoolean());
+            }
+
+            if (item.has("showXyz")) {
+                feature.setShowXyz(item.get("showXyz").getAsBoolean());
             }
         }
     }
