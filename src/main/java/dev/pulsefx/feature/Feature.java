@@ -13,6 +13,13 @@ public final class Feature {
     private double thickness = 1.0;
     private double windowScale = 1.0;
 
+    // Item Physics settings
+    private double itemPhysicsRotationSpeed = 1.0;
+    private double itemPhysicsBounce = 0.35;
+
+    // Hit Sounds settings
+    private double hitSoundVolume = 0.8;
+
     // View Model
     private double viewModelLeftScale = 1.0, viewModelRightScale = 1.0;
     private double viewModelLeftX = 0.0, viewModelLeftY = 0.0, viewModelLeftZ = 0.0;
@@ -87,6 +94,30 @@ public final class Feature {
     public boolean onlineList() { return onlineList; }
     public void setOnlineList(boolean value) { onlineList = value; }
 
+    public double itemPhysicsRotationSpeed() {
+        return itemPhysicsRotationSpeed;
+    }
+
+    public void setItemPhysicsRotationSpeed(double value) {
+        itemPhysicsRotationSpeed = clamp(value, 0.1, 5.0);
+    }
+
+    public double itemPhysicsBounce() {
+        return itemPhysicsBounce;
+    }
+
+    public void setItemPhysicsBounce(double value) {
+        itemPhysicsBounce = clamp(value, 0.0, 1.0);
+    }
+
+    public double hitSoundVolume() {
+        return hitSoundVolume;
+    }
+
+    public void setHitSoundVolume(double value) {
+        hitSoundVolume = clamp(value, 0.0, 1.0);
+    }
+
     public double windowScale() { return windowScale; }
     public void setWindowScale(double value) {
         windowScale = clamp(value, 0.5, 2.0);
@@ -129,7 +160,6 @@ public final class Feature {
         else viewModelRightZ = clamp(v, -1, 1);
     }
 
-    // Rotation around the Z axis.
     public double viewModelRotation(boolean left) {
         return left ? viewModelLeftRotation : viewModelRightRotation;
     }
