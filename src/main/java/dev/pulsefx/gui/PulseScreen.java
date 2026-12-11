@@ -302,7 +302,7 @@ public final class PulseScreen extends Screen {
         return !java.util.Set.of(
                 "No Fire", "Target Info", "Item Cooldown", "Potions List",
                 "Armor Display", "Hit Color", "Totem Tracker", "Fast EXP", "Zoom",
-                "Chunk Animation", "No Fog"
+                "Chunk Animation"
         ).contains(f.name());
     }
 
@@ -396,10 +396,10 @@ public final class PulseScreen extends Screen {
 
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
+
         PulseDraw.rounded(ctx, px, py, 222, 340, 18, 0xFF19191F);
         ctx.fill(px, py, px + 222, py + 2, a);
         ctx.drawTextWithShadow(textRenderer, Text.literal("НАСТРОЙКИ"),
-
                 px + 12, py + 12, a);
         ctx.drawTextWithShadow(textRenderer, Text.literal(f.name()),
                 px + 12, py + 30, 0xFFFFFFFF);
