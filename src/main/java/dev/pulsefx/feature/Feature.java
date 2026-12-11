@@ -1,3 +1,4 @@
+
 package dev.pulsefx.feature;
 
 public final class Feature {
@@ -17,6 +18,10 @@ public final class Feature {
     private double viewModelLeftX = 0.0, viewModelLeftY = 0.0, viewModelLeftZ = 0.0;
     private double viewModelRightX = 0.0, viewModelRightY = 0.0, viewModelRightZ = 0.0;
 
+    // View Model rotation
+    private double viewModelLeftRotation = 0.0;
+    private double viewModelRightRotation = 0.0;
+
     private String mode = "snow";
     private int intervalTicks = 10;
 
@@ -33,138 +38,56 @@ public final class Feature {
         this.category = category;
     }
 
-    public String name() {
-        return name;
-    }
+    public String name() { return name; }
+    public String description() { return description; }
+    public String category() { return category; }
 
-    public String description() {
-        return description;
-    }
+    public boolean enabled() { return enabled; }
+    public void setEnabled(boolean value) { enabled = value; }
+    public void toggle() { enabled = !enabled; }
 
-    public String category() {
-        return category;
-    }
+    public int keyCode() { return keyCode; }
+    public void setKeyCode(int value) { keyCode = value; }
 
-    public boolean enabled() {
-        return enabled;
-    }
+    public double size() { return size; }
+    public void setSize(double value) { size = clamp(value, 0.1, 10.0); }
 
-    public void setEnabled(boolean value) {
-        enabled = value;
-    }
+    public double speed() { return speed; }
+    public void setSpeed(double value) { speed = clamp(value, 0.1, 10.0); }
 
-    public void toggle() {
-        enabled = !enabled;
-    }
+    public double amount() { return amount; }
+    public void setAmount(double value) { amount = clamp(value, 1, 250); }
 
-    public int keyCode() {
-        return keyCode;
-    }
+    public double thickness() { return thickness; }
+    public void setThickness(double value) { thickness = clamp(value, 0.5, 5); }
 
-    public void setKeyCode(int value) {
-        keyCode = value;
-    }
+    public String mode() { return mode; }
+    public void setMode(String value) { mode = value; }
 
-    public double size() {
-        return size;
-    }
-
-    public void setSize(double value) {
-        size = clamp(value, 0.1, 10.0);
-    }
-
-    public double speed() {
-        return speed;
-    }
-
-    public void setSpeed(double value) {
-        speed = clamp(value, 0.1, 10.0);
-    }
-
-    public double amount() {
-        return amount;
-    }
-
-    public void setAmount(double value) {
-        amount = clamp(value, 1, 250);
-    }
-
-    public double thickness() {
-        return thickness;
-    }
-
-    public void setThickness(double value) {
-        thickness = clamp(value, 0.5, 5);
-    }
-
-    public String mode() {
-        return mode;
-    }
-
-    public void setMode(String value) {
-        mode = value;
-    }
-
-    public int intervalTicks() {
-        return intervalTicks;
-    }
-
+    public int intervalTicks() { return intervalTicks; }
     public void setIntervalTicks(int value) {
         intervalTicks = Math.max(1, Math.min(100, value));
     }
 
-    public boolean showFps() {
-        return showFps;
-    }
+    public boolean showFps() { return showFps; }
+    public void setShowFps(boolean value) { showFps = value; }
 
-    public void setShowFps(boolean value) {
-        showFps = value;
-    }
+    public boolean showPing() { return showPing; }
+    public void setShowPing(boolean value) { showPing = value; }
 
-    public boolean showPing() {
-        return showPing;
-    }
+    public boolean showName() { return showName; }
+    public void setShowName(boolean value) { showName = value; }
 
-    public void setShowPing(boolean value) {
-        showPing = value;
-    }
+    public boolean showMsk() { return showMsk; }
+    public void setShowMsk(boolean value) { showMsk = value; }
 
-    public boolean showName() {
-        return showName;
-    }
+    public boolean showXyz() { return showXyz; }
+    public void setShowXyz(boolean value) { showXyz = value; }
 
-    public void setShowName(boolean value) {
-        showName = value;
-    }
+    public boolean onlineList() { return onlineList; }
+    public void setOnlineList(boolean value) { onlineList = value; }
 
-    public boolean showMsk() {
-        return showMsk;
-    }
-
-    public void setShowMsk(boolean value) {
-        showMsk = value;
-    }
-
-    public boolean showXyz() {
-        return showXyz;
-    }
-
-    public void setShowXyz(boolean value) {
-        showXyz = value;
-    }
-
-    public boolean onlineList() {
-        return onlineList;
-    }
-
-    public void setOnlineList(boolean value) {
-        onlineList = value;
-    }
-
-    public double windowScale() {
-        return windowScale;
-    }
-
+    public double windowScale() { return windowScale; }
     public void setWindowScale(double value) {
         windowScale = clamp(value, 0.5, 2.0);
     }
@@ -206,22 +129,24 @@ public final class Feature {
         else viewModelRightZ = clamp(v, -1, 1);
     }
 
+    // Rotation around the Z axis.
+    public double viewModelRotation(boolean left) {
+        return left ? viewModelLeftRotation : viewModelRightRotation;
+    }
+
+    public void setViewModelRotation(boolean left, double degrees) {
+        if (left) {
+            viewModelLeftRotation = clamp(degrees, -180, 180);
+        } else {
+            viewModelRightRotation = clamp(degrees, -180, 180);
+        }
+    }
+
     // Legacy values retained for old config compatibility (right hand).
-    public double viewModelScale() {
-        return viewModelRightScale;
-    }
-
-    public double viewModelX() {
-        return viewModelRightX;
-    }
-
-    public double viewModelY() {
-        return viewModelRightY;
-    }
-
-    public double viewModelZ() {
-        return viewModelRightZ;
-    }
+    public double viewModelScale() { return viewModelRightScale; }
+    public double viewModelX() { return viewModelRightX; }
+    public double viewModelY() { return viewModelRightY; }
+    public double viewModelZ() { return viewModelRightZ; }
 
     public void setViewModelScale(double v) {
         setViewModelScale(false, v);
