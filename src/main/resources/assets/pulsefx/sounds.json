@@ -1,23 +1,23 @@
 {
   "hit_uwu": {
-    "sounds": ["hit_uwu"]
+    "sounds": ["pulsefx:hit_uwu"]
   },
   "hit_clime": {
-    "sounds": ["hit_clime"]
+    "sounds": ["pulsefx:hit_clime"]
   },
   "hit_pay": {
-    "sounds": ["hit_pay"]
+    "sounds": ["pulsefx:hit_pay"]
   },
   "hit_sixseven": {
-    "sounds": ["hit_sixseven"]
+    "sounds": ["pulsefx:hit_sixseven"]
   },
   "hit_poop": {
-    "sounds": ["hit_poop"]
+    "sounds": ["pulsefx:hit_poop"]
   },
   "hit_bomb": {
-    "sounds": ["hit_bomb"]
+    "sounds": ["pulsefx:hit_bomb"]
   },
   "hit_bonk": {
-    "sounds": ["hit_bonk"]
+    "sounds": ["pulsefx:hit_bonk"]
   }
 }
