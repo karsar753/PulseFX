@@ -78,7 +78,9 @@ public final class PulseHud {
                 int lines = FeatureManager.find("HUD")
                         .map(f -> (f.showName() ? 1 : 0)
                                 + (f.showPing() ? 1 : 0)
-                                + (f.showFps() ? 1 : 0) + 3)
+                                + (f.showFps() ? 1 : 0)
+                                + (f.showMsk() ? 1 : 0)
+                                + (f.showXyz() ? 1 : 0) + 1)
                         .orElse(1);
 
                 height = Math.round((18 + lines * 12) * hudScale);
@@ -151,13 +153,20 @@ public final class PulseHud {
                 lines.add("FPS: " + mc.getCurrentFps());
             }
 
-            var pos = mc.player.getBlockPos();
-            lines.add("XYZ: " + pos.getX() + " " + pos.getY() + " " + pos.getZ());
+            if (hud.showMsk()) {
+                String moscowTime = java.time.ZonedDateTime.now(
+                        java.time.ZoneId.of("Europe/Moscow")
+                ).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
 
-            String moscowTime = java.time.ZonedDateTime.now(
-                    java.time.ZoneId.of("Europe/Moscow")
-            ).format(java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss"));
-            lines.add("МСК: " + moscowTime);
+                lines.add("MSK: " + moscowTime);
+            }
+
+            if (hud.showXyz()) {
+                var pos = mc.player.getBlockPos();
+
+                lines.add("XYZ: " + pos.getX() + " "
+                        + pos.getY() + " " + pos.getZ());
+            }
 
             // Пустая строка в HUD
             lines.add("");
@@ -176,7 +185,8 @@ public final class PulseHud {
             PulseDraw.rounded(ctx, x, y, width, height, 14, 0xD9101013);
 
             if (mc.currentScreen instanceof ChatScreen) {
-                ctx.fill(x - 2, y - 2, x + width + 2, y + height + 2, 0x55FFFFFF);
+                ctx.fill(x - 2, y - 2, x + width + 2,
+                        y + height + 2, 0x55FFFFFF);
             }
 
             int accent = PulseColors.accent();
