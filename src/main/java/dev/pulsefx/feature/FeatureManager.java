@@ -1,4 +1,3 @@
-
 package dev.pulsefx.feature;
 
 import java.util.*;
@@ -31,20 +30,12 @@ public final class FeatureManager {
                 "Нимб над игроком и друзьями.",
                 "VISUALS");
 
-        add("Chunk Animation",
-                "Анимация чанков.",
-                "VISUALS");
-
         add("HUD",
                 "Отображение ника, пинга, FPS, MSK, XYZ.",
                 "HUD");
 
         add("No Fire",
                 "Убирает огонь с экрана.",
-                "RENDER");
-
-        add("Swing Animation",
-                "Изменяет анимацию взмаха предмета.",
                 "RENDER");
 
         add("Client Color",
@@ -95,7 +86,6 @@ public final class FeatureManager {
         });
 
         find("Client Color").ifPresent(f -> f.setMode("red"));
-        find("Swing Animation").ifPresent(f -> f.setMode("punch"));
 
         find("Jump Circle").ifPresent(f -> {
             f.setSize(1.0);
