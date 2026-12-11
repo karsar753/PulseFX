@@ -1,11 +1,14 @@
+
 package dev.pulsefx.mixin;
 
 import dev.pulsefx.feature.Feature;
 import dev.pulsefx.feature.FeatureManager;
 import dev.pulsefx.sound.HitSoundManager;
+
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,17 +32,16 @@ public abstract class HitSoundMixin {
             return;
         }
 
-        LivingEntity target = (LivingEntity) (Object) this;
-
-        // Заменяем звук только при попадании от локального игрока.
-        if (target.getAttacker() != client.player) {
+        if (damageSource.getAttacker() != client.player) {
             return;
         }
 
-        Feature hitSounds = FeatureManager.find("Hit Sounds")
+        LivingEntity target = (LivingEntity) (Object) this;
+
+        Feature feature = FeatureManager.find("Hit Sounds")
                 .orElse(null);
 
-        if (hitSounds == null || !hitSounds.enabled()) {
+        if (feature == null || !feature.enabled()) {
             return;
         }
 
@@ -47,8 +49,8 @@ public abstract class HitSoundMixin {
 
         HitSoundManager.play(
                 target,
-                hitSounds.hitSound(),
-                (float) hitSounds.hitSoundVolume()
+                feature.hitSound(),
+                (float) feature.hitSoundVolume()
         );
     }
 }
