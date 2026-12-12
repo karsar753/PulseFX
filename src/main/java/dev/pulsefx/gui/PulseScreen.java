@@ -470,6 +470,7 @@ public final class PulseScreen extends Screen {
                     : f.name().equals("World Particle") && i == 2 ? 25
                     : f.name().equals("Jump Circle") && i == 2 ? 2
                     : f.name().equals("China Hat") && i == 2 ? 10 : 1;
+                    : f.name().equals("Attack Particle") && i == 2 ? 10
 
             // НАСТРОЙКИ ПОЛЗУНКОВ: максимальные значения параметров.
             double max = f.name().equals("View Model")
