@@ -59,7 +59,8 @@ public abstract class KillTrackerMixin {
             new HashMap<>();
 
     // ФУНКЦИЯ KILL TRACKER:
-    // Запоминает атакующего и его ник при получении пакета урона.
+    // Запоминает игрока, нанёсшего урон, и удаляет старую запись,
+    // если новый источник урона не является игроком.
     @Inject(method = "onEntityDamage", at = @At("HEAD"))
     private void pulsefx$trackDamage(
             EntityDamageS2CPacket packet,
@@ -85,18 +86,25 @@ public abstract class KillTrackerMixin {
             attackerId = packet.sourceDirectId();
         }
 
+        // ФУНКЦИЯ KILL TRACKER:
+        // Удаляет прежнего атакующего, если источник урона некорректен.
         if (attackerId < 0 || attackerId == victimId) {
+            pulsefx$lastAttackers.remove(victimId);
             return;
         }
 
         Entity attacker = client.world.getEntityById(attackerId);
 
+        // ФУНКЦИЯ KILL TRACKER:
+        // Не приписывает убийство игроку, если новый источник урона —
+        // моб, окружение или другая сущность.
         if (!(attacker instanceof PlayerEntity playerAttacker)) {
+            pulsefx$lastAttackers.remove(victimId);
             return;
         }
 
         // ФУНКЦИЯ KILL TRACKER:
-        // Сохраняет ID, ник и время последней атаки.
+        // Сохраняет ID, ник и время последней атаки игрока.
         pulsefx$lastAttackers.put(
                 victimId,
                 new pulsefx$AttackerInfo(
