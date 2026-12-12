@@ -60,7 +60,7 @@ public final class HitSoundManager {
         float safeVolume = Math.max(0.0f, Math.min(1.0f, volume));
 
         client.world.playSoundFromEntity(
-                null,
+                client.player,
                 target,
                 sound,
                 SoundCategory.PLAYERS,
