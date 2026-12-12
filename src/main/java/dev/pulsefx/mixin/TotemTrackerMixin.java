@@ -23,13 +23,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.HashMap;
 import java.util.Map;
 
+// ФУНКЦИЯ TOTEM TRACKER: отслеживание игроков, потерявших тотем.
 @Mixin(ClientPlayNetworkHandler.class)
 public abstract class TotemTrackerMixin {
 
+    // ФУНКЦИЯ TOTEM TRACKER:
+    // Хранит ID последнего атакующего для каждого получившего урон игрока.
     @Unique
     private final Map<Integer, Integer> pulsefx$lastAttackers =
             new HashMap<>();
 
+    // ФУНКЦИЯ TOTEM TRACKER:
+    // Запоминает атакующего при получении пакета об уроне.
     @Inject(
             method = "onEntityDamage",
             at = @At("HEAD")
@@ -42,18 +47,23 @@ public abstract class TotemTrackerMixin {
             return;
         }
 
+        // Получает ID пострадавшего и предполагаемого атакующего.
         int victimId = packet.entityId();
         int attackerId = packet.sourceCauseId();
 
+        // Если основной источник не определён, проверяет прямой источник.
         if (attackerId < 0) {
             attackerId = packet.sourceDirectId();
         }
 
+        // Запоминает атакующего, если он определён и не совпадает с целью.
         if (attackerId >= 0 && attackerId != victimId) {
             pulsefx$lastAttackers.put(victimId, attackerId);
         }
     }
 
+    // ФУНКЦИЯ TOTEM TRACKER:
+    // Проверяет пакет статуса, сообщающий об использовании тотема.
     @Inject(
             method = "onEntityStatus",
             at = @At("HEAD")
@@ -66,6 +76,7 @@ public abstract class TotemTrackerMixin {
             return;
         }
 
+        // Статус 35 соответствует срабатыванию тотема.
         if (packet.getStatus() != 35) {
             return;
         }
@@ -73,16 +84,19 @@ public abstract class TotemTrackerMixin {
         MinecraftClient client =
                 MinecraftClient.getInstance();
 
+        // Проверяет наличие игрока и загруженного мира.
         if (client.player == null || client.world == null) {
             return;
         }
 
+        // Получает сущность, для которой сработал тотем.
         Entity entity = packet.getEntity(client.world);
 
         if (!(entity instanceof PlayerEntity target)) {
             return;
         }
 
+        // Извлекает ID последнего атакующего и удаляет запись из карты.
         Integer attackerId =
                 pulsefx$lastAttackers.remove(target.getId());
 
@@ -90,6 +104,7 @@ public abstract class TotemTrackerMixin {
             return;
         }
 
+        // Находит атакующего в текущем мире.
         Entity attacker =
                 client.world.getEntityById(attackerId);
 
@@ -97,15 +112,20 @@ public abstract class TotemTrackerMixin {
             return;
         }
 
+        // Получает имена пострадавшего и атакующего.
         String targetName =
                 target.getName().getString();
 
         String attackerName =
                 attackerPlayer.getName().getString();
 
+        // ФУНКЦИЯ TOTEM TRACKER:
+        // Сообщает, кто снёс тотем самому игроку.
         if (target == client.player) {
 
             MutableText message = pulsefx$prefix()
+                    .append(Text.literal("» ")
+                            .formatted(Formatting.DARK_GRAY))
                     .append(Text.literal("Вам снёс тотем ")
                             .formatted(Formatting.WHITE))
                     .append(Text.literal(attackerName)
@@ -115,9 +135,13 @@ public abstract class TotemTrackerMixin {
 
             client.inGameHud.getChatHud().addMessage(message);
 
+        // ФУНКЦИЯ TOTEM TRACKER:
+        // Сообщает игроку, чей тотем он снёс.
         } else if (attackerPlayer == client.player) {
 
             MutableText message = pulsefx$prefix()
+                    .append(Text.literal("» ")
+                            .formatted(Formatting.DARK_GRAY))
                     .append(Text.literal("Вы снесли тотем игроку ")
                             .formatted(Formatting.WHITE))
                     .append(Text.literal(targetName)
@@ -129,6 +153,8 @@ public abstract class TotemTrackerMixin {
         }
     }
 
+    // ФУНКЦИЯ TOTEM TRACKER:
+    // Проверяет, включена ли функция в FeatureManager.
     @Unique
     private boolean pulsefx$isEnabled() {
         return FeatureManager.find("Totem Tracker")
@@ -136,9 +162,11 @@ public abstract class TotemTrackerMixin {
                 .orElse(false);
     }
 
+    // ФУНКЦИЯ TOTEM TRACKER:
+    // Создаёт цветной префикс PulseFX для сообщений в чате.
     @Unique
     private MutableText pulsefx$prefix() {
-        return Text.literal("[PFX] ")
+        return Text.literal("PulseFX ")
                 .styled(style -> style.withColor(PulseColors.accent()));
     }
 }
