@@ -8,7 +8,6 @@ import dev.pulsefx.gui.PulseScreen;
 import dev.pulsefx.hud.PulseHud;
 import dev.pulsefx.render.VisualEffects;
 import dev.pulsefx.render.RenderWindows;
-import dev.pulsefx.render.DamageIndicator;
 import dev.pulsefx.friends.FriendsManager;
 import dev.pulsefx.mixin.AutoClickerInvoker;
 
@@ -55,9 +54,6 @@ public final class PulseFXClient implements ClientModInitializer {
 
         // ФУНКЦИЯ HUD WINDOWS: регистрация окон интерфейса.
         RenderWindows.register();
-
-        // ФУНКЦИЯ DAMAGE INDICATOR: регистрация отслеживания нанесённого урона.
-        DamageIndicator.register();
 
         // ФУНКЦИЯ FRIENDS: регистрация команд управления друзьями.
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
@@ -187,7 +183,6 @@ public final class PulseFXClient implements ClientModInitializer {
                 autoClickTicks = 0;
 
                 // ФУНКЦИЯ AUTO CLICKER: выполнение атаки.
-                // DamageIndicatorMixin также отслеживает эту атаку.
                 ((AutoClickerInvoker) client).pulsefx$invokeDoAttack();
             }
         });
