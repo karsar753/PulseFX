@@ -8,6 +8,7 @@ import dev.pulsefx.gui.PulseScreen;
 import dev.pulsefx.hud.PulseHud;
 import dev.pulsefx.render.VisualEffects;
 import dev.pulsefx.render.RenderWindows;
+import dev.pulsefx.render.DamageIndicator;
 import dev.pulsefx.friends.FriendsManager;
 import dev.pulsefx.mixin.AutoClickerInvoker;
 
@@ -45,11 +46,20 @@ public final class PulseFXClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
 
+        // ФУНКЦИЯ PULSEFX: регистрация функций и загрузка настроек.
         FeatureManager.registerDefaults();
         ConfigManager.load();
+
+        // ФУНКЦИЯ VISUAL EFFECTS: регистрация визуальных эффектов.
         VisualEffects.register();
+
+        // ФУНКЦИЯ HUD WINDOWS: регистрация окон интерфейса.
         RenderWindows.register();
 
+        // ФУНКЦИЯ DAMAGE INDICATOR: регистрация отслеживания нанесённого урона.
+        DamageIndicator.register();
+
+        // ФУНКЦИЯ FRIENDS: регистрация команд управления друзьями.
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
 
                 dispatcher.register(
@@ -108,6 +118,7 @@ public final class PulseFXClient implements ClientModInitializer {
                 )
         );
 
+        // ФУНКЦИЯ MENU: клавиша открытия меню PulseFX.
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.pulsefx.open_menu",
                 InputUtil.Type.KEYSYM,
@@ -115,6 +126,7 @@ public final class PulseFXClient implements ClientModInitializer {
                 CATEGORY
         ));
 
+        // ФУНКЦИЯ CLIENT TICK: обработка меню, биндов и Auto Clicker.
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
 
             while (menuKey.wasPressed()) {
@@ -125,6 +137,7 @@ public final class PulseFXClient implements ClientModInitializer {
                 }
             }
 
+            // ФУНКЦИЯ KEYBINDS: активация функций назначенными клавишами.
             if (client.getWindow() != null && client.currentScreen == null) {
 
                 for (var feature : FeatureManager.all()) {
@@ -147,6 +160,7 @@ public final class PulseFXClient implements ClientModInitializer {
                 heldBinds.clear();
             }
 
+            // ФУНКЦИЯ AUTO CLICKER: поиск и проверка состояния функции.
             Feature autoClicker = FeatureManager.find("Auto Clicker")
                     .orElse(null);
 
@@ -160,6 +174,7 @@ public final class PulseFXClient implements ClientModInitializer {
                 return;
             }
 
+            // ФУНКЦИЯ AUTO CLICKER: отсчёт интервала между атаками.
             autoClickTicks++;
 
             int interval = Math.max(
@@ -171,10 +186,13 @@ public final class PulseFXClient implements ClientModInitializer {
 
                 autoClickTicks = 0;
 
+                // ФУНКЦИЯ AUTO CLICKER: выполнение атаки.
+                // DamageIndicatorMixin также отслеживает эту атаку.
                 ((AutoClickerInvoker) client).pulsefx$invokeDoAttack();
             }
         });
 
+        // ФУНКЦИЯ HUD: регистрация основного HUD PulseFX.
         PulseHud.register();
     }
 }
