@@ -25,11 +25,14 @@ import java.util.Locale;
 // ФУНКЦИЯ RENDER WINDOWS: управление перемещаемыми и изменяемыми окнами HUD.
 public final class RenderWindows {
 
-    // ФУНКЦИЯ HUD WINDOWS: начальные координаты и размеры четырёх окон.
+    // ФУНКЦИЯ HUD WINDOWS: начальные координаты и размеры окон.
     private static final Panel TARGET = new Panel(215, 12, 150, 54);
     private static final Panel COOLDOWN = new Panel(215, 78, 190, 160);
     private static final Panel POTIONS = new Panel(215, 250, 190, 100);
     private static final Panel ARMOR = new Panel(215, 370, 82, 42);
+
+    // ФУНКЦИЯ DAMAGE INDICATOR: отдельное окно последнего нанесённого урона.
+    private static final Panel DAMAGE = new Panel(215, 430, 150, 54);
 
     private static final int CORNER_RADIUS = 16;
     private static final int RESIZE_SIZE = 12;
@@ -80,7 +83,8 @@ public final class RenderWindows {
         ) == GLFW.GLFW_PRESS;
 
         if (down && !mouseDown) {
-            Panel[] panels = {ARMOR, POTIONS, COOLDOWN, TARGET};
+            // ФУНКЦИЯ HUD WINDOWS: все окна, доступные для перемещения и изменения размера.
+            Panel[] panels = {DAMAGE, ARMOR, POTIONS, COOLDOWN, TARGET};
 
             for (Panel panel : panels) {
                 if (!enabled(panel)) continue;
@@ -189,13 +193,17 @@ public final class RenderWindows {
             case "itemCooldown" -> COOLDOWN;
             case "potionsList" -> POTIONS;
             case "armorDisplay" -> ARMOR;
+
+            // ФУНКЦИЯ DAMAGE INDICATOR: идентификатор окна для сохранения настроек.
+            case "damageIndicator" -> DAMAGE;
+
             default -> throw new IllegalArgumentException(
                     "Unknown panel: " + id
             );
         };
     }
 
-    // ФУНКЦИЯ HUD WINDOWS: проверка, включено ли соответствующее окно в FeatureManager.
+    // ФУНКЦИЯ HUD WINDOWS: проверка, включено ли соответствующее окно.
     private static boolean enabled(Panel p) {
         String name;
 
@@ -205,8 +213,10 @@ public final class RenderWindows {
             name = "Item Cooldown";
         } else if (p == POTIONS) {
             name = "Potions List";
-        } else {
+        } else if (p == ARMOR) {
             name = "Armor Display";
+        } else {
+            name = "Damage Indicator";
         }
 
         return FeatureManager.find(name)
@@ -228,12 +238,16 @@ public final class RenderWindows {
         if (enabled(COOLDOWN)) renderCooldown(ctx, mc);
         if (enabled(POTIONS)) renderPotions(mc, ctx);
         if (enabled(ARMOR)) renderArmor(mc, ctx);
+
+        // ФУНКЦИЯ DAMAGE INDICATOR: отрисовка отдельного окна последнего урона.
+        if (enabled(DAMAGE)) renderDamage(ctx, mc);
     }
 
     // ФУНКЦИЯ TARGET INFO: отображение имени цели и её здоровья.
     private static void renderTarget(DrawContext ctx, MinecraftClient mc) {
         String name = "Нет цели";
         String hp = "HP: —";
+
         if (mc.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                 && hit.getEntity() instanceof PlayerEntity player
                 && player.isAlive()) {
@@ -329,9 +343,10 @@ public final class RenderWindows {
                             seconds % 60
                     );
 
-            // Уровень эффекта: 0 = I, 1 = II и так далее.
+            // ФУНКЦИЯ POTIONS LIST: отображение уровня эффекта.
             int level = effect.getAmplifier() + 1;
             String levelText = "ур. " + level;
+
             lines.add(type.getName().getString() + " " + levelText + ": " + duration);
         }
 
@@ -339,6 +354,7 @@ public final class RenderWindows {
         drawPanel(ctx, mc, POTIONS, "Potions List", POTIONS.h);
 
         int y = POTIONS.y + 23;
+
         for (int i = 0; i < lines.size(); i++) {
             ctx.drawTextWithShadow(
                     mc.textRenderer,
@@ -352,6 +368,19 @@ public final class RenderWindows {
         }
     }
 
+    // ФУНКЦИЯ DAMAGE INDICATOR: отображение последнего нанесённого урона.
+    private static void renderDamage(DrawContext ctx, MinecraftClient mc) {
+        List<String> lines = DamageIndicator.hasDamage()
+                ? List.of(String.format(
+                        Locale.ROOT,
+                        "Урон: %.1f",
+                        DamageIndicator.getLastDamage()
+                ))
+                : List.of();
+
+        panel(ctx, mc, DAMAGE, "Damage Indicator", lines);
+    }
+    
     // ФУНКЦИЯ ARMOR DISPLAY: отображение экипированной брони и её прочности.
     private static void renderArmor(MinecraftClient mc, DrawContext ctx) {
         drawPanel(ctx, mc, ARMOR, "Armor Display", ARMOR.h);
@@ -387,15 +416,22 @@ public final class RenderWindows {
                     int filled = Math.round(slotSize * percent / 100.0f);
 
                     PulseDraw.roundedRect(ctx, x, itemY + 18, slotSize, 3, 1, 0xFF44444D);
+
                     if (filled > 0) {
                         int color = percent <= 25 ? 0xFFFF4444
                                 : percent <= 50 ? 0xFFFFB347 : 0xFF65D66E;
+
                         PulseDraw.roundedRect(ctx, x, itemY + 18, filled, 3, 1, color);
                     }
                 }
             } else {
-                ctx.drawTextWithShadow(mc.textRenderer, Text.literal("-"),
-                        x + 12, itemY + 9, 0xFF777780);
+                ctx.drawTextWithShadow(
+                        mc.textRenderer,
+                        Text.literal("-"),
+                        x + 12,
+                        itemY + 9,
+                        0xFF777780
+                );
             }
         }
     }
