@@ -1,3 +1,4 @@
+
 {
   "required": true,
   "package": "dev.pulsefx.mixin",
@@ -11,7 +12,8 @@
     "FulbrightMixin",
     "HitColorMixin",
     "TotemTrackerMixin",
-    "ItemPhysicsMixin"
+    "ItemPhysicsMixin",
+    "DamageIndicatorMixin"
   ],
   "injectors": {
     "defaultRequire": 1
