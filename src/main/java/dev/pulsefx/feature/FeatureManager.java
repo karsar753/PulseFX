@@ -35,10 +35,6 @@ public final class FeatureManager {
                 "Физика выброшенных предметов.",
                 "VISUALS");
 
-        add("Hit Sounds",
-                "Кастомные звуки при попадании.",
-                "VISUALS");
-
         add("HUD",
                 "Отображение ника, пинга, FPS, MSK, XYZ.",
                 "HUD");
