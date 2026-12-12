@@ -481,6 +481,7 @@ public final class PulseScreen extends Screen {
                     : f.name().equals("Jump Circle") && i == 2 ? 5
                     : f.name().equals("China Hat") && i == 2 ? 40
                     : f.name().equals("Target ESP") && i == 1 ? 5 : 10;
+                    : f.name().equals("Attack Particle") && i == 2 ? 100
 
             slider(ctx, px, py + offsets[i], labels[i], value, min, max, a);
         }
