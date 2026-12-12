@@ -14,22 +14,23 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+// ФУНКЦИЯ CONFIG MANAGER: управление конфигурацией PulseFX.
 public final class ConfigManager {
 
-    // ФУНКЦИЯ: путь к файлу настроек PulseFX.
+    // ФУНКЦИЯ CONFIG: путь к файлу настроек PulseFX.
     // Конфигурация сохраняется в config/pulsefx.json.
     private static final File FILE = FabricLoader.getInstance()
             .getConfigDir()
             .resolve("pulsefx.json")
             .toFile();
 
-    // ФУНКЦИЯ: текущая цветовая тема клиента.
+    // ФУНКЦИЯ CONFIG: текущая цветовая тема клиента.
     public static String theme = "Красно-чёрная";
 
-    // ФУНКЦИЯ: запрет создания экземпляров ConfigManager.
+    // ФУНКЦИЯ CONFIG: запрет создания экземпляров ConfigManager.
     private ConfigManager() {}
 
-    // ФУНКЦИЯ: сохранение всех настроек PulseFX в JSON.
+    // ФУНКЦИЯ CONFIG: сохранение всех настроек PulseFX в JSON.
     public static void save() {
         JsonObject root = new JsonObject();
 
@@ -40,15 +41,20 @@ public final class ConfigManager {
         root.addProperty("hudX", PulseHud.x());
         root.addProperty("hudY", PulseHud.y());
 
-        // ФУНКЦИЯ окон интерфейса: сохранение позиции и размера панелей.
+        // ФУНКЦИЯ HUD WINDOWS: сохранение позиции и размера окон.
+        // ФУНКЦИЯ DAMAGE INDICATOR: сохранение настроек окна урона.
         for (String id : new String[]{
-                "targetInfo", "itemCooldown", "potionsList", "armorDisplay"
+                "targetInfo",
+                "itemCooldown",
+                "potionsList",
+                "armorDisplay",
+                "damageIndicator"
         }) {
             addPanelPosition(root, id);
             addPanelSize(root, id);
         }
 
-        // ФУНКЦИЯ функций клиента: сохранение настроек каждой функции.
+        // ФУНКЦИЯ CLIENT FEATURES: сохранение настроек каждой функции.
         JsonObject features = new JsonObject();
 
         for (Feature feature : FeatureManager.all()) {
@@ -129,7 +135,7 @@ public final class ConfigManager {
         }
     }
 
-    // ФУНКЦИЯ окон интерфейса: сохранение координат панели.
+    // ФУНКЦИЯ HUD WINDOWS: сохранение координат окна.
     private static void addPanelPosition(JsonObject root, String id) {
         int[] position = RenderWindows.position(id);
 
@@ -137,7 +143,7 @@ public final class ConfigManager {
         root.addProperty(id + "Y", position[1]);
     }
 
-    // ФУНКЦИЯ окон интерфейса: сохранение ширины и высоты панели.
+    // ФУНКЦИЯ HUD WINDOWS: сохранение ширины и высоты окна.
     private static void addPanelSize(JsonObject root, String id) {
         int[] size = RenderWindows.size(id);
 
@@ -145,7 +151,7 @@ public final class ConfigManager {
         root.addProperty(id + "H", size[1]);
     }
 
-    // ФУНКЦИЯ окон интерфейса: загрузка размера панели.
+    // ФУНКЦИЯ HUD WINDOWS: загрузка размера окна.
     private static void loadPanelSize(JsonObject root, String id) {
         if (root.has(id + "W") && root.has(id + "H")) {
             RenderWindows.setSize(
@@ -156,7 +162,7 @@ public final class ConfigManager {
         }
     }
 
-    // ФУНКЦИЯ окон интерфейса: загрузка координат панели.
+    // ФУНКЦИЯ HUD WINDOWS: загрузка координат окна.
     private static void loadPanelPosition(JsonObject root, String id) {
         if (root.has(id + "X") && root.has(id + "Y")) {
             RenderWindows.setPosition(
@@ -167,7 +173,7 @@ public final class ConfigManager {
         }
     }
 
-    // ФУНКЦИЯ: загрузка настроек PulseFX из JSON.
+    // ФУНКЦИЯ CONFIG: загрузка настроек PulseFX из JSON.
     public static void load() {
         // Если файла конфигурации ещё нет, загрузка не требуется.
         if (!FILE.exists()) {
@@ -196,9 +202,14 @@ public final class ConfigManager {
                 );
             }
 
-            // ФУНКЦИЯ окон интерфейса: восстановление позиций и размеров.
+            // ФУНКЦИЯ HUD WINDOWS: восстановление позиций и размеров окон.
+            // ФУНКЦИЯ DAMAGE INDICATOR: восстановление положения окна урона.
             for (String id : new String[]{
-                    "targetInfo", "itemCooldown", "potionsList", "armorDisplay"
+                    "targetInfo",
+                    "itemCooldown",
+                    "potionsList",
+                    "armorDisplay",
+                    "damageIndicator"
             }) {
                 loadPanelPosition(root, id);
                 loadPanelSize(root, id);
@@ -207,7 +218,7 @@ public final class ConfigManager {
             // ФУНКЦИЯ FRIENDS: загрузка списка друзей.
             loadFriends(root);
 
-            // ФУНКЦИЯ функций клиента: загрузка их настроек.
+            // ФУНКЦИЯ CLIENT FEATURES: загрузка настроек функций.
             loadFeatures(root);
 
         } catch (Exception e) {
@@ -235,7 +246,7 @@ public final class ConfigManager {
         FriendsManager.replaceWith(names);
     }
 
-    // ФУНКЦИЯ функций клиента: восстановление настроек всех функций.
+    // ФУНКЦИЯ CLIENT FEATURES: восстановление настроек всех функций.
     private static void loadFeatures(JsonObject root) {
         if (!root.has("features")
                 || !root.get("features").isJsonObject()) {
