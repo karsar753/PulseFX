@@ -29,20 +29,31 @@ import java.util.Map;
 public abstract class KillTrackerMixin {
 
     // ФУНКЦИЯ KILL TRACKER:
+    // Максимальное время хранения информации об атакующем — 2 секунды.
+    @Unique
+    private static final long pulsefx$ATTACKER_TIMEOUT = 2_000L;
+
+    // ФУНКЦИЯ KILL TRACKER:
     // Данные последнего известного атакующего.
     @Unique
     private static final class pulsefx$AttackerInfo {
         private final int entityId;
         private final String playerName;
+        private final long timestamp;
 
-        private pulsefx$AttackerInfo(int entityId, String playerName) {
+        private pulsefx$AttackerInfo(
+                int entityId,
+                String playerName,
+                long timestamp
+        ) {
             this.entityId = entityId;
             this.playerName = playerName;
+            this.timestamp = timestamp;
         }
     }
 
     // ФУНКЦИЯ KILL TRACKER:
-    // Хранит ID и сохранённые ники атакующих для каждой цели.
+    // Хранит данные атакующих для каждой получившей урон цели.
     @Unique
     private final Map<Integer, pulsefx$AttackerInfo> pulsefx$lastAttackers =
             new HashMap<>();
@@ -55,6 +66,7 @@ public abstract class KillTrackerMixin {
             CallbackInfo ci
     ) {
         if (!pulsefx$isEnabled()) {
+            pulsefx$lastAttackers.clear();
             return;
         }
 
@@ -84,12 +96,13 @@ public abstract class KillTrackerMixin {
         }
 
         // ФУНКЦИЯ KILL TRACKER:
-        // Сохраняет ник атакующего сразу при получении пакета.
+        // Сохраняет ID, ник и время последней атаки.
         pulsefx$lastAttackers.put(
                 victimId,
                 new pulsefx$AttackerInfo(
                         attackerId,
-                        playerAttacker.getName().getString()
+                        playerAttacker.getName().getString(),
+                        System.currentTimeMillis()
                 )
         );
     }
@@ -101,6 +114,11 @@ public abstract class KillTrackerMixin {
             EntityStatusS2CPacket packet,
             CallbackInfo ci
     ) {
+        if (!pulsefx$isEnabled()) {
+            pulsefx$lastAttackers.clear();
+            return;
+        }
+
         if (packet.getStatus() != 3) {
             return;
         }
@@ -125,7 +143,7 @@ public abstract class KillTrackerMixin {
         }
 
         // ФУНКЦИЯ KILL TRACKER:
-        // Получает сохранённые данные атакующего.
+        // Получает и удаляет сохранённые данные атакующего.
         pulsefx$AttackerInfo attackerInfo =
                 pulsefx$lastAttackers.remove(victim.getId());
 
@@ -134,15 +152,19 @@ public abstract class KillTrackerMixin {
         }
 
         // ФУНКЦИЯ KILL TRACKER:
-        // Использует сохранённый ник, даже если атакующий исчез из мира.
+        // Не использует устаревшие данные об атакующем.
+        if (System.currentTimeMillis() - attackerInfo.timestamp
+                > pulsefx$ATTACKER_TIMEOUT) {
+            return;
+        }
+
         String killerName = attackerInfo.playerName;
+        String victimName = victim.getName().getString();
 
         // ФУНКЦИЯ KILL TRACKER:
         // Проверяет, был ли атакующим локальный игрок.
         boolean localPlayerKilled =
                 attackerInfo.entityId == client.player.getId();
-
-        String victimName = victim.getName().getString();
 
         // ФУНКЦИЯ KILL TRACKER:
         // Сообщение, если локальный игрок убил другого игрока.
