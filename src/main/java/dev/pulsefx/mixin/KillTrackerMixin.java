@@ -23,24 +23,44 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.HashMap;
 import java.util.Map;
 
-// ФУНКЦИЯ KILL TRACKER: отслеживание убийств игроков в радиусе 50 блоков.
+// ФУНКЦИЯ KILL TRACKER:
+// Отслеживание убийств игроков в радиусе 50 блоков.
 @Mixin(ClientPlayNetworkHandler.class)
 public abstract class KillTrackerMixin {
 
     // ФУНКЦИЯ KILL TRACKER:
-    // Хранит ID последних атакующих для каждого игрока.
+    // Данные последнего известного атакующего.
     @Unique
-    private final Map<Integer, Integer> pulsefx$lastAttackers =
+    private static final class pulsefx$AttackerInfo {
+        private final int entityId;
+        private final String playerName;
+
+        private pulsefx$AttackerInfo(int entityId, String playerName) {
+            this.entityId = entityId;
+            this.playerName = playerName;
+        }
+    }
+
+    // ФУНКЦИЯ KILL TRACKER:
+    // Хранит ID и сохранённые ники атакующих для каждой цели.
+    @Unique
+    private final Map<Integer, pulsefx$AttackerInfo> pulsefx$lastAttackers =
             new HashMap<>();
 
     // ФУНКЦИЯ KILL TRACKER:
-    // Запоминает атакующего по пакету получения урона.
+    // Запоминает атакующего и его ник при получении пакета урона.
     @Inject(method = "onEntityDamage", at = @At("HEAD"))
     private void pulsefx$trackDamage(
             EntityDamageS2CPacket packet,
             CallbackInfo ci
     ) {
         if (!pulsefx$isEnabled()) {
+            return;
+        }
+
+        MinecraftClient client = MinecraftClient.getInstance();
+
+        if (client.world == null) {
             return;
         }
 
@@ -53,9 +73,25 @@ public abstract class KillTrackerMixin {
             attackerId = packet.sourceDirectId();
         }
 
-        if (attackerId >= 0 && attackerId != victimId) {
-            pulsefx$lastAttackers.put(victimId, attackerId);
+        if (attackerId < 0 || attackerId == victimId) {
+            return;
         }
+
+        Entity attacker = client.world.getEntityById(attackerId);
+
+        if (!(attacker instanceof PlayerEntity playerAttacker)) {
+            return;
+        }
+
+        // ФУНКЦИЯ KILL TRACKER:
+        // Сохраняет ник атакующего сразу при получении пакета.
+        pulsefx$lastAttackers.put(
+                victimId,
+                new pulsefx$AttackerInfo(
+                        attackerId,
+                        playerAttacker.getName().getString()
+                )
+        );
     }
 
     // ФУНКЦИЯ KILL TRACKER:
@@ -65,7 +101,7 @@ public abstract class KillTrackerMixin {
             EntityStatusS2CPacket packet,
             CallbackInfo ci
     ) {
-        if (!pulsefx$isEnabled() || packet.getStatus() != 3) {
+        if (packet.getStatus() != 3) {
             return;
         }
 
@@ -82,33 +118,35 @@ public abstract class KillTrackerMixin {
         }
 
         // ФУНКЦИЯ KILL TRACKER:
-        // Проверяет расстояние от локального игрока до погибшего.
+        // Проверяет расстояние до погибшего игрока.
         if (client.player.squaredDistanceTo(victim) > 50.0 * 50.0) {
             pulsefx$lastAttackers.remove(victim.getId());
             return;
         }
 
         // ФУНКЦИЯ KILL TRACKER:
-        // Получает ID последнего известного атакующего.
-        Integer attackerId =
+        // Получает сохранённые данные атакующего.
+        pulsefx$AttackerInfo attackerInfo =
                 pulsefx$lastAttackers.remove(victim.getId());
 
-        if (attackerId == null) {
+        if (attackerInfo == null) {
             return;
         }
 
-        Entity attacker = client.world.getEntityById(attackerId);
+        // ФУНКЦИЯ KILL TRACKER:
+        // Использует сохранённый ник, даже если атакующий исчез из мира.
+        String killerName = attackerInfo.playerName;
 
-        if (!(attacker instanceof PlayerEntity killer)) {
-            return;
-        }
+        // ФУНКЦИЯ KILL TRACKER:
+        // Проверяет, был ли атакующим локальный игрок.
+        boolean localPlayerKilled =
+                attackerInfo.entityId == client.player.getId();
 
         String victimName = victim.getName().getString();
-        String killerName = killer.getName().getString();
 
         // ФУНКЦИЯ KILL TRACKER:
         // Сообщение, если локальный игрок убил другого игрока.
-        if (killer == client.player) {
+        if (localPlayerKilled) {
             MutableText message = pulsefx$prefix()
                     .append(Text.literal("» ")
                             .formatted(Formatting.DARK_GRAY))
