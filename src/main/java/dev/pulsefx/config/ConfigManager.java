@@ -1,3 +1,4 @@
+
 package dev.pulsefx.config;
 
 import com.google.gson.*;
@@ -15,23 +16,31 @@ import java.util.List;
 
 public final class ConfigManager {
 
+    // ФУНКЦИЯ: путь к файлу настроек PulseFX.
+    // Конфигурация сохраняется в config/pulsefx.json.
     private static final File FILE = FabricLoader.getInstance()
             .getConfigDir()
             .resolve("pulsefx.json")
             .toFile();
 
+    // ФУНКЦИЯ: текущая цветовая тема клиента.
     public static String theme = "Красно-чёрная";
 
+    // ФУНКЦИЯ: запрет создания экземпляров ConfigManager.
     private ConfigManager() {}
 
+    // ФУНКЦИЯ: сохранение всех настроек PulseFX в JSON.
     public static void save() {
         JsonObject root = new JsonObject();
 
+        // НАСТРОЙКА: сохранение выбранной темы.
         root.addProperty("theme", theme);
 
+        // ФУНКЦИЯ HUD: сохранение позиции HUD.
         root.addProperty("hudX", PulseHud.x());
         root.addProperty("hudY", PulseHud.y());
 
+        // ФУНКЦИЯ окон интерфейса: сохранение позиции и размера панелей.
         for (String id : new String[]{
                 "targetInfo", "itemCooldown", "potionsList", "armorDisplay"
         }) {
@@ -39,21 +48,26 @@ public final class ConfigManager {
             addPanelSize(root, id);
         }
 
+        // ФУНКЦИЯ функций клиента: сохранение настроек каждой функции.
         JsonObject features = new JsonObject();
 
         for (Feature feature : FeatureManager.all()) {
             JsonObject item = new JsonObject();
 
+            // ОБЩИЕ НАСТРОЙКИ: состояние и клавиша активации.
             item.addProperty("enabled", feature.enabled());
             item.addProperty("keyCode", feature.keyCode());
 
+            // НАСТРОЙКИ ВИЗУАЛА: размер, скорость, количество и толщина.
             item.addProperty("size", feature.size());
             item.addProperty("speed", feature.speed());
             item.addProperty("amount", feature.amount());
             item.addProperty("thickness", feature.thickness());
 
+            // НАСТРОЙКА ОКОН: масштаб интерфейсных окон.
             item.addProperty("windowScale", feature.windowScale());
 
+            // ФУНКЦИЯ VIEW MODEL: сохранение настроек обеих рук.
             for (boolean left : new boolean[]{true, false}) {
                 String side = left ? "Left" : "Right";
 
@@ -69,25 +83,24 @@ public final class ConfigManager {
                         feature.viewModelRotation(left));
             }
 
+            // ОБЩИЕ НАСТРОЙКИ ФУНКЦИЙ: режим и интервал.
             item.addProperty("mode", feature.mode());
             item.addProperty("intervalTicks", feature.intervalTicks());
 
+            // ФУНКЦИЯ HUD: сохранение переключателей отображения информации.
             item.addProperty("showFps", feature.showFps());
             item.addProperty("showPing", feature.showPing());
             item.addProperty("showName", feature.showName());
             item.addProperty("showMsk", feature.showMsk());
             item.addProperty("showXyz", feature.showXyz());
 
-            if (feature.name().equals("Hit Sounds")) {
-                item.addProperty("hitSound", feature.hitSound());
-                item.addProperty("hitSoundVolume", feature.hitSoundVolume());
-            }
-
+            // Добавление настроек функции в общий JSON.
             features.add(feature.name(), item);
         }
 
         root.add("features", features);
 
+        // ФУНКЦИЯ FRIENDS: сохранение списка друзей.
         JsonArray friends = new JsonArray();
 
         for (String friend : FriendsManager.all()) {
@@ -96,8 +109,10 @@ public final class ConfigManager {
 
         root.add("friends", friends);
 
+        // СОХРАНЕНИЕ: создание папки конфигурации при необходимости.
         FILE.getParentFile().mkdirs();
 
+        // СОХРАНЕНИЕ: запись JSON в файл в кодировке UTF-8.
         try (Writer writer = new OutputStreamWriter(
                 new FileOutputStream(FILE),
                 StandardCharsets.UTF_8
@@ -114,6 +129,7 @@ public final class ConfigManager {
         }
     }
 
+    // ФУНКЦИЯ окон интерфейса: сохранение координат панели.
     private static void addPanelPosition(JsonObject root, String id) {
         int[] position = RenderWindows.position(id);
 
@@ -121,6 +137,7 @@ public final class ConfigManager {
         root.addProperty(id + "Y", position[1]);
     }
 
+    // ФУНКЦИЯ окон интерфейса: сохранение ширины и высоты панели.
     private static void addPanelSize(JsonObject root, String id) {
         int[] size = RenderWindows.size(id);
 
@@ -128,6 +145,7 @@ public final class ConfigManager {
         root.addProperty(id + "H", size[1]);
     }
 
+    // ФУНКЦИЯ окон интерфейса: загрузка размера панели.
     private static void loadPanelSize(JsonObject root, String id) {
         if (root.has(id + "W") && root.has(id + "H")) {
             RenderWindows.setSize(
@@ -138,6 +156,7 @@ public final class ConfigManager {
         }
     }
 
+    // ФУНКЦИЯ окон интерфейса: загрузка координат панели.
     private static void loadPanelPosition(JsonObject root, String id) {
         if (root.has(id + "X") && root.has(id + "Y")) {
             RenderWindows.setPosition(
@@ -148,11 +167,14 @@ public final class ConfigManager {
         }
     }
 
+    // ФУНКЦИЯ: загрузка настроек PulseFX из JSON.
     public static void load() {
+        // Если файла конфигурации ещё нет, загрузка не требуется.
         if (!FILE.exists()) {
             return;
         }
 
+        // ЗАГРУЗКА: чтение JSON в кодировке UTF-8.
         try (Reader reader = new InputStreamReader(
                 new FileInputStream(FILE),
                 StandardCharsets.UTF_8
@@ -161,10 +183,12 @@ public final class ConfigManager {
                     .parseReader(reader)
                     .getAsJsonObject();
 
+            // НАСТРОЙКА: загрузка цветовой темы.
             if (root.has("theme")) {
                 theme = root.get("theme").getAsString();
             }
 
+            // ФУНКЦИЯ HUD: восстановление позиции HUD.
             if (root.has("hudX") && root.has("hudY")) {
                 PulseHud.setPosition(
                         root.get("hudX").getAsInt(),
@@ -172,6 +196,7 @@ public final class ConfigManager {
                 );
             }
 
+            // ФУНКЦИЯ окон интерфейса: восстановление позиций и размеров.
             for (String id : new String[]{
                     "targetInfo", "itemCooldown", "potionsList", "armorDisplay"
             }) {
@@ -179,7 +204,10 @@ public final class ConfigManager {
                 loadPanelSize(root, id);
             }
 
+            // ФУНКЦИЯ FRIENDS: загрузка списка друзей.
             loadFriends(root);
+
+            // ФУНКЦИЯ функций клиента: загрузка их настроек.
             loadFeatures(root);
 
         } catch (Exception e) {
@@ -189,6 +217,7 @@ public final class ConfigManager {
         }
     }
 
+    // ФУНКЦИЯ FRIENDS: восстановление списка друзей из JSON.
     private static void loadFriends(JsonObject root) {
         if (!root.has("friends")
                 || !root.get("friends").isJsonArray()) {
@@ -206,6 +235,7 @@ public final class ConfigManager {
         FriendsManager.replaceWith(names);
     }
 
+    // ФУНКЦИЯ функций клиента: восстановление настроек всех функций.
     private static void loadFeatures(JsonObject root) {
         if (!root.has("features")
                 || !root.get("features").isJsonObject()) {
@@ -222,6 +252,7 @@ public final class ConfigManager {
 
             JsonObject item = features.getAsJsonObject(feature.name());
 
+            // ОБЩИЕ НАСТРОЙКИ: состояние функции и клавиша активации.
             if (item.has("enabled")) {
                 feature.setEnabled(item.get("enabled").getAsBoolean());
             }
@@ -230,6 +261,8 @@ public final class ConfigManager {
                 feature.setKeyCode(item.get("keyCode").getAsInt());
             }
 
+            // НАСТРОЙКИ ВИЗУАЛА: восстановление размера, скорости,
+            // количества и толщины.
             if (item.has("size")) {
                 feature.setSize(item.get("size").getAsDouble());
             }
@@ -246,12 +279,14 @@ public final class ConfigManager {
                 feature.setThickness(item.get("thickness").getAsDouble());
             }
 
+            // НАСТРОЙКА ОКОН: восстановление масштаба.
             if (item.has("windowScale")) {
                 feature.setWindowScale(
                         item.get("windowScale").getAsDouble()
                 );
             }
 
+            // ФУНКЦИЯ VIEW MODEL: восстановление параметров обеих рук.
             for (boolean left : new boolean[]{true, false}) {
                 String side = left ? "Left" : "Right";
                 String prefix = "viewModel" + side;
@@ -282,7 +317,7 @@ public final class ConfigManager {
                 }
             }
 
-            // Миграция старых настроек View Model.
+            // ФУНКЦИЯ VIEW MODEL: перенос настроек из старого формата.
             if (item.has("viewModelScale")) {
                 feature.setViewModelScale(false,
                         item.get("viewModelScale").getAsDouble());
@@ -303,16 +338,19 @@ public final class ConfigManager {
                         item.get("viewModelZ").getAsDouble());
             }
 
+            // ОБЩИЕ НАСТРОЙКИ ФУНКЦИЙ: восстановление режима.
             if (item.has("mode")) {
                 feature.setMode(item.get("mode").getAsString());
             }
 
+            // ОБЩИЕ НАСТРОЙКИ ФУНКЦИЙ: восстановление интервала.
             if (item.has("intervalTicks")) {
                 feature.setIntervalTicks(
                         item.get("intervalTicks").getAsInt()
                 );
             }
 
+            // ФУНКЦИЯ HUD: восстановление переключателей отображения.
             if (item.has("showFps")) {
                 feature.setShowFps(item.get("showFps").getAsBoolean());
             }
@@ -331,20 +369,6 @@ public final class ConfigManager {
 
             if (item.has("showXyz")) {
                 feature.setShowXyz(item.get("showXyz").getAsBoolean());
-            }
-
-            if (feature.name().equals("Hit Sounds")) {
-                if (item.has("hitSound")) {
-                    feature.setHitSound(
-                            item.get("hitSound").getAsString()
-                    );
-                }
-
-                if (item.has("hitSoundVolume")) {
-                    feature.setHitSoundVolume(
-                            item.get("hitSoundVolume").getAsDouble()
-                    );
-                }
             }
         }
     }
