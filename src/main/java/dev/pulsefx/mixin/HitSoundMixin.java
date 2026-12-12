@@ -32,10 +32,6 @@ public abstract class HitSoundMixin {
             return;
         }
 
-        if (damageSource.getAttacker() != client.player) {
-            return;
-        }
-
         LivingEntity target = (LivingEntity) (Object) this;
 
         Feature feature = FeatureManager.find("Hit Sounds")
