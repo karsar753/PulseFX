@@ -1,4 +1,3 @@
-
 package dev.pulsefx.gui;
 
 import dev.pulsefx.config.ConfigManager;
@@ -59,7 +58,8 @@ public final class PulseScreen extends Screen {
         List<Feature> list = new ArrayList<>();
 
         java.util.Set<String> hidden = java.util.Set.of(
-                "aspect ratio", "2 gps", "free lock", "fullbright"
+                "aspect ratio", "2 gps", "free lock", "fullbright",
+                "damage indicator"
         );
         java.util.Set<String> added = new java.util.HashSet<>();
 
@@ -399,7 +399,7 @@ public final class PulseScreen extends Screen {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
             case "Auto Clicker" -> new String[]{"Интервал (тики)"};
-            
+
             case "View Model" -> new String[]{
                     "Левая рука — масштаб",
                     "Левая рука — X",
