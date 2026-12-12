@@ -75,6 +75,9 @@ public final class FeatureManager {
         // ФУНКЦИЯ Totem Tracker: уведомления о тотемах.
         add("Totem Tracker", "Уведомления о срабатывании тотема у игроков.", "RENDER");
 
+        // ФУНКЦИЯ KILL TRACKER: отслеживание убийств игроков.
+        add("Kill Tracker", "Отслеживает убийства игроков в радиусе 50 блоков.", "RENDER");
+
         // ФУНКЦИЯ Auto Clicker: автоматическая атака.
         add("Auto Clicker", "Автоматическая атака.", "RENDER");
 
