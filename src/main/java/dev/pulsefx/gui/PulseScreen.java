@@ -469,8 +469,8 @@ public final class PulseScreen extends Screen {
                     || f.name().equals("China Hat")) ? 1 : 0.1)
                     : f.name().equals("World Particle") && i == 2 ? 25
                     : f.name().equals("Jump Circle") && i == 2 ? 2
-                    : f.name().equals("China Hat") && i == 2 ? 10 : 1;
                     : f.name().equals("Attack Particle") && i == 2 ? 10
+                    : f.name().equals("China Hat") && i == 2 ? 10 : 1;
 
             // НАСТРОЙКИ ПОЛЗУНКОВ: максимальные значения параметров.
             double max = f.name().equals("View Model")
@@ -481,8 +481,8 @@ public final class PulseScreen extends Screen {
                     : f.name().equals("World Particle") && i == 2 ? 250
                     : f.name().equals("Jump Circle") && i == 2 ? 5
                     : f.name().equals("China Hat") && i == 2 ? 40
-                    : f.name().equals("Target ESP") && i == 1 ? 5 : 10;
                     : f.name().equals("Attack Particle") && i == 2 ? 100
+                    : f.name().equals("Target ESP") && i == 1 ? 5 : 10;
 
             slider(ctx, px, py + offsets[i], labels[i], value, min, max, a);
         }
