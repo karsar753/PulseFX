@@ -6,6 +6,9 @@
   "description": "Visual client-side effects for Minecraft",
   "environment": "client",
   "entrypoints": {
+    "main": [
+      "dev.pulsefx.PulseFX"
+    ],
     "client": [
       "dev.pulsefx.PulseFXClient"
     ]
