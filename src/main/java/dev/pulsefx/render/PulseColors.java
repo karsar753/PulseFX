@@ -1,16 +1,27 @@
+
 package dev.pulsefx.render;
 
 import dev.pulsefx.feature.FeatureManager;
 
-/** Shared nine-color palette used by the menu and HUD. */
+// ФУНКЦИЯ CLIENT COLOR:
+// Общая палитра из 17 цветов для меню, HUD и других элементов PulseFX.
 public final class PulseColors {
+
+    // Запрещает создание экземпляров класса.
     private PulseColors() {}
 
+    // ФУНКЦИЯ CLIENT COLOR:
+    // Получает выбранный цвет из FeatureManager и возвращает его ARGB-код.
     public static int accent() {
+
+        // Получает название выбранного цвета.
+        // Если настройка отсутствует, используется красный.
         String mode = FeatureManager.find("Client Color")
                 .map(f -> f.mode().toLowerCase(java.util.Locale.ROOT))
                 .orElse("red");
 
+        // ФУНКЦИЯ CLIENT COLOR:
+        // Сопоставляет название цвета с его ARGB-значением.
         return switch (mode) {
             case "blue" -> 0xFF4A83FF;
             case "yellow" -> 0xFFFFD83D;
@@ -29,7 +40,9 @@ public final class PulseColors {
             case "purple" -> 0xFF9B59FF;
             case "crystal" -> 0xFFBDEFFF;
             case "neon" -> 0xFF39FF14;
+
+            // Стандартный красный цвет.
             default -> 0xFFE53945;
         };
     }
-        }
+}
