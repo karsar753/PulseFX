@@ -12,6 +12,7 @@
     "FulbrightMixin",
     "HitColorMixin",
     "TotemTrackerMixin",
+    "KillTrackerMixin",
     "ItemPhysicsMixin",
     "DamageIndicatorMixin"
   ],
