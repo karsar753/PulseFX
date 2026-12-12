@@ -22,22 +22,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-// ФУНКЦИЯ RENDER WINDOWS: управление перемещаемыми и изменяемыми окнами HUD.
 public final class RenderWindows {
 
-    // ФУНКЦИЯ HUD WINDOWS: начальные координаты и размеры окон.
     private static final Panel TARGET = new Panel(215, 12, 150, 54);
     private static final Panel COOLDOWN = new Panel(215, 78, 190, 160);
     private static final Panel POTIONS = new Panel(215, 250, 190, 100);
     private static final Panel ARMOR = new Panel(215, 370, 82, 42);
 
-    // ФУНКЦИЯ DAMAGE INDICATOR: отдельное окно последнего нанесённого урона.
-    private static final Panel DAMAGE = new Panel(215, 430, 150, 54);
-
     private static final int CORNER_RADIUS = 16;
     private static final int RESIZE_SIZE = 12;
 
-    // ФУНКЦИЯ HUD WINDOWS: состояние перетаскивания и изменения размера.
     private static boolean mouseDown;
     private static Panel dragging;
     private static Panel resizing;
@@ -47,13 +41,11 @@ public final class RenderWindows {
 
     private RenderWindows() {}
 
-    // ФУНКЦИЯ HUD WINDOWS: регистрация обновления окон и их отрисовки.
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(RenderWindows::tick);
         HudRenderCallback.EVENT.register((ctx, tickCounter) -> render(ctx));
     }
 
-    // ФУНКЦИЯ HUD WINDOWS: обработка мыши при открытом игровом чате.
     private static void tick(MinecraftClient mc) {
         if (mc.getWindow() == null
                 || !(mc.currentScreen instanceof ChatScreen)) {
@@ -83,8 +75,7 @@ public final class RenderWindows {
         ) == GLFW.GLFW_PRESS;
 
         if (down && !mouseDown) {
-            // ФУНКЦИЯ HUD WINDOWS: все окна, доступные для перемещения и изменения размера.
-            Panel[] panels = {DAMAGE, ARMOR, POTIONS, COOLDOWN, TARGET};
+            Panel[] panels = {ARMOR, POTIONS, COOLDOWN, TARGET};
 
             for (Panel panel : panels) {
                 if (!enabled(panel)) continue;
@@ -108,7 +99,6 @@ public final class RenderWindows {
             }
         }
 
-        // ФУНКЦИЯ HUD WINDOWS: перемещение выбранного окна мышью.
         if (down && dragging != null) {
             dragging.x = clamp(
                     (int) (x - offsetX),
@@ -123,7 +113,6 @@ public final class RenderWindows {
             );
         }
 
-        // ФУНКЦИЯ HUD WINDOWS: изменение ширины и высоты окна мышью.
         if (down && resizing != null) {
             resizing.w = clamp(
                     (int) (x - resizing.x + offsetX),
@@ -150,7 +139,6 @@ public final class RenderWindows {
         mouseDown = down;
     }
 
-    // ФУНКЦИЯ HUD WINDOWS: проверка нажатия на угол изменения размера.
     private static boolean insideResizeHandle(
             Panel p, double x, double y, int height
     ) {
@@ -160,33 +148,28 @@ public final class RenderWindows {
                 && y <= p.y + height;
     }
 
-    // ФУНКЦИЯ CONFIG: получение координат окна по его идентификатору.
     public static int[] position(String id) {
         Panel p = panel(id);
         return new int[]{p.x, p.y};
     }
 
-    // ФУНКЦИЯ CONFIG: получение размеров окна по его идентификатору.
     public static int[] size(String id) {
         Panel p = panel(id);
         return new int[]{p.w, p.h};
     }
 
-    // ФУНКЦИЯ CONFIG: установка размеров окна.
     public static void setSize(String id, int width, int height) {
         Panel p = panel(id);
         p.w = clamp(width, 82, 600);
         p.h = clamp(height, 42, 500);
     }
 
-    // ФУНКЦИЯ CONFIG: установка координат окна.
     public static void setPosition(String id, int x, int y) {
         Panel p = panel(id);
         p.x = Math.max(0, x);
         p.y = Math.max(0, y);
     }
 
-    // ФУНКЦИЯ CONFIG: поиск окна по его строковому идентификатору.
     private static Panel panel(String id) {
         return switch (id) {
             case "targetInfo" -> TARGET;
@@ -194,16 +177,12 @@ public final class RenderWindows {
             case "potionsList" -> POTIONS;
             case "armorDisplay" -> ARMOR;
 
-            // ФУНКЦИЯ DAMAGE INDICATOR: идентификатор окна для сохранения настроек.
-            case "damageIndicator" -> DAMAGE;
-
             default -> throw new IllegalArgumentException(
                     "Unknown panel: " + id
             );
         };
     }
 
-    // ФУНКЦИЯ HUD WINDOWS: проверка, включено ли соответствующее окно.
     private static boolean enabled(Panel p) {
         String name;
 
@@ -216,7 +195,7 @@ public final class RenderWindows {
         } else if (p == ARMOR) {
             name = "Armor Display";
         } else {
-            name = "Damage Indicator";
+            return false;
         }
 
         return FeatureManager.find(name)
@@ -228,7 +207,6 @@ public final class RenderWindows {
         return p.h;
     }
 
-    // ФУНКЦИЯ HUD WINDOWS: отрисовка всех включённых окон.
     private static void render(DrawContext ctx) {
         MinecraftClient mc = MinecraftClient.getInstance();
 
@@ -238,12 +216,8 @@ public final class RenderWindows {
         if (enabled(COOLDOWN)) renderCooldown(ctx, mc);
         if (enabled(POTIONS)) renderPotions(mc, ctx);
         if (enabled(ARMOR)) renderArmor(mc, ctx);
-
-        // ФУНКЦИЯ DAMAGE INDICATOR: отрисовка отдельного окна последнего урона.
-        if (enabled(DAMAGE)) renderDamage(ctx, mc);
     }
 
-    // ФУНКЦИЯ TARGET INFO: отображение имени цели и её здоровья.
     private static void renderTarget(DrawContext ctx, MinecraftClient mc) {
         String name = "Нет цели";
         String hp = "HP: —";
@@ -264,7 +238,6 @@ public final class RenderWindows {
         panel(ctx, mc, TARGET, "Target Info", List.of(name, hp));
     }
 
-    // ФУНКЦИЯ ITEM COOLDOWN: отображение оставшегося времени перезарядки предметов.
     private static void renderCooldown(DrawContext ctx, MinecraftClient mc) {
         List<String> lines = new ArrayList<>();
         addInventoryCooldowns(lines, mc);
@@ -277,7 +250,6 @@ public final class RenderWindows {
         panel(ctx, mc, COOLDOWN, "Item Cooldown", lines);
     }
 
-    // ФУНКЦИЯ ITEM COOLDOWN: список предметов, для которых отслеживается перезарядка.
     private static void addInventoryCooldowns(
             List<String> lines,
             MinecraftClient mc
@@ -319,7 +291,6 @@ public final class RenderWindows {
         }
     }
 
-    // ФУНКЦИЯ POTIONS LIST: отображение активных эффектов зелий и их длительности.
     private static void renderPotions(MinecraftClient mc, DrawContext ctx) {
         List<String> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
@@ -343,7 +314,6 @@ public final class RenderWindows {
                             seconds % 60
                     );
 
-            // ФУНКЦИЯ POTIONS LIST: отображение уровня эффекта.
             int level = effect.getAmplifier() + 1;
             String levelText = "ур. " + level;
 
@@ -368,20 +338,6 @@ public final class RenderWindows {
         }
     }
 
-    // ФУНКЦИЯ DAMAGE INDICATOR: отображение последнего нанесённого урона.
-    private static void renderDamage(DrawContext ctx, MinecraftClient mc) {
-        List<String> lines = DamageIndicator.hasDamage()
-                ? List.of(String.format(
-                        Locale.ROOT,
-                        "Урон: %.1f",
-                        DamageIndicator.getLastDamage()
-                ))
-                : List.of();
-
-        panel(ctx, mc, DAMAGE, "Damage Indicator", lines);
-    }
-    
-    // ФУНКЦИЯ ARMOR DISPLAY: отображение экипированной брони и её прочности.
     private static void renderArmor(MinecraftClient mc, DrawContext ctx) {
         drawPanel(ctx, mc, ARMOR, "Armor Display", ARMOR.h);
 
@@ -436,7 +392,6 @@ public final class RenderWindows {
         }
     }
 
-    // ФУНКЦИЯ HUD WINDOWS: общий метод отрисовки окна с заголовком и текстовыми строками.
     private static void panel(
             DrawContext ctx,
             MinecraftClient mc,
@@ -463,7 +418,6 @@ public final class RenderWindows {
         }
     }
 
-    // ФУНКЦИЯ HUD WINDOWS: отрисовка фона, заголовка и декоративных элементов окна.
     private static void drawPanel(
             DrawContext ctx,
             MinecraftClient mc,
@@ -522,12 +476,10 @@ public final class RenderWindows {
         );
     }
 
-    // ФУНКЦИЯ HUD WINDOWS: ограничение значения заданными минимумом и максимумом.
     private static int clamp(int value, int min, int max) {
         return Math.max(min, Math.min(value, max));
     }
 
-    // ФУНКЦИЯ HUD WINDOWS: хранение координат и размеров отдельного окна.
     private static final class Panel {
         int x;
         int y;
