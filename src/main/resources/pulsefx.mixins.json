@@ -13,8 +13,7 @@
     "HitColorMixin",
     "TotemTrackerMixin",
     "KillTrackerMixin",
-    "ItemPhysicsMixin",
-    "DamageIndicatorMixin"
+    "ItemPhysicsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
