@@ -13,7 +13,14 @@
     "HitColorMixin",
     "TotemTrackerMixin",
     "KillTrackerMixin",
-    "ItemPhysicsMixin"
+    "ItemPhysicsMixin",
+    "ParticleOptimizerMixin",
+    "EntityOptimizerMixin",
+    "WeatherOptimizerMixin",
+    "AnimationOptimizerMixin",
+    "SmartOptimizerMixin",
+    "ChunkOptimizerMixin",
+    "FPSOptimizerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
