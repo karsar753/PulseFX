@@ -317,7 +317,9 @@ public final class PulseScreen extends Screen {
         return !java.util.Set.of(
                 "No Fire", "Fulbright", "Target Info", "Item Cooldown", "Potions List",
                 "Armor Display", "Hit Color", "Totem Tracker", "Kill Tracker", "Fast EXP", "Zoom",
-                "Item Physics"
+                "Item Physics",
+                "Particle Optimizer", "Entity Optimizer", "Weather Optimizer",
+                "Animation Optimizer", "Smart Optimizer", "Chunk Optimizer", "FPS Optimizer"
         ).contains(f.name());
     }
 
@@ -387,8 +389,10 @@ public final class PulseScreen extends Screen {
                     54, 84, 114, 144, 174,
                     204, 234, 264, 294, 324
             };
-            case "No Fire", "Target Info", "Item Cooldown", "Potions List",
-                    "Armor Display", "Hit Color", "Totem Tracker", "Kill Tracker", "Fast EXP", "Zoom"
+            case "No Fire", "Fulbright", "Target Info", "Item Cooldown", "Potions List",
+                    "Armor Display", "Hit Color", "Totem Tracker", "Kill Tracker", "Fast EXP", "Zoom",
+                    "Particle Optimizer", "Entity Optimizer", "Weather Optimizer",
+                    "Animation Optimizer", "Smart Optimizer", "Chunk Optimizer", "FPS Optimizer"
                     -> new int[0];
             default -> new int[]{78, 125, 172};
         };
@@ -419,6 +423,7 @@ public final class PulseScreen extends Screen {
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
     }
+    
     
     // НАСТРОЙКИ ФУНКЦИЙ: отрисовка панели режимов и ползунков.
     private void drawSettings(DrawContext ctx, int px, int py,
