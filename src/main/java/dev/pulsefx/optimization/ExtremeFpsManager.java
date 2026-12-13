@@ -6,7 +6,6 @@ import dev.pulsefx.feature.FeatureManager;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GraphicsMode;
-import net.minecraft.client.option.ParticlesMode;
 
 public final class ExtremeFpsManager {
 
@@ -15,19 +14,17 @@ public final class ExtremeFpsManager {
     private static Integer oldViewDistance;
     private static Integer oldSimulationDistance;
     private static Double oldEntityDistance;
-
     private static Boolean oldEntityShadows;
     private static Boolean oldAmbientOcclusion;
-
     private static CloudRenderMode oldCloudMode;
     private static GraphicsMode oldGraphicsMode;
-    private static ParticlesMode oldParticlesMode;
 
     private ExtremeFpsManager() {
     }
 
     /**
-     * Проверяет состояние Extreme FPS.
+     * Проверяет состояние Extreme FPS и применяет
+     * или восстанавливает настройки графики.
      */
     public static void update(MinecraftClient client) {
         if (client == null || client.options == null) {
@@ -46,12 +43,12 @@ public final class ExtremeFpsManager {
     }
 
     /**
-     * Сохраняет настройки и применяет профиль Extreme FPS.
+     * Сохраняет текущие настройки и применяет
+     * облегчённый профиль.
      */
     private static void apply(MinecraftClient client) {
         var options = client.options;
 
-        // Сохраняем исходные настройки.
         oldViewDistance =
                 options.getViewDistance().getValue();
 
@@ -73,16 +70,13 @@ public final class ExtremeFpsManager {
         oldGraphicsMode =
                 options.getGraphicsMode().getValue();
 
-        oldParticlesMode =
-                options.getParticles().getValue();
-
-        // Уменьшаем дальность прорисовки.
+        // Уменьшаем количество загружаемых чанков.
         options.getViewDistance().setValue(6);
 
         // Уменьшаем дальность симуляции.
         options.getSimulationDistance().setValue(4);
 
-        // Уменьшаем дальность отображения сущностей.
+        // Снижаем дальность отображения сущностей.
         options.getEntityDistanceScaling().setValue(0.5);
 
         // Отключаем тени сущностей.
@@ -96,21 +90,17 @@ public final class ExtremeFpsManager {
                 CloudRenderMode.OFF
         );
 
-        // Включаем быструю графику.
+        // Используем быструю графику.
         options.getGraphicsMode().setValue(
                 GraphicsMode.FAST
-        );
-
-        // Уменьшаем количество частиц.
-        options.getParticles().setValue(
-                ParticlesMode.MINIMAL
         );
 
         applied = true;
     }
 
     /**
-     * Восстанавливает настройки до включения Extreme FPS.
+     * Возвращает настройки, которые были
+     * установлены до включения Extreme FPS.
      */
     private static void restore(MinecraftClient client) {
         if (!applied || oldViewDistance == null) {
@@ -147,22 +137,14 @@ public final class ExtremeFpsManager {
                 oldGraphicsMode
         );
 
-        options.getParticles().setValue(
-                oldParticlesMode
-        );
-
-        // Сбрасываем сохранённые значения.
         applied = false;
 
         oldViewDistance = null;
         oldSimulationDistance = null;
         oldEntityDistance = null;
-
         oldEntityShadows = null;
         oldAmbientOcclusion = null;
-
         oldCloudMode = null;
         oldGraphicsMode = null;
-        oldParticlesMode = null;
     }
 }
