@@ -319,7 +319,8 @@ public final class PulseScreen extends Screen {
                 "Armor Display", "Hit Color", "Totem Tracker", "Kill Tracker", "Fast EXP", "Zoom",
                 "Item Physics",
                 "Particle Optimizer", "Entity Optimizer", "Weather Optimizer",
-                "Animation Optimizer", "Smart Optimizer", "Chunk Optimizer", "FPS Optimizer"
+                "Animation Optimizer", "Smart Optimizer", "Chunk Optimizer",
+                "FPS Optimizer", "Extreme FPS"
         ).contains(f.name());
     }
 
@@ -392,18 +393,18 @@ public final class PulseScreen extends Screen {
             case "No Fire", "Fulbright", "Target Info", "Item Cooldown", "Potions List",
                     "Armor Display", "Hit Color", "Totem Tracker", "Kill Tracker", "Fast EXP", "Zoom",
                     "Particle Optimizer", "Entity Optimizer", "Weather Optimizer",
-                    "Animation Optimizer", "Smart Optimizer", "Chunk Optimizer", "FPS Optimizer"
+                    "Animation Optimizer", "Smart Optimizer", "Chunk Optimizer",
+                    "FPS Optimizer", "Extreme FPS"
                     -> new int[0];
             default -> new int[]{78, 125, 172};
         };
     }
-
+    
     // НАСТРОЙКИ ФУНКЦИЙ: подписи параметров каждой функции.
     private String[] settingLabels(Feature f) {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
             case "Auto Clicker", "Right Clicker" -> new String[]{"Интервал (тики)"};
-            
             case "View Model" -> new String[]{
                     "Левая рука — масштаб",
                     "Левая рука — X",
