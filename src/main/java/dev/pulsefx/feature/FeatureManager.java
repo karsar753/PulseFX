@@ -33,7 +33,6 @@ public final class FeatureManager {
         add("Potions List", "Активные эффекты игрока.", "RENDER");
         add("Armor Display", "Отдельное окно брони.", "RENDER");
 
-        // View Model оставлена без изменений.
         add("View Model", "Настройка положения рук.", "RENDER");
 
         add("Fast EXP", "Ускоренное использование пузырьков опыта.", "RENDER");
@@ -42,11 +41,7 @@ public final class FeatureManager {
         add("Kill Tracker", "Отслеживает убийства игроков.", "RENDER");
         add("Auto Clicker", "Автоматическая атака.", "RENDER");
 
-        // ==========================================
         // OPTIMIZATION
-        // Оптимизация производительности клиента.
-        // Все функции работают как переключатели.
-        // ==========================================
 
         add("Particle Optimizer",
                 "Оптимизирует отображение частиц.",
