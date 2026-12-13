@@ -22,7 +22,6 @@ public final class FeatureManager {
         add("HUD", "Отображение ника, пинга, FPS, MSK, XYZ.", "HUD");
 
         add("No Fire", "Убирает огонь с экрана.", "RENDER");
-        add("Fulbright", "Максимальная яркость мира.", "RENDER");
 
         add("Client Color", "Цветовая тема PulseFX.", "VISUALS");
         add("Jump Circle", "Круг при приземлении.", "VISUALS");
