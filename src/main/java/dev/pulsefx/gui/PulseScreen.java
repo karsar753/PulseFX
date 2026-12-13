@@ -59,7 +59,7 @@ public final class PulseScreen extends Screen {
         List<Feature> list = new ArrayList<>();
 
         java.util.Set<String> hidden = java.util.Set.of(
-                "aspect ratio", "2 gps", "free lock", "fullbright"
+                "aspect ratio", "2 gps", "free lock"
         );
         java.util.Set<String> added = new java.util.HashSet<>();
 
@@ -315,7 +315,7 @@ public final class PulseScreen extends Screen {
     // ФУНКЦИЯ МЕНЮ: проверка, нужна ли функции отдельная панель настроек.
     private boolean hasSettingsPanel(Feature f) {
         return !java.util.Set.of(
-                "No Fire", "Target Info", "Item Cooldown", "Potions List",
+                "No Fire", "Fulbright", "Target Info", "Item Cooldown", "Potions List",
                 "Armor Display", "Hit Color", "Totem Tracker", "Kill Tracker", "Fast EXP", "Zoom",
                 "Item Physics"
         ).contains(f.name());
@@ -419,7 +419,8 @@ public final class PulseScreen extends Screen {
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
     }
-        // НАСТРОЙКИ ФУНКЦИЙ: отрисовка панели режимов и ползунков.
+    
+    // НАСТРОЙКИ ФУНКЦИЙ: отрисовка панели режимов и ползунков.
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
         int panelHeight = f.name().equals("View Model") ? 400 : 340;
@@ -471,6 +472,7 @@ public final class PulseScreen extends Screen {
                     || f.name().equals("China Hat")) ? 1 : 0.1)
                     : f.name().equals("World Particle") && i == 2 ? 25
                     : f.name().equals("Jump Circle") && i == 2 ? 2
+                    : f.name().equals("Attack Particle") && i == 2 ? 100
                     : f.name().equals("China Hat") && i == 2 ? 10 : 1;
 
             // НАСТРОЙКИ ПОЛЗУНКОВ: максимальные значения параметров.
@@ -482,7 +484,6 @@ public final class PulseScreen extends Screen {
                     : f.name().equals("World Particle") && i == 2 ? 250
                     : f.name().equals("Jump Circle") && i == 2 ? 5
                     : f.name().equals("China Hat") && i == 2 ? 40
-                    : f.name().equals("Attack Particle") && i == 2 ? 100
                     : f.name().equals("Target ESP") && i == 1 ? 5 : 10;
 
             slider(ctx, px, py + offsets[i], labels[i], value, min, max, a);
@@ -628,7 +629,7 @@ public final class PulseScreen extends Screen {
         int rh = 51;
         int rows = 6;
 
-        // ФУНКЦИЯ МЕНЮ: выбор функции или включение её переключателем.
+        // ФУНКЦИЯ МЕНЮ: выбор функции или включение её переключателя.
         if (button == 0 && mx >= lx && mx <= lx + cw * 2 + 8) {
             int col = (mx - lx) / (cw + 8);
             int row = (my - ly) / rh;
