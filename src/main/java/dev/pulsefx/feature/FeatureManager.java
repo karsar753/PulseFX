@@ -42,6 +42,40 @@ public final class FeatureManager {
         add("Kill Tracker", "Отслеживает убийства игроков.", "RENDER");
         add("Auto Clicker", "Автоматическая атака.", "RENDER");
 
+        // ==========================================
+        // OPTIMIZATION
+        // Оптимизация производительности клиента.
+        // Все функции работают как переключатели.
+        // ==========================================
+
+        add("Particle Optimizer",
+                "Оптимизирует отображение частиц.",
+                "OPTIMIZATION");
+
+        add("Entity Optimizer",
+                "Оптимизирует отрисовку сущностей.",
+                "OPTIMIZATION");
+
+        add("Weather Optimizer",
+                "Оптимизирует отрисовку дождя и снега.",
+                "OPTIMIZATION");
+
+        add("Animation Optimizer",
+                "Уменьшает нагрузку от второстепенных анимаций.",
+                "OPTIMIZATION");
+
+        add("Smart Optimizer",
+                "Оптимизирует отрисовку невидимых объектов.",
+                "OPTIMIZATION");
+
+        add("Chunk Optimizer",
+                "Оптимизирует отрисовку чанков.",
+                "OPTIMIZATION");
+
+        add("FPS Optimizer",
+                "Уменьшает лишнюю нагрузку на компьютер.",
+                "OPTIMIZATION");
+
         find("Target ESP").ifPresent(f -> {
             f.setMode("souls");
             f.setAmount(5.0);
