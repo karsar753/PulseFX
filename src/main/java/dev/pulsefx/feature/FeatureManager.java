@@ -5,12 +5,10 @@ import java.util.*;
 
 public final class FeatureManager {
 
-    // Общий список всех функций клиента.
     private static final List<Feature> FEATURES = new ArrayList<>();
 
     private FeatureManager() {}
 
-    // Регистрация стандартного списка функций.
     public static void registerDefaults() {
         if (!FEATURES.isEmpty()) return;
 
@@ -24,6 +22,8 @@ public final class FeatureManager {
         add("HUD", "Отображение ника, пинга, FPS, MSK, XYZ.", "HUD");
 
         add("No Fire", "Убирает огонь с экрана.", "RENDER");
+        add("Fulbright", "Максимальная яркость мира.", "RENDER");
+
         add("Client Color", "Цветовая тема PulseFX.", "VISUALS");
         add("Jump Circle", "Круг при приземлении.", "VISUALS");
 
@@ -70,19 +70,16 @@ public final class FeatureManager {
         });
     }
 
-    // Добавление функции в общий список.
     private static void add(String name, String description, String category) {
         if (FEATURES.stream().noneMatch(f -> f.name().equalsIgnoreCase(name))) {
             FEATURES.add(new Feature(name, description, category));
         }
     }
 
-    // Получение всех зарегистрированных функций.
     public static List<Feature> all() {
         return Collections.unmodifiableList(FEATURES);
     }
 
-    // Поиск функции по названию.
     public static Optional<Feature> find(String name) {
         return FEATURES.stream()
                 .filter(f -> f.name().equals(name))
