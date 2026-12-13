@@ -403,7 +403,7 @@ public final class PulseScreen extends Screen {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
             case "Auto Clicker", "Right Clicker" -> new String[]{"Интервал (тики)"};
-
+            
             case "View Model" -> new String[]{
                     "Левая рука — масштаб",
                     "Левая рука — X",
@@ -423,7 +423,7 @@ public final class PulseScreen extends Screen {
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
     }
-    
+
     // НАСТРОЙКИ ФУНКЦИЙ: отрисовка панели режимов и ползунков.
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
@@ -468,7 +468,6 @@ public final class PulseScreen extends Screen {
                 default -> i == 0 ? f.size() : i == 1 ? f.speed() : f.amount();
             };
 
-            // НАСТРОЙКИ ПОЛЗУНКОВ: минимальные значения параметров.
             double min = f.name().equals("View Model")
                     ? (i % 5 == 0 ? 0.5 : i % 5 == 4 ? -180.0 : -1.0)
                     : (f.name().equals("Auto Clicker") || f.name().equals("Right Clicker")) ? 1
@@ -476,10 +475,8 @@ public final class PulseScreen extends Screen {
                     || f.name().equals("China Hat")) ? 1 : 0.1)
                     : f.name().equals("World Particle") && i == 2 ? 25
                     : f.name().equals("Jump Circle") && i == 2 ? 2
-                    : f.name().equals("Attack Particle") && i == 2 ? 100
                     : f.name().equals("China Hat") && i == 2 ? 10 : 1;
 
-            // НАСТРОЙКИ ПОЛЗУНКОВ: максимальные значения параметров.
             double max = f.name().equals("View Model")
                     ? (i % 5 == 0 ? 2.0 : i % 5 == 4 ? 180.0 : 1.0)
                     : (f.name().equals("Auto Clicker") || f.name().equals("Right Clicker")) ? 100
@@ -537,7 +534,6 @@ public final class PulseScreen extends Screen {
             double r = Math.max(0,
                     Math.min(1, (mx - (px + 12)) / 196.0));
 
-            // НАСТРОЙКИ ПОЛЗУНКОВ: диапазон значений выбранной функции.
             double min = selected.name().equals("View Model")
                     ? (i % 5 == 0 ? 0.5 : i % 5 == 4 ? -180.0 : -1.0)
                     : (selected.name().equals("Auto Clicker") || selected.name().equals("Right Clicker")) ? 1
@@ -582,7 +578,6 @@ public final class PulseScreen extends Screen {
                 else selected.setAmount(value);
             }
 
-            // ФУНКЦИЯ CONFIG: сохранение изменённого значения.
             ConfigManager.save();
             return;
         }
