@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Locale;
 
 public final class PulseScreen extends Screen {
-    private static final String[] CATEGORIES = {"VISUALS", "HUD", "RENDER"};
+    private static final String[] CATEGORIES = {"VISUALS", "HUD", "RENDER", "OPTIMIZATION"};
     private static final int WW = 780, WH = 420;
     private static final float UI_SCALE = 0.60f;
 
