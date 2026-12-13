@@ -21,6 +21,7 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Hand;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 
@@ -41,6 +42,7 @@ public final class PulseFXClient implements ClientModInitializer {
     private static final Set<Integer> heldBinds = new HashSet<>();
 
     private static int autoClickTicks = 0;
+    private static int rightClickTicks = 0;
 
     @Override
     public void onInitializeClient() {
@@ -122,7 +124,7 @@ public final class PulseFXClient implements ClientModInitializer {
                 CATEGORY
         ));
 
-        // ФУНКЦИЯ CLIENT TICK: обработка меню, биндов и Auto Clicker.
+        // ФУНКЦИЯ CLIENT TICK: обработка меню, биндов и кликеров.
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
 
             while (menuKey.wasPressed()) {
@@ -156,34 +158,69 @@ public final class PulseFXClient implements ClientModInitializer {
                 heldBinds.clear();
             }
 
-            // ФУНКЦИЯ AUTO CLICKER: поиск и проверка состояния функции.
+            // Общая проверка возможности использования кликеров.
+            boolean canClick = client.player != null
+                    && client.interactionManager != null
+                    && client.currentScreen == null;
+
+            // ФУНКЦИЯ AUTO CLICKER: автоматическая атака ЛКМ.
             Feature autoClicker = FeatureManager.find("Auto Clicker")
                     .orElse(null);
 
-            if (autoClicker == null
-                    || !autoClicker.enabled()
-                    || client.player == null
-                    || client.interactionManager == null
-                    || client.currentScreen != null) {
+            if (canClick
+                    && autoClicker != null
+                    && autoClicker.enabled()) {
 
+                autoClickTicks++;
+
+                int interval = Math.max(
+                        1,
+                        Math.min(100, autoClicker.intervalTicks())
+                );
+
+                if (autoClickTicks >= interval) {
+                    autoClickTicks = 0;
+
+                    ((AutoClickerInvoker) client).pulsefx$invokeDoAttack();
+                }
+
+            } else {
                 autoClickTicks = 0;
-                return;
             }
 
-            // ФУНКЦИЯ AUTO CLICKER: отсчёт интервала между атаками.
-            autoClickTicks++;
+            // ФУНКЦИЯ RIGHT CLICKER: автоматическое использование ПКМ.
+            Feature rightClicker = FeatureManager.find("Right Clicker")
+                    .orElse(null);
 
-            int interval = Math.max(
-                    1,
-                    Math.min(100, autoClicker.intervalTicks())
-            );
+            if (canClick
+                    && rightClicker != null
+                    && rightClicker.enabled()) {
 
-            if (autoClickTicks >= interval) {
+                rightClickTicks++;
 
-                autoClickTicks = 0;
+                int interval = Math.max(
+                        1,
+                        Math.min(100, rightClicker.intervalTicks())
+                );
 
-                // ФУНКЦИЯ AUTO CLICKER: выполнение атаки.
-                ((AutoClickerInvoker) client).pulsefx$invokeDoAttack();
+                if (rightClickTicks >= interval) {
+                    rightClickTicks = 0;
+
+                    // Использование предмета в основной руке.
+                    client.interactionManager.interactItem(
+                            client.player,
+                            Hand.MAIN_HAND
+                    );
+
+                    // Использование предмета во второй руке.
+                    client.interactionManager.interactItem(
+                            client.player,
+                            Hand.OFF_HAND
+                    );
+                }
+
+            } else {
+                rightClickTicks = 0;
             }
         });
 
