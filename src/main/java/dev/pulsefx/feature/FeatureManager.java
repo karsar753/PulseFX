@@ -71,6 +71,10 @@ public final class FeatureManager {
                 "Уменьшает лишнюю нагрузку на компьютер.",
                 "OPTIMIZATION");
 
+        add("Extreme FPS",
+                "Применяет облегчённые настройки графики для повышения FPS.",
+                "OPTIMIZATION");
+
         find("Target ESP").ifPresent(f -> {
             f.setMode("souls");
             f.setAmount(5.0);
