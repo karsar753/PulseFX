@@ -10,8 +10,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.EntityDamageS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
-import net.minecraft.text.Text;
 import net.minecraft.text.MutableText;
+import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,105 +23,150 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.HashMap;
 import java.util.Map;
 
-// ФУНКЦИЯ TOTEM TRACKER: отслеживание игроков, потерявших тотем.
+// TOTEM TRACKER:
+// Отслеживание срабатываний тотемов игроков в радиусе 50 блоков.
 @Mixin(ClientPlayNetworkHandler.class)
 public abstract class TotemTrackerMixin {
 
-    // ФУНКЦИЯ TOTEM TRACKER:
-    // Хранит ID последнего атакующего для каждого получившего урон игрока.
     @Unique
-    private final Map<Integer, Integer> pulsefx$lastAttackers =
+    private static final long pulsefx$ATTACKER_TIMEOUT = 2_000L;
+
+    @Unique
+    private static final double pulsefx$RADIUS = 50.0;
+
+    // Информация о последнем атакующем.
+    @Unique
+    private static final class pulsefx$AttackerInfo {
+
+        private final int entityId;
+        private final String playerName;
+        private final long timestamp;
+
+        private pulsefx$AttackerInfo(
+                int entityId,
+                String playerName,
+                long timestamp
+        ) {
+            this.entityId = entityId;
+            this.playerName = playerName;
+            this.timestamp = timestamp;
+        }
+    }
+
+    // Последний известный атакующий для каждой цели.
+    @Unique
+    private final Map<Integer, pulsefx$AttackerInfo> pulsefx$lastAttackers =
             new HashMap<>();
 
-    // ФУНКЦИЯ TOTEM TRACKER:
-    // Запоминает атакующего при получении пакета об уроне.
-    @Inject(
-            method = "onEntityDamage",
-            at = @At("HEAD")
-    )
+    // Запоминает игрока, нанёсшего урон.
+    @Inject(method = "onEntityDamage", at = @At("HEAD"))
     private void pulsefx$trackDamage(
             EntityDamageS2CPacket packet,
             CallbackInfo ci
     ) {
         if (!pulsefx$isEnabled()) {
+            pulsefx$lastAttackers.clear();
             return;
         }
 
-        // Получает ID пострадавшего и предполагаемого атакующего.
+        MinecraftClient client = MinecraftClient.getInstance();
+
+        if (client.world == null) {
+            return;
+        }
+
         int victimId = packet.entityId();
         int attackerId = packet.sourceCauseId();
 
-        // Если основной источник не определён, проверяет прямой источник.
+        // Проверка прямого источника атаки.
         if (attackerId < 0) {
             attackerId = packet.sourceDirectId();
         }
 
-        // Запоминает атакующего, если он определён и не совпадает с целью.
-        if (attackerId >= 0 && attackerId != victimId) {
-            pulsefx$lastAttackers.put(victimId, attackerId);
+        // Удаляем старую запись при некорректном источнике.
+        if (attackerId < 0 || attackerId == victimId) {
+            pulsefx$lastAttackers.remove(victimId);
+            return;
         }
+
+        Entity attacker = client.world.getEntityById(attackerId);
+
+        // Источник урона должен быть игроком.
+        if (!(attacker instanceof PlayerEntity playerAttacker)) {
+            pulsefx$lastAttackers.remove(victimId);
+            return;
+        }
+
+        pulsefx$lastAttackers.put(
+                victimId,
+                new pulsefx$AttackerInfo(
+                        attackerId,
+                        playerAttacker.getName().getString(),
+                        System.currentTimeMillis()
+                )
+        );
     }
 
-    // ФУНКЦИЯ TOTEM TRACKER:
-    // Проверяет пакет статуса, сообщающий об использовании тотема.
-    @Inject(
-            method = "onEntityStatus",
-            at = @At("HEAD")
-    )
-    private void pulsefx$totemTracker(
+    // Проверяет срабатывание тотема.
+    @Inject(method = "onEntityStatus", at = @At("HEAD"))
+    private void pulsefx$trackTotem(
             EntityStatusS2CPacket packet,
             CallbackInfo ci
     ) {
         if (!pulsefx$isEnabled()) {
+            pulsefx$lastAttackers.clear();
             return;
         }
 
-        // Статус 35 соответствует срабатыванию тотема.
+        // Статус 35 — срабатывание тотема.
         if (packet.getStatus() != 35) {
             return;
         }
 
-        MinecraftClient client =
-                MinecraftClient.getInstance();
+        MinecraftClient client = MinecraftClient.getInstance();
 
-        // Проверяет наличие игрока и загруженного мира.
         if (client.player == null || client.world == null) {
             return;
         }
 
-        // Получает сущность, для которой сработал тотем.
         Entity entity = packet.getEntity(client.world);
 
         if (!(entity instanceof PlayerEntity target)) {
             return;
         }
 
-        // Извлекает ID последнего атакующего и удаляет запись из карты.
-        Integer attackerId =
+        // Проверка радиуса 50 блоков.
+        if (client.player.squaredDistanceTo(target)
+                > pulsefx$RADIUS * pulsefx$RADIUS) {
+            pulsefx$lastAttackers.remove(target.getId());
+            return;
+        }
+
+        // Получаем информацию об атакующем.
+        pulsefx$AttackerInfo attackerInfo =
                 pulsefx$lastAttackers.remove(target.getId());
 
-        if (attackerId == null) {
+        if (attackerInfo == null) {
             return;
         }
 
-        // Находит атакующего в текущем мире.
-        Entity attacker =
-                client.world.getEntityById(attackerId);
-
-        if (!(attacker instanceof PlayerEntity attackerPlayer)) {
+        // Не используем устаревшие данные.
+        if (System.currentTimeMillis() - attackerInfo.timestamp
+                > pulsefx$ATTACKER_TIMEOUT) {
             return;
         }
 
-        // Получает имена пострадавшего и атакующего.
-        String targetName =
-                target.getName().getString();
+        String targetName = target.getName().getString();
+        String attackerName = attackerInfo.playerName;
 
-        String attackerName =
-                attackerPlayer.getName().getString();
+        boolean localPlayerIsTarget =
+                target.getId() == client.player.getId();
 
-        // ФУНКЦИЯ TOTEM TRACKER:
-        // Сообщает, кто снёс тотем самому игроку.
-        if (target == client.player) {
+        boolean localPlayerIsAttacker =
+                attackerInfo.entityId == client.player.getId();
+
+        // Тотем сработал у локального игрока.
+        if (localPlayerIsTarget) {
 
             MutableText message = pulsefx$prefix()
                     .append(Text.literal("» ")
@@ -134,10 +179,11 @@ public abstract class TotemTrackerMixin {
                             .formatted(Formatting.WHITE));
 
             client.inGameHud.getChatHud().addMessage(message);
+            return;
+        }
 
-        // ФУНКЦИЯ TOTEM TRACKER:
-        // Сообщает игроку, чей тотем он снёс.
-        } else if (attackerPlayer == client.player) {
+        // Локальный игрок снёс тотем другому.
+        if (localPlayerIsAttacker) {
 
             MutableText message = pulsefx$prefix()
                     .append(Text.literal("» ")
@@ -150,11 +196,28 @@ public abstract class TotemTrackerMixin {
                             .formatted(Formatting.WHITE));
 
             client.inGameHud.getChatHud().addMessage(message);
+            return;
         }
+
+        // Тотем сработал у другого игрока от атаки третьего.
+        MutableText message = pulsefx$prefix()
+                .append(Text.literal("» ")
+                        .formatted(Formatting.DARK_GRAY))
+                .append(Text.literal("Игрок ")
+                        .formatted(Formatting.WHITE))
+                .append(Text.literal(attackerName)
+                        .formatted(Formatting.GRAY))
+                .append(Text.literal(" снёс тотем игроку ")
+                        .formatted(Formatting.WHITE))
+                .append(Text.literal(targetName)
+                        .formatted(Formatting.GRAY))
+                .append(Text.literal("!")
+                        .formatted(Formatting.WHITE));
+
+        client.inGameHud.getChatHud().addMessage(message);
     }
 
-    // ФУНКЦИЯ TOTEM TRACKER:
-    // Проверяет, включена ли функция в FeatureManager.
+    // Проверяет, включён ли Totem Tracker.
     @Unique
     private boolean pulsefx$isEnabled() {
         return FeatureManager.find("Totem Tracker")
@@ -162,8 +225,7 @@ public abstract class TotemTrackerMixin {
                 .orElse(false);
     }
 
-    // ФУНКЦИЯ TOTEM TRACKER:
-    // Создаёт цветной префикс PulseFX для сообщений в чате.
+    // Префикс PulseFX с цветом Client Color.
     @Unique
     private MutableText pulsefx$prefix() {
         return Text.literal("PulseFX ")
