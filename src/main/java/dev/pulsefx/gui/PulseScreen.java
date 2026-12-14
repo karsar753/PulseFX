@@ -1,4 +1,3 @@
-
 package dev.pulsefx.gui;
 
 import dev.pulsefx.config.ConfigManager;
@@ -312,18 +311,11 @@ public final class PulseScreen extends Screen {
 
     // ФУНКЦИЯ Client Color: проверка наличия выбора цветовой темы.
     private boolean hasModeSelector(Feature f) {
-        return f.name().equals("Client Color") || f.name().equals("Item Glow");
+        return f.name().equals("Client Color");
     }
 
     // ФУНКЦИЯ Client Color: перевод названия цветовой темы на русский.
     private String modeLabel(Feature f) {
-        if (f.name().equals("Item Glow")) {
-            return switch (f.mode().toLowerCase(Locale.ROOT)) {
-                case "glint" -> "Glow Glint";
-                case "neon" -> "Neon Outline";
-                default -> "Neon Outline";
-            };
-        }
         if (f.name().equals("Client Color")) {
             return switch (f.mode().toLowerCase(Locale.ROOT)) {
                 case "red" -> "Красный";
@@ -416,8 +408,7 @@ public final class PulseScreen extends Screen {
             case "China Hat" -> new String[]{"Размер", "Высота", "Кол-во частиц"};
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
-    }
-    
+}
     // НАСТРОЙКИ ФУНКЦИЙ: отрисовка панели режимов и ползунков.
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
@@ -430,17 +421,6 @@ public final class PulseScreen extends Screen {
                 px + 12, py + 12, a);
         ctx.drawTextWithShadow(textRenderer, Text.literal(f.name()),
                 px + 12, py + 30, 0xFFFFFFFF);
-
-        // ФУНКЦИЯ Item Glow: отображение выбора режима свечения.
-        if (f.name().equals("Item Glow")) {
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal("Режим: " + modeLabel(f) + "  [клик]"),
-                    px + 12, py + 82, 0xFFE0E0E5);
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal("Выбери тип свечения предметов в руках"),
-                    px + 12, py + 105, 0xFF8994A3);
-            return;
-        }
 
         // ФУНКЦИЯ Client Color: отображение текущей цветовой темы.
         if (f.name().equals("Client Color")) {
@@ -720,15 +700,6 @@ public final class PulseScreen extends Screen {
                     updateSlider(mx, my);
                     return true;
                 }
-            }
-
-            // ФУНКЦИЯ Item Glow: переключение режима свечения.
-            if (selected.name().equals("Item Glow")
-                    && my >= py + 65 && my <= py + 145) {
-                selected.setMode(selected.mode().equalsIgnoreCase("glint")
-                        ? "neon" : "glint");
-                ConfigManager.save();
-                return true;
             }
 
             // ФУНКЦИЯ Client Color: переключение цветовой темы.
