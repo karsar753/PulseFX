@@ -1,4 +1,3 @@
-
 package dev.pulsefx.mixin;
 
 import dev.pulsefx.feature.Feature;
@@ -18,9 +17,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(HeldItemRenderer.class)
 public abstract class ItemGlowMixin {
 
-    private static final ThreadLocal<String> PULSEFX_ACTIVE_MODE =
-            new ThreadLocal<>();
-
     @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
     private void pulsefx$beginGlow(
             AbstractClientPlayerEntity player,
@@ -35,7 +31,7 @@ public abstract class ItemGlowMixin {
             int light,
             CallbackInfo ci
     ) {
-        PULSEFX_ACTIVE_MODE.remove();
+        ItemGlowState.clear();
 
         MinecraftClient client = MinecraftClient.getInstance();
 
@@ -49,10 +45,12 @@ public abstract class ItemGlowMixin {
             return;
         }
 
-        String mode = feature.mode().toLowerCase(java.util.Locale.ROOT);
+        String mode = feature.mode().toLowerCase(
+                java.util.Locale.ROOT
+        );
 
         if (mode.equals("glint") || mode.equals("neon")) {
-            PULSEFX_ACTIVE_MODE.set(mode);
+            ItemGlowState.setMode(mode);
         }
     }
 
@@ -70,10 +68,6 @@ public abstract class ItemGlowMixin {
             int light,
             CallbackInfo ci
     ) {
-        PULSEFX_ACTIVE_MODE.remove();
-    }
-
-    public static boolean isActive(String mode) {
-        return mode.equals(PULSEFX_ACTIVE_MODE.get());
+        ItemGlowState.clear();
     }
 }
