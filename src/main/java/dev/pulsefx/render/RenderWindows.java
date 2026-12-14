@@ -24,9 +24,9 @@ import java.util.Locale;
 public final class RenderWindows {
 
     private static final Panel TARGET = new Panel(215, 12, 150, 54);
-    private static final Panel COOLDOWN = new Panel(215, 78, 190, 160);
-    private static final Panel POTIONS = new Panel(215, 250, 190, 100);
-    private static final Panel ARMOR = new Panel(215, 370, 82, 42);
+    private static final Panel COOLDOWN = new Panel(215, 78, 170, 60);
+    private static final Panel POTIONS = new Panel(215, 250, 150, 70);
+    private static final Panel ARMOR = new Panel(215, 370, 86, 42);
 
     private static final int CORNER_RADIUS = 16;
     private static final int RESIZE_SIZE = 12;
