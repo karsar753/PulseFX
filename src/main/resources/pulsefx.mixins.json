@@ -9,7 +9,6 @@
     "HeldItemRendererMixin",
     "FastExpMixin",
     "AutoClickerInvoker",
-    "FulbrightMixin",
     "HitColorMixin",
     "TotemTrackerMixin",
     "KillTrackerMixin",
