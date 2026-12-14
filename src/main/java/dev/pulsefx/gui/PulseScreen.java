@@ -16,7 +16,21 @@ import java.util.List;
 import java.util.Locale;
 
 public final class PulseScreen extends Screen {
-    private static final String[] CATEGORIES = {"VISUALS", "HUD", "RENDER", "OPTIMIZATION"};
+    private static final String[] CATEGORIES = {
+            "VISUALS", "HUD", "RENDER", "OPTIMIZATION", "CLIENT COLOR"
+    };
+
+    // Палитра Client Color: идентификатор, подпись и цвет для отображения.
+    private static final String[][] CLIENT_COLORS = {
+            {"red", "Красный"}, {"blue", "Синий"}, {"yellow", "Жёлтый"},
+            {"acid", "Кислотный"}, {"white", "Белый"}, {"black", "Чёрный"},
+            {"burgundy", "Бордовый"}, {"orange", "Оранжевый"},
+            {"ocean", "Морской"}, {"cyan", "Бирюзовый"},
+            {"beige", "Бежевый"}, {"dark_green", "Тёмно-зелёный"},
+            {"pink", "Розовый"}, {"brown", "Коричневый"},
+            {"lemon", "Лимонный"}, {"purple", "Фиолетовый"},
+            {"crystal", "Хрустальный"}, {"neon", "Неоновый"}
+    };
     private static final int WW = 780, WH = 420;
     private static final float UI_SCALE = 0.72f;
 
@@ -65,6 +79,7 @@ public final class PulseScreen extends Screen {
         for (Feature f : FeatureManager.all()) {
             String key = f.name().toLowerCase(Locale.ROOT);
             if (f.category().equalsIgnoreCase(activeCategory)
+                    && !f.name().equalsIgnoreCase("Client Color")
                     && !hidden.contains(key)
                     && added.add(key)) {
                 list.add(f);
@@ -140,85 +155,90 @@ public final class PulseScreen extends Screen {
                 x + WW - 101, y + 23, 0xFFB8C1CD);
         ctx.fill(x + 143, y + 62, x + WW - 16, y + 63, 0xFF252C37);
 
-        // ФУНКЦИЯ МЕНЮ: отрисовка карточек зарегистрированных функций.
+        if (activeCategory.equals("CLIENT COLOR")) {
+            drawClientColorPicker(ctx, x + 143, y + 76, a, mouseX, mouseY);
+        } else {
+            // ФУНКЦИЯ МЕНЮ: отрисовка карточек зарегистрированных функций.
         List<Feature> features = visible();
 
-        int listX = x + 143;
-        int listY = y + 76;
-        int colW = 190;
-        int rowH = 51;
-        int rows = 6;
+            int listX = x + 143;
+            int listY = y + 76;
+            int colW = 190;
+            int rowH = 51;
+            int rows = 6;
 
-        int maxScroll = Math.max(0, (features.size() + 1) / 2 - rows);
-        scroll = Math.min(scroll, maxScroll);
+            int maxScroll = Math.max(0, (features.size() + 1) / 2 - rows);
+            scroll = Math.min(scroll, maxScroll);
 
-        for (int i = scroll * 2;
-             i < features.size() && i < (scroll + rows) * 2;
-             i++) {
+            for (int i = scroll * 2;
+                 i < features.size() && i < (scroll + rows) * 2;
+                 i++) {
 
-            Feature f = features.get(i);
+                Feature f = features.get(i);
 
-            int local = i - scroll * 2;
-            int col = local / rows;
-            int row = local % rows;
+                int local = i - scroll * 2;
+                int col = local / rows;
+                int row = local % rows;
 
-            int rx = listX + col * (colW + 8);
-            int ry = listY + row * rowH;
+                int rx = listX + col * (colW + 8);
+                int ry = listY + row * rowH;
 
-            boolean hover = mouseX >= rx && mouseX <= rx + colW
-                    && mouseY >= ry && mouseY <= ry + 43;
+                boolean hover = mouseX >= rx && mouseX <= rx + colW
+                        && mouseY >= ry && mouseY <= ry + 43;
 
-            PulseDraw.rounded(ctx, rx, ry, colW, 43, 11,
-                    selected == f ? 0xFF273241
-                            : hover ? 0xFF222B37 : 0xFF191F29);
-            if (selected == f) {
-                PulseDraw.rounded(ctx, rx, ry + 7, 3, 29, 2, a);
-                ctx.fill(rx + 8, ry + 42, rx + colW - 8, ry + 43, 0xFF354252);
-            } else {
-                ctx.fill(rx + 10, ry + 42, rx + colW - 10, ry + 43, 0xFF252C36);
+                PulseDraw.rounded(ctx, rx, ry, colW, 43, 11,
+                        selected == f ? 0xFF273241
+                                : hover ? 0xFF222B37 : 0xFF191F29);
+                if (selected == f) {
+                    PulseDraw.rounded(ctx, rx, ry + 7, 3, 29, 2, a);
+                    ctx.fill(rx + 8, ry + 42, rx + colW - 8, ry + 43, 0xFF354252);
+                } else {
+                    ctx.fill(rx + 10, ry + 42, rx + colW - 10, ry + 43, 0xFF252C36);
+                }
+
+                ctx.drawTextWithShadow(textRenderer,
+                        Text.literal(f.name()),
+                        rx + 10, ry + 8, 0xFFF2F4F7);
+
+                String desc = f.description();
+
+                if (desc.length() > 25) {
+                    desc = desc.substring(0, 22) + "...";
+                }
+
+                ctx.drawTextWithShadow(textRenderer,
+                        Text.literal(desc),
+                        rx + 10, ry + 25, 0xFF8994A3);
+
+                // ФУНКЦИЯ МЕНЮ: переключатель включения/выключения функции.
+                int sx = rx + colW - 42;
+                int sy = ry + 12;
+
+                PulseDraw.rounded(ctx, sx, sy, 30, 16, 9,
+                        f.enabled() ? a : 0xFF3B4552);
+                PulseDraw.rounded(ctx, sx + (f.enabled() ? 17 : 2), sy + 2,
+                        11, 12, 6, 0xFFF5F7FA);
             }
 
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal(f.name()),
-                    rx + 10, ry + 8, 0xFFF2F4F7);
-
-            String desc = f.description();
-
-            if (desc.length() > 25) {
-                desc = desc.substring(0, 22) + "...";
+            if (features.isEmpty()) {
+                ctx.drawTextWithShadow(textRenderer,
+                        Text.literal("В этом разделе пока нет функций"),
+                        listX + 10, listY + 12, 0xFFAAAAAA);
             }
 
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal(desc),
-                    rx + 10, ry + 25, 0xFF8994A3);
+            // ФУНКЦИЯ МЕНЮ: открытие панели настроек выбранной функции.
+            if (selected != null
+                    && selected.category().equalsIgnoreCase(activeCategory)) {
 
-            // ФУНКЦИЯ МЕНЮ: переключатель включения/выключения функции.
-            int sx = rx + colW - 42;
-            int sy = ry + 12;
-
-            PulseDraw.rounded(ctx, sx, sy, 30, 16, 9,
-                    f.enabled() ? a : 0xFF3B4552);
-            PulseDraw.rounded(ctx, sx + (f.enabled() ? 17 : 2), sy + 2,
-                    11, 12, 6, 0xFFF5F7FA);
-        }
-
-        if (features.isEmpty()) {
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal("В этом разделе пока нет функций"),
-                    listX + 10, listY + 12, 0xFFAAAAAA);
-        }
-
-        // ФУНКЦИЯ МЕНЮ: открытие панели настроек выбранной функции.
-        if (selected != null
-                && selected.category().equalsIgnoreCase(activeCategory)) {
-
-            if (selected.name().equals("Friends")) {
-                drawFriends(ctx, x + 545, y + 76, a);
-            } else if (selected.name().equals("HUD")) {
-                drawHudSettings(ctx, x + 545, y + 76, a, selected);
-            } else if (hasSettingsPanel(selected)) {
-                drawSettings(ctx, x + 545, y + 76, selected, a);
+                if (selected.name().equals("Friends")) {
+                    drawFriends(ctx, x + 545, y + 76, a);
+                } else if (selected.name().equals("HUD")) {
+                    drawHudSettings(ctx, x + 545, y + 76, a, selected);
+                } else if (hasSettingsPanel(selected)) {
+                    drawSettings(ctx, x + 545, y + 76, selected, a);
+                }
             }
+
         }
 
         // ФУНКЦИЯ БИНДОВ: подсказка при назначении клавиши.
@@ -233,6 +253,60 @@ public final class PulseScreen extends Screen {
 
         matrices.popMatrix();
         super.render(ctx, mx, my, delta);
+    }
+
+    // CLIENT COLOR: отдельный раздел выбора акцентного цвета интерфейса.
+    private void drawClientColorPicker(DrawContext ctx, int px, int py,
+                                       int accent, int mouseX, int mouseY) {
+        Feature colorFeature = FeatureManager.find("Client Color").orElse(null);
+        String current = colorFeature == null ? "red" : colorFeature.mode();
+
+        ctx.drawTextWithShadow(textRenderer,
+                Text.literal("ВЫБЕРИ ЦВЕТ КЛИЕНТА"),
+                px + 8, py + 4, 0xFFF2F4F7);
+        ctx.drawTextWithShadow(textRenderer,
+                Text.literal("Нажми на цвет, чтобы применить его ко всему интерфейсу PulseFX"),
+                px + 8, py + 23, 0xFF8994A3);
+
+        int cellW = 145;
+        int cellH = 43;
+        int gapX = 8;
+        int gapY = 7;
+        for (int i = 0; i < CLIENT_COLORS.length; i++) {
+            int col = i % 4;
+            int row = i / 4;
+            int cx = px + col * (cellW + gapX);
+            int cy = py + 55 + row * (cellH + gapY);
+            String id = CLIENT_COLORS[i][0];
+            boolean active = id.equalsIgnoreCase(current);
+            boolean hover = mouseX >= cx && mouseX <= cx + cellW
+                    && mouseY >= cy && mouseY <= cy + cellH;
+
+            int color = colorForMode(id);
+            PulseDraw.rounded(ctx, cx, cy, cellW, cellH, 10,
+                    active ? 0xFF273241 : hover ? 0xFF222B37 : 0xFF191F29);
+            PulseDraw.rounded(ctx, cx + 8, cy + 8, 27, 27, 7, color);
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal(CLIENT_COLORS[i][1]),
+                    cx + 42, cy + 8, 0xFFF2F4F7);
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal(active ? "ВЫБРАН" : "Выбрать"),
+                    cx + 42, cy + 23, active ? accent : 0xFF8994A3);
+            if (active) {
+                PulseDraw.rounded(ctx, cx, cy, cellW, 2, 1, accent);
+            }
+        }
+    }
+
+    // Получает точный цвет из общей палитры PulseColors.
+    private int colorForMode(String mode) {
+        Feature feature = FeatureManager.find("Client Color").orElse(null);
+        if (feature == null) return 0xFFE53945;
+        String previous = feature.mode();
+        feature.setMode(mode);
+        int color = PulseColors.accent();
+        feature.setMode(previous);
+        return color;
     }
 
     // ФУНКЦИЯ HUD: отрисовка переключателей отображаемых строк.
@@ -369,7 +443,7 @@ public final class PulseScreen extends Screen {
     // НАСТРОЙКИ ФУНКЦИЙ: вертикальные позиции ползунков в панели.
     private int[] settingOffsets(Feature f) {
         return switch (f.name()) {
-            case "Target ESP" -> new int[]{78, 172};
+                         case "Target ESP" -> new int[]{78, 172};
             case "Auto Clicker" -> new int[]{125};
             case "View Model" -> new int[]{
                     54, 84, 114, 144, 174,
@@ -606,6 +680,29 @@ public final class PulseScreen extends Screen {
                     return true;
                 }
             }
+        }
+
+        // CLIENT COLOR: выбор одного из цветов палитры.
+        if (button == 0 && activeCategory.equals("CLIENT COLOR")) {
+            int px = x + 143;
+            int py = y + 76;
+            int cellW = 145, cellH = 43, gapX = 8, gapY = 7;
+            for (int i = 0; i < CLIENT_COLORS.length; i++) {
+                int col = i % 4;
+                int row = i / 4;
+                int cx = px + col * (cellW + gapX);
+                int cy = py + 55 + row * (cellH + gapY);
+                if (mx >= cx && mx <= cx + cellW
+                        && my >= cy && my <= cy + cellH) {
+                    Feature colorFeature = FeatureManager.find("Client Color").orElse(null);
+                    if (colorFeature != null) {
+                        colorFeature.setMode(CLIENT_COLORS[i][0]);
+                        ConfigManager.save();
+                    }
+                    return true;
+                }
+            }
+            return true;
         }
 
         List<Feature> features = visible();
