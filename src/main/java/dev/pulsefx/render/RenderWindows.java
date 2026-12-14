@@ -266,17 +266,7 @@ public final class RenderWindows {
                 2, 6, 1, accent
         );
     }
-                PulseDraw.roundedRect(
-                ctx, p.x + p.w - 10, p.y + p.h - 4,
-                6, 2, 1, accent
-        );
-        PulseDraw.roundedRect(
-                ctx, p.x + p.w - 6, p.y + p.h - 8,
-                2, 6, 1, accent
-        );
-    }
-
-    private static void drawScaledText(
+        private static void drawScaledText(
             DrawContext ctx,
             MinecraftClient mc,
             String text,
