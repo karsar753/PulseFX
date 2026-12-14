@@ -79,7 +79,6 @@ public final class PulseScreen extends Screen {
         for (Feature f : FeatureManager.all()) {
             String key = f.name().toLowerCase(Locale.ROOT);
             if (f.category().equalsIgnoreCase(activeCategory)
-                    && !f.name().equalsIgnoreCase("Client Color")
                     && !hidden.contains(key)
                     && added.add(key)) {
                 list.add(f);
@@ -159,7 +158,7 @@ public final class PulseScreen extends Screen {
             drawClientColorPicker(ctx, x + 143, y + 76, a, mouseX, mouseY);
         } else {
             // ФУНКЦИЯ МЕНЮ: отрисовка карточек зарегистрированных функций.
-        List<Feature> features = visible();
+            List<Feature> features = visible();
 
             int listX = x + 143;
             int listY = y + 76;
@@ -443,7 +442,7 @@ public final class PulseScreen extends Screen {
     // НАСТРОЙКИ ФУНКЦИЙ: вертикальные позиции ползунков в панели.
     private int[] settingOffsets(Feature f) {
         return switch (f.name()) {
-                        case "Target ESP" -> new int[]{78, 172};
+            case "Target ESP" -> new int[]{78, 172};
             case "Auto Clicker" -> new int[]{125};
             case "View Model" -> new int[]{
                     54, 84, 114, 144, 174,
@@ -457,9 +456,7 @@ public final class PulseScreen extends Screen {
                     -> new int[0];
             default -> new int[]{78, 125, 172};
         };
-    }
-
-    // НАСТРОЙКИ ФУНКЦИЙ: подписи параметров каждой функции.
+        // НАСТРОЙКИ ФУНКЦИЙ: подписи параметров каждой функции.
     private String[] settingLabels(Feature f) {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
@@ -482,7 +479,8 @@ public final class PulseScreen extends Screen {
             case "China Hat" -> new String[]{"Размер", "Высота", "Кол-во частиц"};
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
-}
+    }
+
     // НАСТРОЙКИ ФУНКЦИЙ: отрисовка панели режимов и ползунков.
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
@@ -887,4 +885,4 @@ public final class PulseScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-                        }
+                }                    }
