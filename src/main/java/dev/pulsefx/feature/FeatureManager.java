@@ -18,6 +18,7 @@ public final class FeatureManager {
         add("World Particle", "Включает снег в мире.", "VISUALS");
         add("China Hat", "Нимб над игроком и друзьями.", "VISUALS");
         add("Item Physics", "Физика выброшенных предметов.", "VISUALS");
+        add("Item Glow", "Подсветка всех предметов цветом Client Color.", "VISUALS");
 
         add("HUD", "Отображение ника, пинга, FPS, MSK, XYZ.", "HUD");
 
