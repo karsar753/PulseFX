@@ -24,9 +24,9 @@ import java.util.Locale;
 public final class RenderWindows {
 
     private static final Panel TARGET = new Panel(215, 12, 150, 54);
-    private static final Panel COOLDOWN = new Panel(215, 78, 170, 60);
-    private static final Panel POTIONS = new Panel(215, 250, 150, 70);
-    private static final Panel ARMOR = new Panel(215, 370, 86, 42);
+    private static final Panel COOLDOWN = new Panel(215, 78, 190, 160);
+    private static final Panel POTIONS = new Panel(215, 250, 190, 100);
+    private static final Panel ARMOR = new Panel(215, 370, 82, 42);
 
     private static final int CORNER_RADIUS = 16;
     private static final int RESIZE_SIZE = 12;
@@ -234,60 +234,7 @@ public final class RenderWindows {
             );
         }
 
-        Panel p = TARGET;
-        float scale = Math.max(
-                0.55f,
-                Math.min(1.5f, Math.min(p.w / 150.0f, p.h / 54.0f))
-        );
-        int accent = PulseColors.accent();
-
-        PulseDraw.roundedRect(
-                ctx, p.x, p.y, p.w, p.h,
-                CORNER_RADIUS, 0xE5101018
-        );
-        PulseDraw.roundedRect(
-                ctx, p.x, p.y, p.w, 3,
-                2, accent
-        );
-
-        drawScaledText(ctx, mc, "Target Info",
-                p.x + 8 * scale, p.y + 7 * scale, accent, scale);
-        drawScaledText(ctx, mc, name,
-                p.x + 8 * scale, p.y + 23 * scale, 0xFFE7E7EA, scale);
-        drawScaledText(ctx, mc, hp,
-                p.x + 8 * scale, p.y + 36 * scale, 0xFFE7E7EA, scale);
-
-        PulseDraw.roundedRect(
-                ctx, p.x + p.w - 10, p.y + p.h - 4,
-                6, 2, 1, accent
-        );
-        PulseDraw.roundedRect(
-                ctx, p.x + p.w - 6, p.y + p.h - 8,
-                2, 6, 1, accent
-        );
-    }
-        private static void drawScaledText(
-            DrawContext ctx,
-            MinecraftClient mc,
-            String text,
-            float x,
-            float y,
-            int color,
-            float scale
-    ) {
-        ctx.getMatrices().pushMatrix();
-        ctx.getMatrices().translate(x, y);
-        ctx.getMatrices().scale(scale, scale);
-
-        ctx.drawTextWithShadow(
-                mc.textRenderer,
-                Text.literal(text),
-                0,
-                0,
-                color
-        );
-
-        ctx.getMatrices().popMatrix();
+        panel(ctx, mc, TARGET, "Target Info", List.of(name, hp));
     }
 
     private static void renderCooldown(DrawContext ctx, MinecraftClient mc) {
@@ -545,4 +492,4 @@ public final class RenderWindows {
             this.h = h;
         }
     }
-}
+        }
