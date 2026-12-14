@@ -399,8 +399,9 @@ public final class PulseScreen extends Screen {
             default -> new int[]{78, 125, 172};
         };
     }
-    
+
     // НАСТРОЙКИ ФУНКЦИЙ: подписи параметров каждой функции.
+    
     private String[] settingLabels(Feature f) {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
@@ -483,6 +484,7 @@ public final class PulseScreen extends Screen {
                     : f.name().equals("Auto Clicker") ? 100
                     : i == 0 ? ((f.name().equals("Jump Circle")
                     || f.name().equals("China Hat")) ? 3 : 10)
+                    : f.name().equals("Attack Particle") && i == 2 ? 100
                     : f.name().equals("World Particle") && i == 2 ? 250
                     : f.name().equals("Jump Circle") && i == 2 ? 5
                     : f.name().equals("China Hat") && i == 2 ? 40
@@ -549,6 +551,7 @@ public final class PulseScreen extends Screen {
                     : selected.name().equals("Auto Clicker") ? 100
                     : i == 0 ? ((selected.name().equals("Jump Circle")
                     || selected.name().equals("China Hat")) ? 3 : 10)
+                    : selected.name().equals("Attack Particle") && i == 2 ? 100
                     : selected.name().equals("World Particle") && i == 2 ? 250
                     : selected.name().equals("Jump Circle") && i == 2 ? 5
                     : selected.name().equals("China Hat") && i == 2 ? 40
