@@ -20,7 +20,8 @@
     "SmartOptimizerMixin",
     "ChunkOptimizerMixin",
     "FPSOptimizerMixin",
-    "ItemGlowMixin"
+    "ItemGlowMixin",
+    "ItemGlowLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
