@@ -17,7 +17,7 @@ import java.util.Locale;
 
 public final class PulseScreen extends Screen {
     private static final String[] CATEGORIES = {
-            "VISUALS", "HUD", "RENDER", "OPTIMIZATION", "CLIENT COLOR"
+            "VISUALS", "HUD", "RENDER", "OPTIMIZATION"
     };
 
     // Палитра Client Color: идентификатор, подпись и цвет для отображения.
@@ -443,7 +443,7 @@ public final class PulseScreen extends Screen {
     // НАСТРОЙКИ ФУНКЦИЙ: вертикальные позиции ползунков в панели.
     private int[] settingOffsets(Feature f) {
         return switch (f.name()) {
-                         case "Target ESP" -> new int[]{78, 172};
+                        case "Target ESP" -> new int[]{78, 172};
             case "Auto Clicker" -> new int[]{125};
             case "View Model" -> new int[]{
                     54, 84, 114, 144, 174,
@@ -887,4 +887,4 @@ public final class PulseScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-}
+                        }
