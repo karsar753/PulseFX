@@ -99,7 +99,7 @@ public final class PulseScreen extends Screen {
 
         ctx.drawTextWithShadow(textRenderer, Text.literal("PULSEFX"),
                 x + 18, y + 20, 0xFFFFFFFF);
-        ctx.drawTextWithShadow(textRenderer, Text.literal("VISUAL CLIENT  /  1.21.10"),
+        ctx.drawTextWithShadow(textRenderer, Text.literal("VISUAL MOD"),
                 x + 18, y + 37, 0xFF7F8998);
         PulseDraw.rounded(ctx, x + 16, y + 54, 94, 2, 1, a);
 
