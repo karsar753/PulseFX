@@ -39,7 +39,6 @@ public final class FeatureManager {
         add("Totem Tracker", "Уведомления о срабатывании тотема у игроков.", "RENDER");
         add("Kill Tracker", "Отслеживает убийства игроков.", "RENDER");
         add("Auto Clicker", "Автоматическое надатие ЛКМ.", "RENDER");
-        add("Right Clicker", "Автоматическое нажатие ПКМ.", "RENDER");
 
         // OPTIMIZATION
 
