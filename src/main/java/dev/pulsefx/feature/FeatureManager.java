@@ -23,7 +23,6 @@ public final class FeatureManager {
 
         add("No Fire", "Убирает огонь с экрана.", "RENDER");
 
-        add("Client Color", "Цветовая тема PulseFX.", "VISUALS");
         add("Jump Circle", "Круг при приземлении.", "VISUALS");
 
         add("Friends", "Список друзей.", "RENDER");
