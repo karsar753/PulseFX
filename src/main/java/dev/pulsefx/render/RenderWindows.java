@@ -1,4 +1,3 @@
-
 package dev.pulsefx.render;
 
 import dev.pulsefx.config.ConfigManager;
@@ -226,38 +225,55 @@ public final class RenderWindows {
                 && hit.getEntity() instanceof PlayerEntity player
                 && player.isAlive()) {
             name = player.getName().getString();
-            hp = String.format(Locale.ROOT, "HP: %.1f / %.1f",
-                    player.getHealth(), player.getMaxHealth());
+
+            hp = String.format(
+                    Locale.ROOT,
+                    "HP: %.1f / %.1f",
+                    player.getHealth(),
+                    player.getMaxHealth()
+            );
         }
 
         Panel p = TARGET;
-        float scale = panelScale(p, 150.0f, 54.0f);
-        drawScaledPanel(ctx, mc, p, "Target Info", scale);
+        float scale = Math.max(
+                0.55f,
+                Math.min(1.5f, Math.min(p.w / 150.0f, p.h / 54.0f))
+        );
+        int accent = PulseColors.accent();
 
-        drawScaledText(ctx, mc, fitText(mc, name, p.w, scale),
+        PulseDraw.roundedRect(
+                ctx, p.x, p.y, p.w, p.h,
+                CORNER_RADIUS, 0xE5101018
+        );
+        PulseDraw.roundedRect(
+                ctx, p.x, p.y, p.w, 3,
+                2, accent
+        );
+
+        drawScaledText(ctx, mc, "Target Info",
+                p.x + 8 * scale, p.y + 7 * scale, accent, scale);
+        drawScaledText(ctx, mc, name,
                 p.x + 8 * scale, p.y + 23 * scale, 0xFFE7E7EA, scale);
-
         drawScaledText(ctx, mc, hp,
                 p.x + 8 * scale, p.y + 36 * scale, 0xFFE7E7EA, scale);
-    }
 
-    private static float panelScale(
-            Panel p, float baseWidth, float baseHeight
-    ) {
-        return Math.max(
-                0.55f,
-                Math.min(1.5f, Math.min(p.w / baseWidth, p.h / baseHeight))
+        PulseDraw.roundedRect(
+                ctx, p.x + p.w - 10, p.y + p.h - 4,
+                6, 2, 1, accent
+        );
+        PulseDraw.roundedRect(
+                ctx, p.x + p.w - 6, p.y + p.h - 8,
+                2, 6, 1, accent
         );
     }
-
-    private static String fitText(
-            MinecraftClient mc,
-            String text,
-            int panelWidth,
-            float scale
-    ) {
-        int maxWidth = Math.max(1, (int) (panelWidth / scale) - 16);
-        return mc.textRenderer.trimToWidth(text, maxWidth);
+                PulseDraw.roundedRect(
+                ctx, p.x + p.w - 10, p.y + p.h - 4,
+                6, 2, 1, accent
+        );
+        PulseDraw.roundedRect(
+                ctx, p.x + p.w - 6, p.y + p.h - 8,
+                2, 6, 1, accent
+        );
     }
 
     private static void drawScaledText(
@@ -284,43 +300,6 @@ public final class RenderWindows {
         ctx.getMatrices().popMatrix();
     }
 
-    private static void drawScaledPanel(
-            DrawContext ctx,
-            MinecraftClient mc,
-            Panel p,
-            String title,
-            float scale
-    ) {
-        int accent = PulseColors.accent();
-
-        PulseDraw.roundedRect(
-                ctx, p.x, p.y, p.w, p.h,
-                CORNER_RADIUS, 0xE5101018
-        );
-
-        PulseDraw.roundedRect(
-                ctx, p.x, p.y, p.w, 3,
-                2, accent
-        );
-
-        drawScaledText(
-                ctx, mc, title,
-                p.x + 8 * scale,
-                p.y + 7 * scale,
-                accent, scale
-        );
-
-        PulseDraw.roundedRect(
-                ctx, p.x + p.w - 10, p.y + p.h - 4,
-                6, 2, 1, accent
-        );
-
-        PulseDraw.roundedRect(
-                ctx, p.x + p.w - 6, p.y + p.h - 8,
-                2, 6, 1, accent
-        );
-    }
-
     private static void renderCooldown(DrawContext ctx, MinecraftClient mc) {
         List<String> lines = new ArrayList<>();
         addInventoryCooldowns(lines, mc);
@@ -329,24 +308,8 @@ public final class RenderWindows {
             lines.add("Нет предметов в инвентаре");
         }
 
-        Panel p = COOLDOWN;
-        float scale = panelScale(p, 190.0f, 160.0f);
-        drawScaledPanel(ctx, mc, p, "Item Cooldown", scale);
-
-        int visibleLines = Math.max(
-                0,
-                Math.min(lines.size(), (int) ((p.h / scale - 30) / 12))
-        );
-
-        for (int i = 0; i < visibleLines; i++) {
-            drawScaledText(
-                    ctx, mc, fitText(mc, lines.get(i), p.w, scale),
-                    p.x + 8 * scale,
-                    p.y + (23 + i * 12) * scale,
-                    0xFFE7E7EA,
-                    scale
-            );
-        }
+        COOLDOWN.h = clamp(27 + lines.size() * 12, 42, 500);
+        panel(ctx, mc, COOLDOWN, "Item Cooldown", lines);
     }
 
     private static void addInventoryCooldowns(
@@ -389,7 +352,7 @@ public final class RenderWindows {
             }
         }
     }
-    
+
     private static void renderPotions(MinecraftClient mc, DrawContext ctx) {
         List<String> lines = new ArrayList<>();
         List<Integer> colors = new ArrayList<>();
@@ -414,36 +377,31 @@ public final class RenderWindows {
                     );
 
             int level = effect.getAmplifier() + 1;
-            lines.add(type.getName().getString()
-                    + " ур. " + level + ": " + duration);
+            String levelText = "ур. " + level;
+
+            lines.add(type.getName().getString() + " " + levelText + ": " + duration);
         }
 
-        Panel p = POTIONS;
-        float scale = panelScale(p, 190.0f, 100.0f);
+        POTIONS.h = clamp(27 + Math.max(1, lines.size()) * 11, 42, 500);
+        drawPanel(ctx, mc, POTIONS, "Potions List", POTIONS.h);
 
-        drawScaledPanel(ctx, mc, p, "Potions List", scale);
+        int y = POTIONS.y + 23;
 
-        int visibleLines = Math.max(
-                0,
-                Math.min(lines.size(), (int) ((p.h / scale - 27) / 11))
-        );
-
-        for (int i = 0; i < visibleLines; i++) {
-            drawScaledText(
-                    ctx, mc, fitText(mc, lines.get(i), p.w, scale),
-                    p.x + 8 * scale,
-                    p.y + (23 + i * 11) * scale,
-                    colors.get(i),
-                    scale
+        for (int i = 0; i < lines.size(); i++) {
+            ctx.drawTextWithShadow(
+                    mc.textRenderer,
+                    Text.literal(lines.get(i)),
+                    POTIONS.x + 8,
+                    y,
+                    colors.get(i)
             );
+
+            y += 11;
         }
     }
 
     private static void renderArmor(MinecraftClient mc, DrawContext ctx) {
-        Panel p = ARMOR;
-        float scale = panelScale(p, 82.0f, 42.0f);
-
-        drawScaledPanel(ctx, mc, p, "Armor Display", scale);
+        drawPanel(ctx, mc, ARMOR, "Armor Display", ARMOR.h);
 
         EquipmentSlot[] armorSlots = {
                 EquipmentSlot.HEAD,
@@ -452,72 +410,36 @@ public final class RenderWindows {
                 EquipmentSlot.FEET
         };
 
-        ctx.getMatrices().pushMatrix();
-        ctx.getMatrices().translate(p.x, p.y);
-        ctx.getMatrices().scale(scale, scale);
-
         int slotSize = 16;
-        int gap = 2;
-
-        int logicalWidth = (int) (p.w / scale);
-        int logicalHeight = (int) (p.h / scale);
-
-        int columns = Math.max(
-                1, (logicalWidth - 8) / (slotSize + gap)
-        );
-
-        int rows = Math.max(
-                1, (logicalHeight - 25) / 24
-        );
+        int gap = 3;
+        int columns = Math.max(1, (ARMOR.w - 10) / (slotSize + gap));
+        int rows = Math.max(1, (ARMOR.h - 25) / 24);
 
         for (int i = 0; i < armorSlots.length && i < columns * rows; i++) {
             int col = i % columns;
             int row = i / columns;
-
-            int x = 3 + col * (slotSize + gap);
-            int itemY = 20 + row * 24;
-
+            int x = ARMOR.x + 5 + col * (slotSize + gap);
+            int itemY = ARMOR.y + 20 + row * 24;
             ItemStack stack = mc.player.getEquippedStack(armorSlots[i]);
 
-            PulseDraw.roundedRect(
-                    ctx, x, itemY,
-                    slotSize, slotSize,
-                    4, 0xFF252530
-            );
+            PulseDraw.roundedRect(ctx, x, itemY, slotSize, slotSize, 4, 0xFF252530);
 
             if (!stack.isEmpty()) {
                 ctx.drawItem(stack, x, itemY);
 
                 if (stack.isDamageable()) {
                     int maxDamage = stack.getMaxDamage();
-                    int remaining = Math.max(
-                            0, maxDamage - stack.getDamage()
-                    );
+                    int remaining = Math.max(0, maxDamage - stack.getDamage());
+                    int percent = Math.round(remaining * 100.0f / maxDamage);
+                    int filled = Math.round(slotSize * percent / 100.0f);
 
-                    int percent = Math.round(
-                            remaining * 100.0f / maxDamage
-                    );
-
-                    int filled = Math.round(
-                            slotSize * percent / 100.0f
-                    );
-
-                    PulseDraw.roundedRect(
-                            ctx, x, itemY + 18,
-                            slotSize, 3, 1, 0xFF44444D
-                    );
+                    PulseDraw.roundedRect(ctx, x, itemY + 18, slotSize, 3, 1, 0xFF44444D);
 
                     if (filled > 0) {
-                        int color = percent <= 25
-                                ? 0xFFFF4444
-                                : percent <= 50
-                                ? 0xFFFFB347
-                                : 0xFF65D66E;
+                        int color = percent <= 25 ? 0xFFFF4444
+                                : percent <= 50 ? 0xFFFFB347 : 0xFF65D66E;
 
-                        PulseDraw.roundedRect(
-                                ctx, x, itemY + 18,
-                                filled, 3, 1, color
-                        );
+                        PulseDraw.roundedRect(ctx, x, itemY + 18, filled, 3, 1, color);
                     }
                 }
             } else {
@@ -530,8 +452,90 @@ public final class RenderWindows {
                 );
             }
         }
+    }
 
-        ctx.getMatrices().popMatrix();
+    private static void panel(
+            DrawContext ctx,
+            MinecraftClient mc,
+            Panel p,
+            String title,
+            List<String> lines
+    ) {
+        int height = p.h;
+        drawPanel(ctx, mc, p, title, height);
+
+        int y = p.y + 23;
+        int visibleLines = Math.max(0, Math.min(20, (height - 27) / 12));
+
+        for (int i = 0; i < lines.size() && i < visibleLines; i++) {
+            ctx.drawTextWithShadow(
+                    mc.textRenderer,
+                    Text.literal(lines.get(i)),
+                    p.x + 8,
+                    y,
+                    0xFFE7E7EA
+            );
+
+            y += 12;
+        }
+    }
+
+    private static void drawPanel(
+            DrawContext ctx,
+            MinecraftClient mc,
+            Panel p,
+            String title,
+            int height
+    ) {
+        int accent = PulseColors.accent();
+
+        PulseDraw.roundedRect(
+                ctx,
+                p.x,
+                p.y,
+                p.w,
+                height,
+                CORNER_RADIUS,
+                0xE5101018
+        );
+
+        PulseDraw.roundedRect(
+                ctx,
+                p.x,
+                p.y,
+                p.w,
+                3,
+                2,
+                accent
+        );
+
+        ctx.drawTextWithShadow(
+                mc.textRenderer,
+                Text.literal(title),
+                p.x + 8,
+                p.y + 7,
+                accent
+        );
+
+        PulseDraw.roundedRect(
+                ctx,
+                p.x + p.w - 10,
+                p.y + height - 4,
+                6,
+                2,
+                1,
+                accent
+        );
+
+        PulseDraw.roundedRect(
+                ctx,
+                p.x + p.w - 6,
+                p.y + height - 8,
+                2,
+                6,
+                1,
+                accent
+        );
     }
 
     private static int clamp(int value, int min, int max) {
@@ -552,4 +556,3 @@ public final class RenderWindows {
         }
     }
 }
-
