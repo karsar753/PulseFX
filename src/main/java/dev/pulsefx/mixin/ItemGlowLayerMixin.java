@@ -1,19 +1,11 @@
-
 package dev.pulsefx.mixin;
 
 import dev.pulsefx.render.PulseColors;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.item.ItemRenderState.Glint;
-import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.item.ItemDisplayContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-
-import java.util.List;
 
 @Mixin(ItemRenderState.LayerRenderState.class)
 public abstract class ItemGlowLayerMixin {
@@ -27,7 +19,7 @@ public abstract class ItemGlowLayerMixin {
             index = 8
     )
     private Glint pulsefx$glint(Glint original) {
-        if (ItemGlowMixin.isActive("glint")) {
+        if (ItemGlowState.isActive("glint")) {
             return Glint.STANDARD;
         }
 
@@ -43,7 +35,7 @@ public abstract class ItemGlowLayerMixin {
             index = 4
     )
     private int pulsefx$neonOutline(int original) {
-        if (ItemGlowMixin.isActive("neon")) {
+        if (ItemGlowState.isActive("neon")) {
             return PulseColors.accent();
         }
 
