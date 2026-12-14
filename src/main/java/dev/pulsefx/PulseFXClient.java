@@ -8,6 +8,7 @@ import dev.pulsefx.gui.PulseScreen;
 import dev.pulsefx.hud.PulseHud;
 import dev.pulsefx.render.VisualEffects;
 import dev.pulsefx.render.RenderWindows;
+import dev.pulsefx.render.PulseColors;
 import dev.pulsefx.friends.FriendsManager;
 import dev.pulsefx.mixin.AutoClickerInvoker;
 import dev.pulsefx.optimization.ExtremeFpsManager;
@@ -21,6 +22,7 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextColor;
 import net.minecraft.util.Identifier;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -43,6 +45,63 @@ public final class PulseFXClient implements ClientModInitializer {
 
     private static int autoClickTicks = 0;
 
+    // ЦВЕТА ЧАТА: создание текста с заданным цветом.
+    private static Text colored(String text, int color) {
+        return Text.literal(text).styled(style ->
+                style.withColor(TextColor.fromRgb(color & 0xFFFFFF))
+        );
+    }
+
+    // КОМАНДА INFO: вывод подсказки при отсутствии названия функции.
+    private static void sendInfoUsage(
+            net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source) {
+
+        Text firstLine = Text.empty()
+                .append(colored("PulseFX", PulseColors.accent()))
+                .append(colored(" | ", 0x555555))
+                .append(colored("Использование:", 0xAAAAAA));
+
+        Text secondLine = colored(
+                "/pulsefx info (название функции)",
+                0xFFFFFF
+        );
+
+        source.sendFeedback(firstLine);
+        source.sendFeedback(secondLine);
+    }
+
+    // КОМАНДА INFO: поиск функции и вывод её описания.
+    private static void sendFeatureInfo(
+            net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source,
+            String name) {
+
+        Feature feature = FeatureManager.all().stream()
+                .filter(f -> f.name().equalsIgnoreCase(name.trim()))
+                .findFirst()
+                .orElse(null);
+
+        if (feature == null) {
+            source.sendFeedback(
+                    colored("PulseFX | Функция не найдена: " + name, 0xFF5555)
+            );
+            return;
+        }
+
+        Text firstLine = Text.empty()
+                .append(colored("PulseFX", PulseColors.accent()))
+                .append(colored(" | ", 0x555555))
+                .append(colored("Описание функции:", 0xAAAAAA));
+
+        Text secondLine = Text.empty()
+                .append(colored(feature.name(), PulseColors.accent()))
+                .append(colored(" » ", 0xAAAAAA))
+                .append(colored(feature.description(), 0xFFFFFF));
+
+        source.sendFeedback(firstLine);
+        source.sendFeedback(Text.empty());
+        source.sendFeedback(secondLine);
+    }
+
     @Override
     public void onInitializeClient() {
 
@@ -52,11 +111,13 @@ public final class PulseFXClient implements ClientModInitializer {
         VisualEffects.register();
         RenderWindows.register();
 
+        // КОМАНДЫ PULSEFX.
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
 
                 dispatcher.register(
                         ClientCommandManager.literal("pulsefx")
 
+                                // КОМАНДА FRIEND: управление списком друзей.
                                 .then(ClientCommandManager.literal("friend")
 
                                         .then(ClientCommandManager.literal("add")
@@ -107,9 +168,30 @@ public final class PulseFXClient implements ClientModInitializer {
                                                     return 1;
                                                 }))
                                 )
+
+                                // КОМАНДА INFO: информация о функциях PulseFX.
+                                .then(ClientCommandManager.literal("info")
+
+                                        // /pulsefx info
+                                        .executes(ctx -> {
+                                            sendInfoUsage(ctx.getSource());
+                                            return 1;
+                                        })
+
+                                        // /pulsefx info Target ESP
+                                        .then(ClientCommandManager.argument(
+                                                "feature",
+                                                StringArgumentType.greedyString()
+                                        ).executes(ctx -> {
+                                            String name = StringArgumentType.getString(ctx, "feature");
+                                            sendFeatureInfo(ctx.getSource(), name);
+                                            return 1;
+                                        }))
+                                )
                 )
         );
 
+        // КЛАВИША МЕНЮ: Right Shift.
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.pulsefx.open_menu",
                 InputUtil.Type.KEYSYM,
@@ -119,6 +201,7 @@ public final class PulseFXClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
 
+            // ОТКРЫТИЕ И ЗАКРЫТИЕ МЕНЮ.
             while (menuKey.wasPressed()) {
                 if (client.currentScreen == null) {
                     client.setScreen(new PulseScreen());
@@ -127,7 +210,7 @@ public final class PulseFXClient implements ClientModInitializer {
                 }
             }
 
-            // KEYBINDS
+            // KEYBINDS: обработка назначенных клавиш функций.
             if (client.getWindow() != null && client.currentScreen == null) {
 
                 for (var feature : FeatureManager.all()) {
@@ -150,15 +233,15 @@ public final class PulseFXClient implements ClientModInitializer {
                 heldBinds.clear();
             }
 
-            // EXTREME FPS
+            // EXTREME FPS.
             ExtremeFpsManager.update(client);
 
-            // Общая проверка возможности использования кликеров.
+            // ОБЩАЯ ПРОВЕРКА ВОЗМОЖНОСТИ ИСПОЛЬЗОВАНИЯ КЛИКЕРА.
             boolean canClick = client.player != null
                     && client.interactionManager != null
                     && client.currentScreen == null;
 
-            // AUTO CLICKER
+            // AUTO CLICKER.
             Feature autoClicker = FeatureManager.find("Auto Clicker")
                     .orElse(null);
 
