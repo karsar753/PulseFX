@@ -1,8 +1,11 @@
 package dev.pulsefx.mixin;
 
 import dev.pulsefx.render.PulseColors;
+import dev.pulsefx.util.ItemGlowState;
+
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.item.ItemRenderState.Glint;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -10,6 +13,10 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 @Mixin(ItemRenderState.LayerRenderState.class)
 public abstract class ItemGlowLayerMixin {
 
+    /**
+     * Режим Glint:
+     * включает стандартное зачарованное свечение.
+     */
     @ModifyArg(
             method = "render",
             at = @At(
@@ -26,6 +33,10 @@ public abstract class ItemGlowLayerMixin {
         return original;
     }
 
+    /**
+     * Режим Neon:
+     * изменяет цвет предмета на основной цвет PulseFX.
+     */
     @ModifyArg(
             method = "render",
             at = @At(
