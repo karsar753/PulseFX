@@ -271,62 +271,31 @@ public final class PulseScreen extends Screen {
                     px + 18, yy + 9, 0xFFFFFFFF);
 
             ctx.fill(px + 174, yy + 6,
-                    px + 204, yy + 21,
-                    values[i] ? a : 0xFF465261);
-
-            ctx.fill(px + 174 + (values[i] ? 17 : 2), yy + 8,
-                    px + 185 + (values[i] ? 17 : 2), yy + 19,
-                    0xFFFFFFFF);
+                    px + 200, yy + 21,
+                    values[i] ? a : 0xFF3B4552);
+            PulseDraw.rounded(ctx,
+                    px + (values[i] ? 188 : 176), yy + 8,
+                    10, 11, 5, 0xFFFFFFFF);
         }
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Перетащи HUD в открытом чате"),
-                px + 12, py + 245, 0xFF8994A3);
     }
 
-    // ФУНКЦИЯ FRIENDS: окно списка друзей и подсказки команд.
+    // ФУНКЦИЯ FRIENDS: отрисовка панели друзей.
     private void drawFriends(DrawContext ctx, int px, int py, int a) {
         PulseDraw.rounded(ctx, px, py, 222, 300, 18, 0xFF131922);
         ctx.fill(px, py, px + 222, py + 2, a);
-        ctx.fill(px + 10, py + 49, px + 212, py + 50, 0xFF2A3441);
-
         ctx.drawTextWithShadow(textRenderer,
-                Text.literal("FRIENDS"),
-                px + 12, py + 12, a);
-
+                Text.literal("FRIENDS"), px + 12, py + 12, a);
         ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Онлайн лист: " + (FeatureManager.find("Friends")
-                        .map(Feature::onlineList).orElse(false) ? "ВКЛ" : "ВЫКЛ") + " [клик]"),
-                px + 12, py + 34, a);
-
+                Text.literal("Управление списком друзей"),
+                px + 12, py + 32, 0xFF8994A3);
         ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Команды в чате:"),
-                px + 12, py + 56, 0xFFCCCCD2);
-
+                Text.literal("Используй команды:"), px + 12, py + 70, 0xFFE0E0E5);
         ctx.drawTextWithShadow(textRenderer,
-                Text.literal("/pulsefx friend add ник"),
-                px + 12, py + 73, 0xFFFFFFFF);
-
+                Text.literal("/pulsefx friend add ник"), px + 12, py + 95, 0xFFB8C1CD);
         ctx.drawTextWithShadow(textRenderer,
-                Text.literal("/pulsefx friend remove ник"),
-                px + 12, py + 90, 0xFFFFFFFF);
-
+                Text.literal("/pulsefx friend remove ник"), px + 12, py + 115, 0xFFB8C1CD);
         ctx.drawTextWithShadow(textRenderer,
-                Text.literal("/pulsefx friend list"),
-                px + 12, py + 107, 0xFFFFFFFF);
-
-        // ФУНКЦИЯ FRIENDS: отображение имён из списка друзей.
-        int i = 0;
-
-        for (String friend : dev.pulsefx.friends.FriendsManager.all()) {
-            if (i >= 9) break;
-
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal("• " + friend),
-                    px + 12, py + 133 + i * 18, 0xFF8DE28D);
-
-            i++;
-        }
+                Text.literal("/pulsefx friend list"), px + 12, py + 135, 0xFFB8C1CD);
     }
 
     // ФУНКЦИЯ МЕНЮ: проверка, нужна ли функции отдельная панель настроек.
@@ -343,11 +312,18 @@ public final class PulseScreen extends Screen {
 
     // ФУНКЦИЯ Client Color: проверка наличия выбора цветовой темы.
     private boolean hasModeSelector(Feature f) {
-        return f.name().equals("Client Color");
+        return f.name().equals("Client Color") || f.name().equals("Item Glow");
     }
 
     // ФУНКЦИЯ Client Color: перевод названия цветовой темы на русский.
     private String modeLabel(Feature f) {
+        if (f.name().equals("Item Glow")) {
+            return switch (f.mode().toLowerCase(Locale.ROOT)) {
+                case "glint" -> "Glow Glint";
+                case "neon" -> "Neon Outline";
+                default -> "Neon Outline";
+            };
+        }
         if (f.name().equals("Client Color")) {
             return switch (f.mode().toLowerCase(Locale.ROOT)) {
                 case "red" -> "Красный";
@@ -418,7 +394,6 @@ public final class PulseScreen extends Screen {
     }
 
     // НАСТРОЙКИ ФУНКЦИЙ: подписи параметров каждой функции.
-    
     private String[] settingLabels(Feature f) {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
@@ -442,7 +417,7 @@ public final class PulseScreen extends Screen {
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
     }
-
+    
     // НАСТРОЙКИ ФУНКЦИЙ: отрисовка панели режимов и ползунков.
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
@@ -455,6 +430,17 @@ public final class PulseScreen extends Screen {
                 px + 12, py + 12, a);
         ctx.drawTextWithShadow(textRenderer, Text.literal(f.name()),
                 px + 12, py + 30, 0xFFFFFFFF);
+
+        // ФУНКЦИЯ Item Glow: отображение выбора режима свечения.
+        if (f.name().equals("Item Glow")) {
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal("Режим: " + modeLabel(f) + "  [клик]"),
+                    px + 12, py + 82, 0xFFE0E0E5);
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal("Выбери тип свечения предметов в руках"),
+                    px + 12, py + 105, 0xFF8994A3);
+            return;
+        }
 
         // ФУНКЦИЯ Client Color: отображение текущей цветовой темы.
         if (f.name().equals("Client Color")) {
@@ -734,6 +720,15 @@ public final class PulseScreen extends Screen {
                     updateSlider(mx, my);
                     return true;
                 }
+            }
+
+            // ФУНКЦИЯ Item Glow: переключение режима свечения.
+            if (selected.name().equals("Item Glow")
+                    && my >= py + 65 && my <= py + 145) {
+                selected.setMode(selected.mode().equalsIgnoreCase("glint")
+                        ? "neon" : "glint");
+                ConfigManager.save();
+                return true;
             }
 
             // ФУНКЦИЯ Client Color: переключение цветовой темы.
