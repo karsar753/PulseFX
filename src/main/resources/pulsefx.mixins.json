@@ -19,7 +19,8 @@
     "AnimationOptimizerMixin",
     "SmartOptimizerMixin",
     "ChunkOptimizerMixin",
-    "FPSOptimizerMixin"
+    "FPSOptimizerMixin",
+    "ItemGlowMixin"
   ],
   "injectors": {
     "defaultRequire": 1
