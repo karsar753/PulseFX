@@ -158,7 +158,7 @@ public final class PulseScreen extends Screen {
             drawClientColorPicker(ctx, x + 143, y + 76, a, mouseX, mouseY);
         } else {
             // ФУНКЦИЯ МЕНЮ: отрисовка карточек зарегистрированных функций.
-            List<Feature> features = visible();
+        List<Feature> features = visible();
 
             int listX = x + 143;
             int listY = y + 76;
@@ -442,7 +442,7 @@ public final class PulseScreen extends Screen {
     // НАСТРОЙКИ ФУНКЦИЙ: вертикальные позиции ползунков в панели.
     private int[] settingOffsets(Feature f) {
         return switch (f.name()) {
-            case "Target ESP" -> new int[]{78, 172};
+                        case "Target ESP" -> new int[]{78, 172};
             case "Auto Clicker" -> new int[]{125};
             case "View Model" -> new int[]{
                     54, 84, 114, 144, 174,
@@ -456,7 +456,9 @@ public final class PulseScreen extends Screen {
                     -> new int[0];
             default -> new int[]{78, 125, 172};
         };
-        // НАСТРОЙКИ ФУНКЦИЙ: подписи параметров каждой функции.
+            }
+    
+    // НАСТРОЙКИ ФУНКЦИЙ: подписи параметров каждой функции.
     private String[] settingLabels(Feature f) {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
@@ -479,8 +481,7 @@ public final class PulseScreen extends Screen {
             case "China Hat" -> new String[]{"Размер", "Высота", "Кол-во частиц"};
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
-    }
-
+}
     // НАСТРОЙКИ ФУНКЦИЙ: отрисовка панели режимов и ползунков.
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
@@ -508,350 +509,236 @@ public final class PulseScreen extends Screen {
         int[] offsets = settingOffsets(f);
         String[] labels = settingLabels(f);
 
-        // НАСТРОЙКИ ФУНКЦИЙ: получение текущих значений параметров.
-        for (int i = 0; i < offsets.length; i++) {
-            double value = switch (f.name()) {
-                case "Target ESP" -> i == 0 ? f.size() : f.amount();
-                case "Auto Clicker" -> f.intervalTicks();
-                case "View Model" -> {
-                    boolean left = i < 5;
-                    yield switch (i % 5) {
-                        case 0 -> f.viewModelScale(left);
-                        case 1 -> f.viewModelX(left);
-                        case 2 -> f.viewModelY(left);
-                        case 3 -> f.viewModelZ(left);
-                        default -> f.viewModelRotation(left);
-                    };
-                }
-                default -> i == 0 ? f.size() : i == 1 ? f.speed() : f.amount();
-            };
-
-            double min = f.name().equals("View Model")
-                    ? (i % 5 == 0 ? 0.5 : i % 5 == 4 ? -180.0 : -1.0)
-                    : f.name().equals("Auto Clicker") ? 1
-                    : i == 0 ? ((f.name().equals("Jump Circle")
-                    || f.name().equals("China Hat")) ? 1 : 0.1)
-                    : f.name().equals("World Particle") && i == 2 ? 25
-                    : f.name().equals("Jump Circle") && i == 2 ? 2
-                    : f.name().equals("China Hat") && i == 2 ? 10 : 1;
-
-            double max = f.name().equals("View Model")
-                    ? (i % 5 == 0 ? 2.0 : i % 5 == 4 ? 180.0 : 1.0)
-                    : f.name().equals("Auto Clicker") ? 100
-                    : i == 0 ? ((f.name().equals("Jump Circle")
-                    || f.name().equals("China Hat")) ? 3 : 10)
-                    : f.name().equals("Attack Particle") && i == 2 ? 100
-                    : f.name().equals("World Particle") && i == 2 ? 250
-                    : f.name().equals("Jump Circle") && i == 2 ? 5
-                    : f.name().equals("China Hat") && i == 2 ? 40
-                    : f.name().equals("Target ESP") && i == 1 ? 5 : 10;
-
-            slider(ctx, px, py + offsets[i], labels[i], value, min, max, a);
+        // ФУНКЦИЯ МЕНЮ: отображение режима функции.
+        if (!f.modes().isEmpty()) {
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal("Режим: " + f.mode()),
+                    px + 12, py + 70, 0xFFE0E0E5);
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal("[Клик — следующий режим]"),
+                    px + 12, py + 86, 0xFF8994A3);
         }
 
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("СКМ по функции: бинд"),
-                px + 12, py + (f.name().equals("View Model") ? 376 : 326),
-                0xFF8994A3);
-    }
-
-    // ФУНКЦИЯ МЕНЮ: отрисовка одного ползунка настройки.
-    private void slider(DrawContext ctx, int px, int py,
-                        String label, double value,
-                        double min, double max, int a) {
-        int bx = px + 12;
-        int by = py + 24;
-        int bw = 196;
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal(label + ": "
-                        + String.format(Locale.ROOT, "%.1f", value)),
-                px + 12, py + 5, 0xFFE0E0E5);
-
-        PulseDraw.rounded(ctx, bx, by, bw, 5, 3, 0xFF394553);
-
-        int fw = (int) (bw * Math.max(0,
-                Math.min(1, (value - min) / (max - min))));
-
-        PulseDraw.rounded(ctx, bx, by, Math.max(1, fw), 5, 3, a);
-        ctx.fill(bx + fw - 4, by - 3,
-                bx + fw + 4, by + 8, 0xFFFFFFFF);
-    }
-
-    // НАСТРОЙКИ ФУНКЦИЙ: обработка перетаскивания ползунков.
-    private void updateSlider(double mx, double my) {
-        if (selected == null) return;
-
-        int px = left() + 545;
-        int py = top() + 76;
-        int[] offsets = settingOffsets(selected);
-
+        // ФУНКЦИЯ МЕНЮ: отрисовка ползунков настроек.
         for (int i = 0; i < offsets.length; i++) {
-            int by = py + offsets[i] + 24;
-            if (my < by - 7 || my > by + 10) continue;
+            int yy = py + offsets[i];
+            int value = f.setting(i);
 
-            double r = Math.max(0,
-                    Math.min(1, (mx - (px + 12)) / 196.0));
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal(labels[Math.min(i, labels.length - 1)]),
+                    px + 12, yy, 0xFFE0E0E5);
 
-            double min = selected.name().equals("View Model")
-                    ? (i % 5 == 0 ? 0.5 : i % 5 == 4 ? -180.0 : -1.0)
-                    : selected.name().equals("Auto Clicker") ? 1
-                    : i == 0 ? ((selected.name().equals("Jump Circle")
-                    || selected.name().equals("China Hat")) ? 1 : 0.1)
-                    : selected.name().equals("World Particle") && i == 2 ? 25
-                    : selected.name().equals("Jump Circle") && i == 2 ? 2
-                    : selected.name().equals("China Hat") && i == 2 ? 10 : 1;
+            PulseDraw.rounded(ctx, px + 12, yy + 16, 198, 5, 3, 0xFF343E4B);
 
-            double max = selected.name().equals("View Model")
-                    ? (i % 5 == 0 ? 2.0 : i % 5 == 4 ? 180.0 : 1.0)
-                    : selected.name().equals("Auto Clicker") ? 100
-                    : i == 0 ? ((selected.name().equals("Jump Circle")
-                    || selected.name().equals("China Hat")) ? 3 : 10)
-                    : selected.name().equals("Attack Particle") && i == 2 ? 100
-                    : selected.name().equals("World Particle") && i == 2 ? 250
-                    : selected.name().equals("Jump Circle") && i == 2 ? 5
-                    : selected.name().equals("China Hat") && i == 2 ? 40
-                    : selected.name().equals("Target ESP") && i == 1 ? 5 : 10;
+            int min = f.minSetting(i);
+            int max = f.maxSetting(i);
+            float progress = max == min ? 0 : (float) (value - min) / (max - min);
+            progress = Math.max(0, Math.min(1, progress));
 
-            double value = min + r * (max - min);
+            PulseDraw.rounded(ctx, px + 12, yy + 16,
+                    (int) (198 * progress), 5, 3, a);
+            PulseDraw.rounded(ctx,
+                    px + 8 + (int) (198 * progress), yy + 12,
+                    13, 13, 7, 0xFFFFFFFF);
 
-            // ФУНКЦИЯ VIEW MODEL: изменение параметров левой или правой руки.
-            if (selected.name().equals("View Model")) {
-                boolean left = i < 5;
-
-                switch (i % 5) {
-                    case 0 -> selected.setViewModelScale(left, value);
-                    case 1 -> selected.setViewModelX(left, value);
-                    case 2 -> selected.setViewModelY(left, value);
-                    case 3 -> selected.setViewModelZ(left, value);
-                    case 4 -> selected.setViewModelRotation(left, value);
-                }
-            } else if (selected.name().equals("Auto Clicker")) {
-                selected.setIntervalTicks((int) Math.round(value));
-            } else if (selected.name().equals("Target ESP")) {
-                if (i == 0) selected.setSize(value);
-                else selected.setAmount(value);
-            } else {
-                if (i == 0) selected.setSize(value);
-                else if (i == 1) selected.setSpeed(value);
-                else selected.setAmount(value);
-            }
-
-            ConfigManager.save();
-            return;
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal(String.valueOf(value)),
+                    px + 178, yy, 0xFFB8C1CD);
         }
+
+        // ФУНКЦИЯ БИНДОВ: отображение назначенной клавиши.
+        String bind = f.keyCode() == 0 ? "Не назначена" : GLFW.glfwGetKeyName(f.keyCode(), 0);
+        if (bind == null) bind = "Key " + f.keyCode();
+
+        ctx.drawTextWithShadow(textRenderer,
+                Text.literal("Клавиша: " + bind),
+                px + 12, py + panelHeight - 45, 0xFFB8C1CD);
+        ctx.drawTextWithShadow(textRenderer,
+                Text.literal("[Нажми для изменения бинда]"),
+                px + 12, py + panelHeight - 28, 0xFF8994A3);
     }
 
-    // ФУНКЦИЯ МЕНЮ: проверка, находится ли курсор внутри панели настроек.
-    private boolean inSettings(int mx, int my) {
-        int px = left() + 545;
-        int py = top() + 76;
-        int height = selected != null
-                && selected.name().equals("View Model") ? 400 : 300;
-
-        return selected != null && hasSettingsPanel(selected)
-                && mx >= px && mx <= px + 222
-                && my >= py && my <= py + height;
-    }
-
-    // УПРАВЛЕНИЕ МЕНЮ: обработка кликов, переключателей и выбора функций.
+    // ФУНКЦИЯ МЕНЮ: обработка кликов мыши.
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
-        int mx = (int) logicalX(click.x());
-        int my = (int) logicalY(click.y());
-        int button = click.button();
+        double mx = logicalX(click.x());
+        double my = logicalY(click.y());
 
-        int x = left();
-        int y = top();
+        int x = left(), y = top();
 
-        if (waitingForBind) return true;
+        // ФУНКЦИЯ МЕНЮ: выбор категории.
+        for (int i = 0; i < CATEGORIES.length; i++) {
+            int by = y + 82 + i * 48;
 
-        // ФУНКЦИЯ МЕНЮ: переключение категорий.
-        if (button == 0 && mx >= x + 10 && mx <= x + 116) {
-            for (int i = 0; i < CATEGORIES.length; i++) {
-                int by = y + 82 + i * 48;
-
-                if (my >= by - 7 && my <= by + 25) {
-                    activeCategory = CATEGORIES[i];
-                    selected = null;
-                    scroll = 0;
-                    return true;
-                }
+            if (mx >= x + 10 && mx <= x + 116
+                    && my >= by - 7 && my <= by + 25) {
+                activeCategory = CATEGORIES[i];
+                selected = null;
+                scroll = 0;
+                return true;
             }
         }
 
-        // CLIENT COLOR: выбор одного из цветов палитры.
-        if (button == 0 && activeCategory.equals("CLIENT COLOR")) {
-            int px = x + 143;
-            int py = y + 76;
-            int cellW = 145, cellH = 43, gapX = 8, gapY = 7;
-            for (int i = 0; i < CLIENT_COLORS.length; i++) {
-                int col = i % 4;
-                int row = i / 4;
-                int cx = px + col * (cellW + gapX);
-                int cy = py + 55 + row * (cellH + gapY);
-                if (mx >= cx && mx <= cx + cellW
-                        && my >= cy && my <= cy + cellH) {
-                    Feature colorFeature = FeatureManager.find("Client Color").orElse(null);
-                    if (colorFeature != null) {
+        // CLIENT COLOR: выбор цветовой темы.
+        if (activeCategory.equals("CLIENT COLOR")) {
+            Feature colorFeature = FeatureManager.find("Client Color").orElse(null);
+            if (colorFeature != null) {
+                int px = x + 143;
+                int py = y + 76;
+                int cellW = 145;
+                int cellH = 43;
+                int gapX = 8;
+                int gapY = 7;
+
+                for (int i = 0; i < CLIENT_COLORS.length; i++) {
+                    int col = i % 4;
+                    int row = i / 4;
+                    int cx = px + col * (cellW + gapX);
+                    int cy = py + 55 + row * (cellH + gapY);
+
+                    if (mx >= cx && mx <= cx + cellW
+                            && my >= cy && my <= cy + cellH) {
                         colorFeature.setMode(CLIENT_COLORS[i][0]);
                         ConfigManager.save();
+                        return true;
                     }
-                    return true;
                 }
             }
-            return true;
         }
 
+        // ФУНКЦИЯ МЕНЮ: обработка клика по карточкам функций.
         List<Feature> features = visible();
-
-        int lx = x + 143;
-        int ly = y + 76;
-        int cw = 190;
-        int rh = 51;
+        int listX = x + 143;
+        int listY = y + 76;
+        int colW = 190;
+        int rowH = 51;
         int rows = 6;
 
-        // ФУНКЦИЯ МЕНЮ: выбор функции или включение её переключателя.
-        if (button == 0 && mx >= lx && mx <= lx + cw * 2 + 8) {
-            int col = (mx - lx) / (cw + 8);
-            int row = (my - ly) / rh;
+        int maxScroll = Math.max(0, (features.size() + 1) / 2 - rows);
+        scroll = Math.min(scroll, maxScroll);
 
-            if (col >= 0 && col < 2 && row >= 0 && row < rows) {
-                int index = scroll * 2 + col * rows + row;
+        for (int i = scroll * 2;
+             i < features.size() && i < (scroll + rows) * 2;
+             i++) {
 
-                if (index < features.size()) {
-                    Feature f = features.get(index);
+            Feature f = features.get(i);
 
-                    int rx = lx + col * (cw + 8);
-                    int switchX = rx + cw - 42;
+            int local = i - scroll * 2;
+            int col = local / rows;
+            int row = local % rows;
 
-                    if (mx >= switchX && mx <= switchX + 34
-                            && my >= ly + row * rh
-                            && my <= ly + row * rh + 43) {
-                        f.toggle();
-                        ConfigManager.save();
-                    } else {
-                        selected = selected == f ? null : f;
-                    }
+            int rx = listX + col * (colW + 8);
+            int ry = listY + row * rowH;
 
+            if (mx >= rx && mx <= rx + colW
+                    && my >= ry && my <= ry + 43) {
+
+                // ФУНКЦИЯ МЕНЮ: переключение состояния функции.
+                if (mx >= rx + colW - 48) {
+                    f.toggle();
+                    ConfigManager.save();
                     return true;
                 }
+
+                selected = f;
+                return true;
             }
-        }
-
-        // ФУНКЦИЯ FRIENDS: переключение онлайн-списка.
-        if (button == 0 && selected != null
-                && selected.name().equals("Friends")
-                && inSettings(mx, my)) {
-            int py = y + 76;
-
-            if (my >= py + 25 && my <= py + 52) {
-                selected.setOnlineList(!selected.onlineList());
-                ConfigManager.save();
-            }
-
-            return true;
         }
 
         // ФУНКЦИЯ HUD: переключение отображаемых строк.
-        if (button == 0 && selected != null
-                && selected.name().equals("HUD")
-                && inSettings(mx, my)) {
-            int py = y + 76;
-
-            int row = (my - (py + 58)) / 35;
-
-            if (row >= 0 && row < 5
-                    && my >= py + 58 + row * 35
-                    && my <= py + 85 + row * 35) {
-
-                switch (row) {
-                    case 0 -> selected.setShowName(!selected.showName());
-                    case 1 -> selected.setShowPing(!selected.showPing());
-                    case 2 -> selected.setShowFps(!selected.showFps());
-                    case 3 -> selected.setShowMsk(!selected.showMsk());
-                    case 4 -> selected.setShowXyz(!selected.showXyz());
-                }
-
-                ConfigManager.save();
-                return true;
-            }
-
-            return true;
-        }
-
-        // НАСТРОЙКИ ФУНКЦИЙ: обработка кликов по ползункам и выбору цвета.
-        if (button == 0 && selected != null && inSettings(mx, my)) {
+        if (selected != null && selected.name().equals("HUD")) {
             int px = x + 545;
             int py = y + 76;
 
-            int[] sliderOffsets = settingOffsets(selected);
+            for (int i = 0; i < 5; i++) {
+                int yy = py + 58 + i * 35;
 
-            for (int off : sliderOffsets) {
-                int by = py + off + 24;
-
-                if (my >= by - 7 && my <= by + 10
-                        && mx >= px + 8 && mx <= px + 214) {
-                    updateSlider(mx, my);
+                if (mx >= px + 10 && mx <= px + 212
+                        && my >= yy && my <= yy + 27) {
+                    switch (i) {
+                        case 0 -> selected.setShowName(!selected.showName());
+                        case 1 -> selected.setShowPing(!selected.showPing());
+                        case 2 -> selected.setShowFps(!selected.showFps());
+                        case 3 -> selected.setShowMsk(!selected.showMsk());
+                        case 4 -> selected.setShowXyz(!selected.showXyz());
+                    }
+                    ConfigManager.save();
                     return true;
                 }
             }
+        }
 
-            // ФУНКЦИЯ Client Color: переключение цветовой темы.
+        // ФУНКЦИЯ МЕНЮ: обработка настроек выбранной функции.
+        if (selected != null
+                && selected.category().equalsIgnoreCase(activeCategory)) {
+
+            int px = x + 545;
+            int py = y + 76;
+            int panelHeight = selected.name().equals("View Model") ? 400 : 340;
+
             if (selected.name().equals("Client Color")
-                    && my >= py + 65 && my <= py + 145) {
+                    && mx >= px && mx <= px + 222
+                    && my >= py + 65 && my <= py + 120) {
                 selected.setMode(nextClientColor(selected.mode()));
                 ConfigManager.save();
                 return true;
             }
 
-            return true;
-        }
+            if (!selected.modes().isEmpty()
+                    && mx >= px && mx <= px + 222
+                    && my >= py + 65 && my <= py + 105) {
+                List<String> modes = selected.modes();
+                int index = modes.indexOf(selected.mode());
+                selected.setMode(modes.get((index + 1) % modes.size()));
+                ConfigManager.save();
+                return true;
+            }
 
-        // ФУНКЦИЯ БИНДОВ: открытие назначения клавиши средней кнопкой мыши.
-        if (button == 2) {
-            int row = (my - (y + 76)) / 51;
-            int col = (mx - (x + 143)) / 198;
+            // ФУНКЦИЯ МЕНЮ: изменение значения ползунка.
+            int[] offsets = settingOffsets(selected);
+            for (int i = 0; i < offsets.length; i++) {
+                int yy = py + offsets[i];
 
-            int index = scroll * 2 + col * 6 + row;
+                if (mx >= px + 8 && mx <= px + 214
+                        && my >= yy + 8 && my <= yy + 30) {
 
-            if (col >= 0 && col < 2 && row >= 0 && row < 6
-                    && index >= 0 && index < features.size()) {
-                selected = features.get(index);
+                    int min = selected.minSetting(i);
+                    int max = selected.maxSetting(i);
+                    double progress = (mx - (px + 12)) / 198.0;
+                    progress = Math.max(0, Math.min(1, progress));
+
+                    int value = min + (int) Math.round(progress * (max - min));
+                    selected.setSetting(i, value);
+                    ConfigManager.save();
+                    return true;
+                }
+            }
+
+            // ФУНКЦИЯ БИНДОВ: включение режима ожидания клавиши.
+            if (mx >= px && mx <= px + 222
+                    && my >= py + panelHeight - 55
+                    && my <= py + panelHeight - 10) {
                 waitingForBind = true;
                 return true;
             }
         }
 
-        if (button == 0 && selected != null && !inSettings(mx, my)) {
-            selected = null;
-        }
-
         return super.mouseClicked(click, doubled);
     }
 
-    // ФУНКЦИЯ МЕНЮ: изменение ползунка при перетаскивании мышью.
+    // ФУНКЦИЯ МЕНЮ: обработка прокрутки списка функций.
     @Override
-    public boolean mouseDragged(Click click,
-                                double deltaX, double deltaY) {
-        double mx = logicalX(click.x());
-        double my = logicalY(click.y());
-
-        if (click.button() == 0 && selected != null) {
-            updateSlider(mx, my);
+    public boolean mouseScrolled(double mouseX, double mouseY,
+                                 double horizontalAmount, double verticalAmount) {
+        if (mouseX >= left() + 143 && mouseX <= left() + WW - 10) {
+            List<Feature> features = visible();
+            int maxScroll = Math.max(0, (features.size() + 1) / 2 - 6);
+            scroll -= (int) Math.signum(verticalAmount);
+            scroll = Math.max(0, Math.min(maxScroll, scroll));
             return true;
         }
 
-        return super.mouseDragged(click, deltaX, deltaY);
-    }
-
-    // ФУНКЦИЯ МЕНЮ: прокрутка списка функций.
-    @Override
-    public boolean mouseScrolled(double mx, double my,
-                                 double horizontal, double vertical) {
-        int max = Math.max(0, (visible().size() + 1) / 2 - 6);
-        scroll = Math.max(0, Math.min(max, scroll + (vertical < 0 ? 1 : -1)));
-        return true;
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     // БИНДЫ: назначение клавиш функциям и сохранение настроек.
@@ -885,4 +772,4 @@ public final class PulseScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-                }                    }
+                }
