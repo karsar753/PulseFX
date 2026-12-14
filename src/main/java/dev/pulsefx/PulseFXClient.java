@@ -22,7 +22,6 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Hand;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 
@@ -43,7 +42,6 @@ public final class PulseFXClient implements ClientModInitializer {
     private static final Set<Integer> heldBinds = new HashSet<>();
 
     private static int autoClickTicks = 0;
-    private static int rightClickTicks = 0;
 
     @Override
     public void onInitializeClient() {
@@ -183,39 +181,6 @@ public final class PulseFXClient implements ClientModInitializer {
 
             } else {
                 autoClickTicks = 0;
-            }
-
-            // RIGHT CLICKER
-            Feature rightClicker = FeatureManager.find("Right Clicker")
-                    .orElse(null);
-
-            if (canClick
-                    && rightClicker != null
-                    && rightClicker.enabled()) {
-
-                rightClickTicks++;
-
-                int interval = Math.max(
-                        1,
-                        Math.min(100, rightClicker.intervalTicks())
-                );
-
-                if (rightClickTicks >= interval) {
-                    rightClickTicks = 0;
-
-                    client.interactionManager.interactItem(
-                            client.player,
-                            Hand.MAIN_HAND
-                    );
-
-                    client.interactionManager.interactItem(
-                            client.player,
-                            Hand.OFF_HAND
-                    );
-                }
-
-            } else {
-                rightClickTicks = 0;
             }
         });
 
