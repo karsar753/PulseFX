@@ -19,7 +19,7 @@ import java.util.Locale;
 public final class PulseScreen extends Screen {
     private static final String[] CATEGORIES = {"VISUALS", "HUD", "RENDER", "OPTIMIZATION"};
     private static final int WW = 780, WH = 420;
-    private static final float UI_SCALE = 0.60f;
+    private static final float UI_SCALE = 0.72f;
 
     // ФУНКЦИЯ МЕНЮ: преобразование координат мыши с учётом масштаба интерфейса.
     private double logicalX(double value) {
@@ -86,46 +86,60 @@ public final class PulseScreen extends Screen {
         matrices.translate(-width / 2.0f, -height / 2.0f);
 
         int x = left(), y = top(), a = accent();
+        int mouseX = (int) logicalX(mx);
+        int mouseY = (int) logicalY(my);
 
-        ctx.fill(0, 0, width, height, 0x99000000);
-        PulseDraw.rounded(ctx, x, y, WW, WH, 18, 0xF0141419);
-        ctx.fill(x, y, x + WW, y + 3, a);
-        ctx.fill(x, y + 3, x + 126, y + WH, 0xFF101014);
+        // Современная тёмная оболочка меню с отдельной боковой панелью.
+        ctx.fill(0, 0, width, height, 0xB9000000);
+        PulseDraw.rounded(ctx, x, y, WW, WH, 20, 0xF010141C);
+        PulseDraw.rounded(ctx, x + 1, y + 1, WW - 2, WH - 2, 19, 0xF010141C);
+        ctx.fill(x + 18, y, x + WW - 18, y + 2, a);
+        PulseDraw.rounded(ctx, x + 1, y + 2, 126, WH - 3, 18, 0xFF0B0F16);
+        ctx.fill(x + 126, y + 18, x + 127, y + WH - 18, 0xFF252B35);
 
         ctx.drawTextWithShadow(textRenderer, Text.literal("PULSEFX"),
-                x + 18, y + 19, 0xFFFFFFFF);
+                x + 18, y + 20, 0xFFFFFFFF);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("VISUAL CLIENT  /  1.21.10"),
+                x + 18, y + 37, 0xFF7F8998);
+        PulseDraw.rounded(ctx, x + 16, y + 54, 94, 2, 1, a);
 
-        ctx.drawTextWithShadow(textRenderer, Text.literal("VISUAL CLIENT"),
-                x + 18, y + 35, 0xFF85858D);
-
-        // ФУНКЦИЯ МЕНЮ: отрисовка кнопок категорий.
+        // Категории оформлены как компактная навигация.
         for (int i = 0; i < CATEGORIES.length; i++) {
             int by = y + 82 + i * 48;
             boolean active = activeCategory.equals(CATEGORIES[i]);
+            boolean hover = mouseX >= x + 10 && mouseX <= x + 116
+                    && mouseY >= by - 7 && mouseY <= by + 25;
 
+            if (active || hover) {
+                PulseDraw.rounded(ctx, x + 10, by - 7, 106, 32, 10,
+                        active ? 0xFF222B38 : 0xFF171E28);
+            }
             if (active) {
-                PulseDraw.rounded(ctx, x + 10, by - 7, 106, 32, 12, a);
-            } else if (mx >= x + 10 && mx <= x + 116
-                    && my >= by - 7 && my <= by + 25) {
-                PulseDraw.rounded(ctx, x + 10, by - 7, 106, 32, 12, 0xFF292930);
+                PulseDraw.rounded(ctx, x + 10, by - 7, 3, 32, 2, a);
+                PulseDraw.rounded(ctx, x + 20, by + 7, 5, 5, 3, a);
             }
 
             ctx.drawTextWithShadow(textRenderer, Text.literal(CATEGORIES[i]),
-                    x + 22, by + 4,
-                    active ? 0xFFFFFFFF : 0xFFB9B9C1);
+                    x + 33, by + 4,
+                    active ? 0xFFFFFFFF : 0xFF9AA4B2);
         }
 
         ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Right Shift  •  Close"),
-                x + 13, y + WH - 27, 0xFF777780);
+                Text.literal("RIGHT SHIFT  •  CLOSE"),
+                x + 13, y + WH - 27, 0xFF687383);
 
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal(activeCategory),
-                x + 146, y + 20, 0xFFFFFFFF);
-
+                x + 146, y + 20, 0xFFF3F5F8);
         ctx.drawTextWithShadow(textRenderer,
-                Text.literal("Клик по названию — настройки"),
-                x + 146, y + 43, 0xFF85858D);
+                Text.literal("Управление визуальными функциями"),
+                x + 146, y + 43, 0xFF8994A3);
+
+        PulseDraw.rounded(ctx, x + WW - 122, y + 15, 105, 23, 10, 0xFF1B222D);
+        PulseDraw.rounded(ctx, x + WW - 112, y + 24, 5, 5, 3, a);
+        ctx.drawTextWithShadow(textRenderer, Text.literal("PULSEFX ACTIVE"),
+                x + WW - 101, y + 23, 0xFFB8C1CD);
+        ctx.fill(x + 143, y + 62, x + WW - 16, y + 63, 0xFF252C37);
 
         // ФУНКЦИЯ МЕНЮ: отрисовка карточек зарегистрированных функций.
         List<Feature> features = visible();
@@ -152,20 +166,22 @@ public final class PulseScreen extends Screen {
             int rx = listX + col * (colW + 8);
             int ry = listY + row * rowH;
 
-            boolean hover = mx >= rx && mx <= rx + colW
-                    && my >= ry && my <= ry + 43;
+            boolean hover = mouseX >= rx && mouseX <= rx + colW
+                    && mouseY >= ry && mouseY <= ry + 43;
 
-            PulseDraw.rounded(ctx, rx, ry, colW, 43, 12,
-                    selected == f ? 0xFF303039
-                            : hover ? 0xFF292930 : 0xFF202026);
-
+            PulseDraw.rounded(ctx, rx, ry, colW, 43, 11,
+                    selected == f ? 0xFF273241
+                            : hover ? 0xFF222B37 : 0xFF191F29);
             if (selected == f) {
-                ctx.fill(rx, ry, rx + 2, ry + 43, a);
+                PulseDraw.rounded(ctx, rx, ry + 7, 3, 29, 2, a);
+                ctx.fill(rx + 8, ry + 42, rx + colW - 8, ry + 43, 0xFF354252);
+            } else {
+                ctx.fill(rx + 10, ry + 42, rx + colW - 10, ry + 43, 0xFF252C36);
             }
 
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal(f.name()),
-                    rx + 10, ry + 9, 0xFFFFFFFF);
+                    rx + 10, ry + 8, 0xFFF2F4F7);
 
             String desc = f.description();
 
@@ -175,17 +191,16 @@ public final class PulseScreen extends Screen {
 
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal(desc),
-                    rx + 10, ry + 25, 0xFF85858D);
+                    rx + 10, ry + 25, 0xFF8994A3);
 
             // ФУНКЦИЯ МЕНЮ: переключатель включения/выключения функции.
             int sx = rx + colW - 42;
             int sy = ry + 12;
 
-            PulseDraw.rounded(ctx, sx, sy, 30, 16, 10,
-                    f.enabled() ? a : 0xFF55555E);
-
+            PulseDraw.rounded(ctx, sx, sy, 30, 16, 9,
+                    f.enabled() ? a : 0xFF3B4552);
             PulseDraw.rounded(ctx, sx + (f.enabled() ? 17 : 2), sy + 2,
-                    11, 12, 6, 0xFFFFFFFF);
+                    11, 12, 6, 0xFFF5F7FA);
         }
 
         if (features.isEmpty()) {
@@ -210,7 +225,7 @@ public final class PulseScreen extends Screen {
         // ФУНКЦИЯ БИНДОВ: подсказка при назначении клавиши.
         if (waitingForBind) {
             ctx.fill(x + 140, y + WH - 38,
-                    x + WW - 12, y + WH - 12, 0xFF292930);
+                    x + WW - 12, y + WH - 12, 0xFF202936);
 
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal("НАЖМИ КЛАВИШУ ДЛЯ БИНДА — ESC ОТМЕНА"),
@@ -224,8 +239,9 @@ public final class PulseScreen extends Screen {
     // ФУНКЦИЯ HUD: отрисовка переключателей отображаемых строк.
     private void drawHudSettings(DrawContext ctx, int px, int py,
                                  int a, Feature f) {
-        PulseDraw.rounded(ctx, px, py, 222, 300, 18, 0xFF19191F);
+        PulseDraw.rounded(ctx, px, py, 222, 300, 18, 0xFF131922);
         ctx.fill(px, py, px + 222, py + 2, a);
+        ctx.fill(px + 10, py + 49, px + 212, py + 50, 0xFF2A3441);
 
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("HUD НАСТРОЙКИ"),
@@ -248,7 +264,7 @@ public final class PulseScreen extends Screen {
         for (int i = 0; i < labels.length; i++) {
             int yy = py + 58 + i * 35;
 
-            PulseDraw.rounded(ctx, px + 10, yy, 202, 27, 13, 0xFF292930);
+            PulseDraw.rounded(ctx, px + 10, yy, 202, 27, 13, 0xFF202936);
 
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal(labels[i]),
@@ -256,7 +272,7 @@ public final class PulseScreen extends Screen {
 
             ctx.fill(px + 174, yy + 6,
                     px + 204, yy + 21,
-                    values[i] ? a : 0xFF55555E);
+                    values[i] ? a : 0xFF465261);
 
             ctx.fill(px + 174 + (values[i] ? 17 : 2), yy + 8,
                     px + 185 + (values[i] ? 17 : 2), yy + 19,
@@ -265,13 +281,14 @@ public final class PulseScreen extends Screen {
 
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("Перетащи HUD в открытом чате"),
-                px + 12, py + 245, 0xFF85858D);
+                px + 12, py + 245, 0xFF8994A3);
     }
 
     // ФУНКЦИЯ FRIENDS: окно списка друзей и подсказки команд.
     private void drawFriends(DrawContext ctx, int px, int py, int a) {
-        PulseDraw.rounded(ctx, px, py, 222, 300, 18, 0xFF19191F);
+        PulseDraw.rounded(ctx, px, py, 222, 300, 18, 0xFF131922);
         ctx.fill(px, py, px + 222, py + 2, a);
+        ctx.fill(px + 10, py + 49, px + 212, py + 50, 0xFF2A3441);
 
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("FRIENDS"),
@@ -430,8 +447,9 @@ public final class PulseScreen extends Screen {
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
         int panelHeight = f.name().equals("View Model") ? 400 : 340;
-        PulseDraw.rounded(ctx, px, py, 222, panelHeight, 18, 0xFF19191F);
+        PulseDraw.rounded(ctx, px, py, 222, panelHeight, 18, 0xFF131922);
         ctx.fill(px, py, px + 222, py + 2, a);
+        ctx.fill(px + 10, py + 57, px + 212, py + 58, 0xFF2A3441);
 
         ctx.drawTextWithShadow(textRenderer, Text.literal("НАСТРОЙКИ"),
                 px + 12, py + 12, a);
@@ -445,7 +463,7 @@ public final class PulseScreen extends Screen {
                     px + 12, py + 82, 0xFFE0E0E5);
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal("Выбери цвет оформления PulseFX"),
-                    px + 12, py + 105, 0xFF85858D);
+                    px + 12, py + 105, 0xFF8994A3);
             return;
         }
 
@@ -496,7 +514,7 @@ public final class PulseScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("СКМ по функции: бинд"),
                 px + 12, py + (f.name().equals("View Model") ? 376 : 326),
-                0xFF85858D);
+                0xFF8994A3);
     }
 
     // ФУНКЦИЯ МЕНЮ: отрисовка одного ползунка настройки.
@@ -512,7 +530,7 @@ public final class PulseScreen extends Screen {
                         + String.format(Locale.ROOT, "%.1f", value)),
                 px + 12, py + 5, 0xFFE0E0E5);
 
-        PulseDraw.rounded(ctx, bx, by, bw, 5, 3, 0xFF45454E);
+        PulseDraw.rounded(ctx, bx, by, bw, 5, 3, 0xFF394553);
 
         int fw = (int) (bw * Math.max(0,
                 Math.min(1, (value - min) / (max - min))));
