@@ -23,40 +23,27 @@ import java.util.Random;
 // Управляет визуальными эффектами PulseFX: частицами, кольцами и ESP.
 public final class VisualEffects {
 
-    // ОБЩИЕ НАСТРОЙКИ:
-    // Генератор случайных чисел для распределения частиц.
     private static final Random RANDOM = new Random();
-
-    // ФУНКЦИЯ JUMP CIRCLE:
-    // Список активных колец, появившихся после приземления игрока.
     private static final List<JumpRing> JUMP_RINGS = new ArrayList<>();
 
-    // ФУНКЦИЯ JUMP CIRCLE:
-    // Отслеживает состояние игрока на земле.
     private static boolean wasOnGround = true;
 
-    // ОБЩИЕ НАСТРОЙКИ:
-    // Счётчик игровых тиков и время последнего появления эффектов.
     private static int tick;
     private static int lastWorldParticleTick;
     private static int lastTargetTick;
     private static int lastItemEspTick;
     private static int lastTrailTick;
+
     private static double lastPlayerX;
     private static double lastPlayerY;
     private static double lastPlayerZ;
     private static boolean hasLastPlayerPosition;
 
-    // Запрещает создание экземпляров класса.
     private VisualEffects() {}
 
-    // ФУНКЦИЯ VISUAL EFFECTS:
-    // Регистрирует обработчики игровых тиков и атак.
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(VisualEffects::tick);
 
-        // ФУНКЦИЯ ATTACK PARTICLE:
-        // Создаёт частицы при атаке сущности локальным игроком.
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             MinecraftClient mc = MinecraftClient.getInstance();
 
@@ -74,8 +61,6 @@ public final class VisualEffects {
         });
     }
 
-    // ФУНКЦИЯ VISUAL EFFECTS:
-    // Обновляет эффекты каждый игровой тик.
     private static void tick(MinecraftClient mc) {
         if (mc.world == null || mc.player == null) {
             wasOnGround = true;
@@ -87,8 +72,6 @@ public final class VisualEffects {
         tick++;
         var player = mc.player;
 
-        // ФУНКЦИЯ JUMP CIRCLE:
-        // Создаёт кольцо частиц при приземлении игрока.
         Feature jump = get("Jump Circle");
 
         if (jump != null && jump.enabled()
@@ -105,8 +88,6 @@ public final class VisualEffects {
         wasOnGround = player.isOnGround();
         updateJumpRings(mc);
 
-        // ФУНКЦИЯ WORLD PARTICLE:
-        // Создаёт частицы вокруг игрока через заданный интервал.
         Feature world = get("World Particle");
 
         if (world != null && world.enabled()
@@ -135,23 +116,17 @@ public final class VisualEffects {
             }
         }
 
-        // ФУНКЦИИ TARGET ESP И CHINA HAT:
-        // Обновляют визуальные эффекты вокруг цели и игроков.
         updateTargetEsp(mc);
         updateChinaHat(mc);
         updateItemEsp(mc);
         updateTrails(mc);
     }
 
-    // ФУНКЦИЯ JUMP CIRCLE:
-    // Рассчитывает продолжительность жизни кольца в игровых тиках.
     private static double jumpLifetimeTicks() {
         Feature jump = get("Jump Circle");
         return jump == null ? 60.0 : jump.amount() * 20.0;
     }
 
-    // ФУНКЦИЯ JUMP CIRCLE:
-    // Обновляет положение, размер и время жизни колец приземления.
     private static void updateJumpRings(MinecraftClient mc) {
         Feature jump = get("Jump Circle");
         Iterator<JumpRing> iterator = JUMP_RINGS.iterator();
@@ -170,8 +145,6 @@ public final class VisualEffects {
 
             double radius = 0.12 + ring.maxRadius * progress;
 
-            // ФУНКЦИЯ JUMP CIRCLE:
-            // Распределяет снежинки по окружности кольца.
             for (int i = 0; i < ring.points; i++) {
                 double a = i * Math.PI * 2.0 / ring.points;
 
@@ -193,8 +166,6 @@ public final class VisualEffects {
         }
     }
 
-    // ФУНКЦИЯ TARGET ESP:
-    // Создаёт визуальный эффект вокруг сущности, на которую смотрит игрок.
     private static void updateTargetEsp(MinecraftClient mc) {
         Feature esp = get("Target ESP");
 
@@ -217,8 +188,6 @@ public final class VisualEffects {
 
         double radius = Math.max(0.25, esp.size() * 0.72);
 
-        // ФУНКЦИЯ TARGET ESP:
-        // Распределяет частицы Soul вокруг цели.
         for (int i = 0; i < points; i++) {
             double a = phase + i * Math.PI * 2.0 / points;
             double yOffset = 0.42 + Math.sin(phase + i * 0.24) * 0.12;
@@ -231,8 +200,6 @@ public final class VisualEffects {
                     0, 0.008, 0
             );
 
-            // ФУНКЦИЯ TARGET ESP:
-            // Добавляет огонь душ для дополнительного визуального эффекта.
             if (i % 3 == 0) {
                 mc.world.addParticleClient(
                         ParticleTypes.SOUL_FIRE_FLAME,
@@ -245,16 +212,12 @@ public final class VisualEffects {
         }
     }
 
-    // ФУНКЦИЯ CHINA HAT:
-    // Создаёт кольцо частиц над головой игрока и его друзей.
     private static void updateChinaHat(MinecraftClient mc) {
         Feature hat = get("China Hat");
 
         if (hat == null || !hat.enabled() || tick % 2 != 0) return;
 
         for (var player : mc.world.getPlayers()) {
-            // ФУНКЦИЯ CHINA HAT:
-            // Проверяет, является ли игрок локальным игроком или другом.
             if (player != mc.player
                     && !FriendsManager.isFriend(player.getName().getString())) {
                 continue;
@@ -266,8 +229,6 @@ public final class VisualEffects {
             int points = Math.max(10,
                     Math.min(40, (int) Math.round(hat.amount())));
 
-            // ФУНКЦИЯ CHINA HAT:
-            // Распределяет снежинки по окружности над головой.
             for (int i = 0; i < points; i++) {
                 double a = i * Math.PI * 2.0 / points + tick * 0.025;
 
@@ -281,8 +242,8 @@ public final class VisualEffects {
             }
         }
     }
-                // ФУНКЦИЯ ITEM ESP:
-    // Показывает положение выброшенных предметов частицами.
+
+    // ITEM ESP: отображение выброшенных предметов выбранным режимом.
     private static void updateItemEsp(MinecraftClient mc) {
         Feature esp = get("Item ESP");
 
@@ -292,41 +253,108 @@ public final class VisualEffects {
         lastItemEspTick = tick;
 
         double range = 32.0;
-        double radius = Math.max(0.15, Math.min(1.0, esp.size() * 0.3));
+        double scale = Math.max(0.35, Math.min(2.5, esp.size() * 0.45));
+        double thickness = Math.max(0.5, Math.min(5.0, esp.thickness()));
+        String mode = esp.mode() == null ? "box"
+                : esp.mode().toLowerCase(java.util.Locale.ROOT);
 
-        // ФУНКЦИЯ ITEM ESP:
-        // Ищет выброшенные предметы рядом с игроком.
         for (ItemEntity item : mc.world.getEntitiesByClass(
                 ItemEntity.class,
                 mc.player.getBoundingBox().expand(range),
-                entity -> entity.isAlive()
+                Entity::isAlive
         )) {
-            double x = item.getX();
-            double y = item.getY() + item.getHeight() + 0.12;
-            double z = item.getZ();
+            double halfWidth = Math.max(0.16, item.getWidth() * 0.75) * scale;
+            double minX = item.getX() - halfWidth;
+            double maxX = item.getX() + halfWidth;
+            double minY = item.getY();
+            double maxY = item.getY() + item.getHeight() + 0.18 * scale;
+            double minZ = item.getZ() - halfWidth;
+            double maxZ = item.getZ() + halfWidth;
 
-            // ФУНКЦИЯ ITEM ESP:
-            // Создаёт частицы вокруг предмета.
-            int points = Math.max(4,
-                    Math.min(12, (int) Math.round(esp.amount() / 4.0)));
-
-            for (int i = 0; i < points; i++) {
-                double angle = tick * 0.08
-                        + i * Math.PI * 2.0 / points;
-
-                mc.world.addParticleClient(
-                        ParticleTypes.HAPPY_VILLAGER,
-                        x + Math.cos(angle) * radius,
-                        y + Math.sin(angle) * 0.12,
-                        z + Math.sin(angle) * radius,
-                        0.0, 0.015, 0.0
-                );
+            switch (mode) {
+                case "glow" -> spawnItemGlow(mc, item, halfWidth, maxY, thickness);
+                case "outline" -> spawnItemOutline(mc, minX, maxX, maxY,
+                        minZ, maxZ, thickness);
+                default -> spawnItemBox(mc, minX, maxX, minY, maxY,
+                        minZ, maxZ, thickness);
             }
         }
     }
 
-    // ФУНКЦИЯ TRAILS:
-    // Оставляет частицы позади локального игрока во время движения.
+    // ITEM ESP — BOX: частицы по всем рёбрам объёмной рамки.
+    private static void spawnItemBox(
+            MinecraftClient mc,
+            double minX, double maxX, double minY, double maxY,
+            double minZ, double maxZ,
+            double thickness
+    ) {
+        int steps = Math.max(3, Math.min(10, (int) Math.ceil(3 + thickness * 1.4)));
+        for (int i = 0; i <= steps; i++) {
+            double t = (double) i / steps;
+            double x = minX + (maxX - minX) * t;
+            double z = minZ + (maxZ - minZ) * t;
+
+            addEspParticle(mc, x, minY, minZ);
+            addEspParticle(mc, x, minY, maxZ);
+            addEspParticle(mc, x, maxY, minZ);
+            addEspParticle(mc, x, maxY, maxZ);
+            addEspParticle(mc, minX, minY + (maxY - minY) * t, minZ);
+            addEspParticle(mc, minX, minY + (maxY - minY) * t, maxZ);
+            addEspParticle(mc, maxX, minY + (maxY - minY) * t, minZ);
+            addEspParticle(mc, maxX, minY + (maxY - minY) * t, maxZ);
+            addEspParticle(mc, minX, minY, z);
+            addEspParticle(mc, maxX, minY, z);
+            addEspParticle(mc, minX, maxY, z);
+            addEspParticle(mc, maxX, maxY, z);
+        }
+    }
+
+    // ITEM ESP — OUTLINE: верхний контур и вертикальные углы.
+    private static void spawnItemOutline(
+            MinecraftClient mc,
+            double minX, double maxX, double y,
+            double minZ, double maxZ,
+            double thickness
+    ) {
+        int steps = Math.max(4, Math.min(14, (int) Math.ceil(4 + thickness * 2)));
+        for (int i = 0; i <= steps; i++) {
+            double t = (double) i / steps;
+            double x = minX + (maxX - minX) * t;
+            double z = minZ + (maxZ - minZ) * t;
+            addEspParticle(mc, x, y, minZ);
+            addEspParticle(mc, x, y, maxZ);
+            addEspParticle(mc, minX, y, z);
+            addEspParticle(mc, maxX, y, z);
+        }
+        addEspParticle(mc, minX, y - 0.25, minZ);
+        addEspParticle(mc, minX, y - 0.25, maxZ);
+        addEspParticle(mc, maxX, y - 0.25, minZ);
+        addEspParticle(mc, maxX, y - 0.25, maxZ);
+    }
+
+    // ITEM ESP — GLOW: облако частиц вокруг предмета.
+    private static void spawnItemGlow(
+            MinecraftClient mc, ItemEntity item,
+            double radius, double topY, double thickness
+    ) {
+        int count = Math.max(8, Math.min(36, (int) Math.round(8 + thickness * 5)));
+        for (int i = 0; i < count; i++) {
+            double angle = RANDOM.nextDouble() * Math.PI * 2.0;
+            double distance = RANDOM.nextDouble() * radius * 1.8;
+            double x = item.getX() + Math.cos(angle) * distance;
+            double y = item.getY() + RANDOM.nextDouble() * Math.max(0.2, topY - item.getY());
+            double z = item.getZ() + Math.sin(angle) * distance;
+            mc.world.addParticleClient(ParticleTypes.HAPPY_VILLAGER,
+                    x, y, z, 0.0, 0.006, 0.0);
+        }
+    }
+
+    private static void addEspParticle(MinecraftClient mc, double x, double y, double z) {
+        mc.world.addParticleClient(ParticleTypes.END_ROD,
+                x, y, z, 0.0, 0.004, 0.0);
+    }
+        // ФУНКЦИЯ TRAILS:
+    // Создаёт частицы, линию или ленту между предыдущей и текущей позицией.
     private static void updateTrails(MinecraftClient mc) {
         Feature trails = get("Trails");
 
@@ -336,7 +364,6 @@ public final class VisualEffects {
         }
 
         if (tick - lastTrailTick < 2) return;
-
         lastTrailTick = tick;
 
         double x = mc.player.getX();
@@ -354,37 +381,87 @@ public final class VisualEffects {
         double dx = x - lastPlayerX;
         double dy = y - lastPlayerY;
         double dz = z - lastPlayerZ;
-
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-        // ФУНКЦИЯ TRAILS:
-        // Не создаёт частицы, если игрок практически не перемещался.
         if (distance > 0.025 && distance < 3.0) {
-            int count = Math.max(1,
-                    Math.min(12, (int) Math.round(trails.amount() / 4.0)));
+            int count = Math.max(2, Math.min(24,
+                    (int) Math.round(trails.amount() / 3.0)));
+            double width = Math.max(0.025, Math.min(0.35,
+                    trails.thickness() * 0.055));
+            String mode = trails.mode() == null ? "particles"
+                    : trails.mode().toLowerCase(java.util.Locale.ROOT);
 
-            for (int i = 0; i < count; i++) {
-                double progress = (double) i / count;
-
-                double particleX = lastPlayerX + dx * progress;
-                double particleY = lastPlayerY + dy * progress;
-                double particleZ = lastPlayerZ + dz * progress;
-
-                double spread = trails.size() * 0.12;
-
-                mc.world.addParticleClient(
-                        ParticleTypes.END_ROD,
-                        particleX + (RANDOM.nextDouble() - 0.5) * spread,
-                        particleY + RANDOM.nextDouble() * spread,
-                        particleZ + (RANDOM.nextDouble() - 0.5) * spread,
-                        0.0, 0.015 * trails.speed(), 0.0
-                );
+            switch (mode) {
+                case "line" -> spawnTrailLine(mc, count, dx, dy, dz, distance, trails.speed());
+                case "ribbon" -> spawnTrailRibbon(mc, count, dx, dy, dz,
+                        distance, width, trails.speed());
+                default -> spawnTrailParticles(mc, count, dx, dy, dz, distance, width, trails.speed());
             }
         }
 
         lastPlayerX = x;
         lastPlayerY = y;
         lastPlayerZ = z;
+    }
+
+    // TRAILS — PARTICLES: рассеянные частицы по пройденному отрезку.
+    private static void spawnTrailParticles(
+            MinecraftClient mc, int count,
+            double dx, double dy, double dz, double distance, double width, double speed
+    ) {
+        for (int i = 0; i < count; i++) {
+            double t = (double) i / count;
+            double spread = width * 2.2;
+            mc.world.addParticleClient(ParticleTypes.END_ROD,
+                    lastPlayerX + dx * t + (RANDOM.nextDouble() - 0.5) * spread,
+                    lastPlayerY + dy * t + RANDOM.nextDouble() * spread,
+                    lastPlayerZ + dz * t + (RANDOM.nextDouble() - 0.5) * spread,
+                    0.0, 0.012 * speed, 0.0);
+        }
+    }
+
+    // TRAILS — LINE: ровная центральная линия за игроком.
+    private static void spawnTrailLine(
+            MinecraftClient mc, int count,
+            double dx, double dy, double dz, double distance, double speed
+    ) {
+        int points = Math.max(count, (int) Math.ceil(distance * 18));
+        points = Math.min(36, points);
+        for (int i = 0; i <= points; i++) {
+            double t = (double) i / points;
+            mc.world.addParticleClient(ParticleTypes.END_ROD,
+                    lastPlayerX + dx * t,
+                    lastPlayerY + dy * t,
+                    lastPlayerZ + dz * t,
+                    0.0, 0.006 * speed, 0.0);
+        }
+    }
+
+    // TRAILS — RIBBON: две параллельные полосы частиц по сторонам движения.
+    private static void spawnTrailRibbon(
+            MinecraftClient mc, int count,
+            double dx, double dy, double dz, double distance, double width, double speed
+    ) {
+        double horizontal = Math.sqrt(dx * dx + dz * dz);
+        double sideX = horizontal > 1.0E-5 ? -dz / horizontal : 1.0;
+        double sideZ = horizontal > 1.0E-5 ? dx / horizontal : 0.0;
+        int points = Math.max(count, (int) Math.ceil(distance * 12));
+        points = Math.min(30, points);
+
+        for (int i = 0; i <= points; i++) {
+            double t = (double) i / points;
+            double centerX = lastPlayerX + dx * t;
+            double centerY = lastPlayerY + dy * t;
+            double centerZ = lastPlayerZ + dz * t;
+
+            for (int side = -1; side <= 1; side += 2) {
+                mc.world.addParticleClient(ParticleTypes.END_ROD,
+                        centerX + sideX * width * side,
+                        centerY,
+                        centerZ + sideZ * width * side,
+                        0.0, 0.008 * speed, 0.0);
+            }
+        }
     }
 
     // ФУНКЦИЯ ATTACK PARTICLE:
