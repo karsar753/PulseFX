@@ -430,6 +430,7 @@ public final class PulseScreen extends Screen {
             case "Item ESP" -> new int[]{132, 190};
             case "Trails", "Custom Crosshair" -> new int[]{132, 190, 248};
             case "Auto Clicker" -> new int[]{125};
+            case "Item Glow", "Client Color" -> new int[0];
             case "View Model" -> new int[]{
                     54, 84, 114, 144, 174,
                     204, 234, 264, 294, 324
@@ -471,8 +472,7 @@ public final class PulseScreen extends Screen {
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
     }
-
-    // НАСТРОЙКИ ФУНКЦИЙ: отрисовка панели режимов и ползунков.
+        // НАСТРОЙКИ ФУНКЦИЙ: отрисовка панели режимов и ползунков.
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
         int panelHeight = f.name().equals("View Model") ? 400 : 340;
@@ -497,13 +497,200 @@ public final class PulseScreen extends Screen {
         }
 
         // ФУНКЦИЯ Client Color: отображение текущей цветовой темы.
-        if (f.name().equals("Client Color"
-            // ФУНКЦИЯ МЕНЮ: проверка, находится ли курсор внутри панели настроек.
+        if (f.name().equals("Client Color")) {
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal("Цвет: " + modeLabel(f) + "  [клик]"),
+                    px + 12, py + 82, 0xFFE0E0E5);
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal("Нажми, чтобы сменить тему PulseFX"),
+                    px + 12, py + 105, 0xFF8994A3);
+            return;
+        }
+
+        // ФУНКЦИИ Item ESP, Trails и Custom Crosshair: выбор режима.
+        if (f.name().equals("Item ESP") || f.name().equals("Trails")
+                || f.name().equals("Custom Crosshair")) {
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal("Тип: " + modeLabel(f) + "  [клик]"),
+                    px + 12, py + 82, 0xFFE0E0E5);
+        }
+
+        String[] labels = settingLabels(f);
+        int[] offsets = settingOffsets(f);
+        int count = Math.min(labels.length, offsets.length);
+
+        for (int i = 0; i < count; i++) {
+            int labelY = py + offsets[i];
+            int barY = labelY + 20;
+            double value = sliderValue(f, i);
+            double[] range = sliderRange(f, i);
+            double progress = (value - range[0]) / (range[1] - range[0]);
+            progress = Math.max(0.0, Math.min(1.0, progress));
+
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal(labels[i]), px + 12, labelY, 0xFFE0E0E5);
+            ctx.drawTextWithShadow(textRenderer,
+                    Text.literal(formatSettingValue(f, i, value)),
+                    px + 168, labelY, 0xFF9DA8B7);
+
+            PulseDraw.rounded(ctx, px + 12, barY, 198, 7, 4, 0xFF303A47);
+            int fillWidth = (int) Math.round(198 * progress);
+            if (fillWidth > 0) {
+                PulseDraw.rounded(ctx, px + 12, barY,
+                        fillWidth, 7, 4, a);
+            }
+            PulseDraw.rounded(ctx,
+                    px + 7 + (int) Math.round(198 * progress),
+                    barY - 3, 10, 13, 5, 0xFFF2F4F7);
+        }
+    }
+
+    // НАСТРОЙКИ ФУНКЦИЙ: получение значения ползунка.
+    private double sliderValue(Feature f, int index) {
+        if (f.name().equals("View Model")) {
+            boolean left = index < 5;
+            return switch (index % 5) {
+                case 0 -> f.viewModelScale(left);
+                case 1 -> f.viewModelX(left);
+                case 2 -> f.viewModelY(left);
+                case 3 -> f.viewModelZ(left);
+                default -> f.viewModelRotation(left);
+            };
+        }
+        if (f.name().equals("Auto Clicker")) return f.intervalTicks();
+        if (f.name().equals("Item ESP")) {
+            return index == 0 ? f.size() : f.thickness();
+        }
+        if (f.name().equals("Trails")) {
+            return switch (index) {
+                case 0 -> f.amount();
+                case 1 -> f.speed();
+                default -> f.thickness();
+            };
+        }
+        if (f.name().equals("Custom Crosshair")) {
+            return switch (index) {
+                case 0 -> f.size();
+                case 1 -> f.thickness();
+                default -> f.amount();
+            };
+        }
+        return switch (index) {
+            case 0 -> f.size();
+            case 1 -> f.speed();
+            default -> f.amount();
+        };
+    }
+
+    // НАСТРОЙКИ ФУНКЦИЙ: минимальные и максимальные значения.
+    private double[] sliderRange(Feature f, int index) {
+        if (f.name().equals("View Model")) {
+            return switch (index % 5) {
+                case 0 -> new double[]{0.5, 2.0};
+                case 1, 2, 3 -> new double[]{-1.0, 1.0};
+                default -> new double[]{-180.0, 180.0};
+            };
+        }
+        if (f.name().equals("Auto Clicker")) return new double[]{1, 100};
+        if (f.name().equals("Item ESP")) {
+            return index == 0 ? new double[]{0.1, 10.0}
+                    : new double[]{0.5, 5.0};
+        }
+        if (f.name().equals("Trails")) {
+            return switch (index) {
+                case 0 -> new double[]{1, 250};
+                case 1 -> new double[]{0.1, 10};
+                default -> new double[]{0.5, 5};
+            };
+        }
+        if (f.name().equals("Custom Crosshair")) {
+            return switch (index) {
+                case 0 -> new double[]{0.1, 10};
+                case 1 -> new double[]{0.5, 5};
+                default -> new double[]{1, 250};
+            };
+        }
+        if (f.name().equals("Target ESP")) {
+            return index == 0 ? new double[]{1, 100}
+                    : new double[]{1, 100};
+        }
+        return switch (index) {
+            case 0 -> new double[]{0.1, 10};
+            case 1 -> new double[]{0.1, 10};
+            default -> new double[]{1, 250};
+        };
+    }
+
+    // НАСТРОЙКИ ФУНКЦИЙ: форматирование значений.
+    private String formatSettingValue(Feature f, int index, double value) {
+        if (f.name().equals("Auto Clicker")) {
+            return Integer.toString((int) Math.round(value));
+        }
+        if (f.name().equals("View Model") && index % 5 == 4) {
+            return Integer.toString((int) Math.round(value)) + "°";
+        }
+        return String.format(Locale.ROOT, "%.1f", value);
+    }
+
+    // НАСТРОЙКИ ФУНКЦИЙ: изменение значения при перетаскивании ползунка.
+    private void updateSlider(double mouseX, double mouseY) {
+        if (selected == null || !hasSettingsPanel(selected)) return;
+
+        int px = left() + 545;
+        int py = top() + 76;
+        int[] offsets = settingOffsets(selected);
+
+        for (int i = 0; i < offsets.length; i++) {
+            int barY = py + offsets[i] + 20;
+            if (mouseY < barY - 8 || mouseY > barY + 15
+                    || mouseX < px + 8 || mouseX > px + 210) {
+                continue;
+            }
+
+            double[] range = sliderRange(selected, i);
+            double progress = (mouseX - (px + 12)) / 198.0;
+            progress = Math.max(0.0, Math.min(1.0, progress));
+            double value = range[0] + progress * (range[1] - range[0]);
+
+            if (selected.name().equals("View Model")) {
+                boolean leftHand = i < 5;
+                switch (i % 5) {
+                    case 0 -> selected.setViewModelScale(leftHand, value);
+                    case 1 -> selected.setViewModelX(leftHand, value);
+                    case 2 -> selected.setViewModelY(leftHand, value);
+                    case 3 -> selected.setViewModelZ(leftHand, value);
+                    default -> selected.setViewModelRotation(leftHand, value);
+                }
+            } else if (selected.name().equals("Auto Clicker")) {
+                selected.setIntervalTicks((int) Math.round(value));
+            } else if (selected.name().equals("Item ESP")) {
+                if (i == 0) selected.setSize(value);
+                else selected.setThickness(value);
+            } else if (selected.name().equals("Trails")) {
+                if (i == 0) selected.setAmount(value);
+                else if (i == 1) selected.setSpeed(value);
+                else selected.setThickness(value);
+            } else if (selected.name().equals("Custom Crosshair")) {
+                if (i == 0) selected.setSize(value);
+                else if (i == 1) selected.setThickness(value);
+                else selected.setAmount(value);
+            } else {
+                if (i == 0) selected.setSize(value);
+                else if (i == 1) selected.setSpeed(value);
+                else selected.setAmount(value);
+            }
+
+            ConfigManager.save();
+            return;
+        }
+    }
+
+    // ФУНКЦИЯ МЕНЮ: проверка, находится ли курсор внутри панели настроек.
     private boolean inSettings(int mx, int my) {
         int px = left() + 545;
         int py = top() + 76;
         int height = selected != null
-                && selected.name().equals("View Model") ? 400 : 300;
+                && selected.name().equals("View Model") ? 400 : 340;
 
         return selected != null && hasSettingsPanel(selected)
                 && mx >= px && mx <= px + 222
@@ -737,4 +924,4 @@ public final class PulseScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-}
+                       }
