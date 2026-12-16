@@ -17,14 +17,14 @@ public final class FeatureManager {
         add("World Particle", "Включает снег в мире.", "VISUALS");
         add("China Hat", "Нимб над игроком и друзьями.", "VISUALS");
         add("Item Physics", "Физика выброшенных предметов.", "VISUALS");
-        add("Item ESP", "Подсветка выброшенных предметов.", "VISUALS");
-        add("Trails", "След из частиц за игроком.", "VISUALS");
+        add("Item ESP", "Подсвечивает выброшенные предметы.", "VISUALS");
+        add("Trails", "Оставляет визуальный след за игроком.", "VISUALS");
         add("Client Color", "Цветовая тема PulseFX.", "VISUALS");
 
         add("HUD", "Отображение ника, пинга, FPS, MSK, XYZ.", "HUD");
 
         add("No Fire", "Убирает огонь с экрана.", "RENDER");
-        add("Custom Crosshair", "Настраиваемый прицел.", "RENDER");
+        add("Custom Crosshair", "Настраиваемый прицел в центре экрана.", "RENDER");
 
         add("Jump Circle", "Круг при приземлении.", "VISUALS");
 
@@ -40,7 +40,7 @@ public final class FeatureManager {
         add("Zoom", "Приближение при удержании C.", "RENDER");
         add("Totem Tracker", "Уведомления о срабатывании тотема у игроков.", "RENDER");
         add("Kill Tracker", "Отслеживает убийства игроков.", "RENDER");
-        add("Auto Clicker", "Автоматическое нажатие ЛКМ.", "RENDER");
+        add("Auto Clicker", "Автоматическое надатие ЛКМ.", "RENDER");
 
         // OPTIMIZATION
 
