@@ -157,7 +157,8 @@ public final class PulseHud {
 
             mouseWasDown = down;
         });
-                    // ФУНКЦИЯ HUD И CUSTOM CROSSHAIR:
+
+        // ФУНКЦИЯ HUD И CUSTOM CROSSHAIR:
         // Регистрирует отрисовку элементов интерфейса.
         HudRenderCallback.EVENT.register((DrawContext ctx,
                 net.minecraft.client.render.RenderTickCounter tickCounter) -> {
@@ -341,10 +342,8 @@ public final class PulseHud {
             // Завершение преобразований матрицы.
             matrices.popMatrix();
         });
-    }
-
-    // ФУНКЦИЯ CUSTOM CROSSHAIR:
-    // Отрисовывает четыре линии прицела в центре экрана.
+                // ФУНКЦИЯ CUSTOM CROSSHAIR:
+    // Отрисовывает выбранный режим прицела в центре экрана.
     private static void drawCustomCrosshair(
             DrawContext ctx,
             MinecraftClient mc,
@@ -353,60 +352,139 @@ public final class PulseHud {
         int centerX = mc.getWindow().getScaledWidth() / 2;
         int centerY = mc.getWindow().getScaledHeight() / 2;
 
-        // ФУНКЦИЯ CUSTOM CROSSHAIR:
-        // Размер и толщина берутся из настроек функции.
+        // Размер прицела.
         int length = Math.max(2,
                 Math.min(20, (int) Math.round(crosshair.size() * 4.0)));
 
+        // Толщина линий.
         int thickness = Math.max(1,
                 Math.min(5, (int) Math.round(crosshair.thickness())));
 
-        // ФУНКЦИЯ CUSTOM CROSSHAIR:
-        // Расстояние между центром и линиями прицела.
-        int gap = Math.max(2, length / 3);
+        // Промежуток между центром и элементами прицела.
+        int gap = Math.max(1,
+                Math.min(12, 1 + (int) Math.round(crosshair.amount() / 25.0)));
 
-        // ФУНКЦИЯ CLIENT COLOR:
-        // Использует цвет выбранной темы PulseFX.
+        // Цвет прицела берётся из Client Color.
         int color = PulseColors.accent();
 
-        // ФУНКЦИЯ CUSTOM CROSSHAIR:
-        // Левая линия.
-        ctx.fill(
-                centerX - gap - length,
-                centerY - thickness / 2,
-                centerX - gap,
-                centerY - thickness / 2 + thickness,
-                color
-        );
+        String mode = crosshair.mode() == null
+                ? "plus"
+                : crosshair.mode().toLowerCase(java.util.Locale.ROOT);
 
-        // ФУНКЦИЯ CUSTOM CROSSHAIR:
-        // Правая линия.
-        ctx.fill(
-                centerX + gap,
-                centerY - thickness / 2,
-                centerX + gap + length,
-                centerY - thickness / 2 + thickness,
-                color
-        );
+        switch (mode) {
+            case "dot" -> drawCrosshairDot(
+                    ctx, centerX, centerY, thickness, color);
+            case "circle" -> drawCrosshairCircle(
+                    ctx, centerX, centerY, length, thickness, color);
+            case "cross" -> drawCrosshairDiagonal(
+                    ctx, centerX, centerY, gap, length, thickness, color);
+            default -> drawCrosshairPlus(
+                    ctx, centerX, centerY, gap, length, thickness, color);
+        }
+    }
 
-        // ФУНКЦИЯ CUSTOM CROSSHAIR:
-        // Верхняя линия.
-        ctx.fill(
-                centerX - thickness / 2,
-                centerY - gap - length,
-                centerX - thickness / 2 + thickness,
-                centerY - gap,
-                color
-        );
+    // CUSTOM CROSSHAIR — PLUS: четыре прямые линии.
+    private static void drawCrosshairPlus(
+            DrawContext ctx, int cx, int cy,
+            int gap, int length, int thickness, int color
+    ) {
+        int half = thickness / 2;
 
-        // ФУНКЦИЯ CUSTOM CROSSHAIR:
-        // Нижняя линия.
-        ctx.fill(
-                centerX - thickness / 2,
-                centerY + gap,
-                centerX - thickness / 2 + thickness,
-                centerY + gap + length,
-                color
-        );
+        ctx.fill(cx - gap - length, cy - half,
+                cx - gap, cy - half + thickness, color);
+        ctx.fill(cx + gap, cy - half,
+                cx + gap + length, cy - half + thickness, color);
+        ctx.fill(cx - half, cy - gap - length,
+                cx - half + thickness, cy - gap, color);
+        ctx.fill(cx - half, cy + gap,
+                cx - half + thickness, cy + gap + length, color);
+    }
+
+    // CUSTOM CROSSHAIR — DOT: точка в центре экрана.
+    private static void drawCrosshairDot(
+            DrawContext ctx, int cx, int cy, int thickness, int color
+    ) {
+        int size = Math.max(1, thickness);
+        int half = size / 2;
+
+        ctx.fill(cx - half, cy - half,
+                cx - half + size, cy - half + size, color);
+    }
+
+    // CUSTOM CROSSHAIR — CIRCLE: окружность из коротких отрезков.
+    private static void drawCrosshairCircle(
+            DrawContext ctx, int cx, int cy,
+            int radius, int thickness, int color
+    ) {
+        int points = 48;
+        double previousX = cx + radius;
+        double previousY = cy;
+
+        for (int i = 1; i <= points; i++) {
+            double angle = Math.PI * 2.0 * i / points;
+            double x = cx + Math.cos(angle) * radius;
+            double y = cy + Math.sin(angle) * radius;
+
+            drawCrosshairLine(
+                    ctx,
+                    (int) Math.round(previousX),
+                    (int) Math.round(previousY),
+                    (int) Math.round(x),
+                    (int) Math.round(y),
+                    thickness,
+                    color
+            );
+
+            previousX = x;
+            previousY = y;
+        }
+    }
+
+    // CUSTOM CROSSHAIR — CROSS: четыре диагональные линии.
+    private static void drawCrosshairDiagonal(
+            DrawContext ctx, int cx, int cy,
+            int gap, int length, int thickness, int color
+    ) {
+        int start = gap;
+        int end = gap + length;
+
+        drawCrosshairLine(ctx, cx - end, cy - end,
+                cx - start, cy - start, thickness, color);
+        drawCrosshairLine(ctx, cx + start, cy + start,
+                cx + end, cy + end, thickness, color);
+        drawCrosshairLine(ctx, cx - end, cy + end,
+                cx - start, cy + start, thickness, color);
+        drawCrosshairLine(ctx, cx + start, cy - start,
+                cx + end, cy - end, thickness, color);
+    }
+
+    // CUSTOM CROSSHAIR: универсальная отрисовка толстого отрезка.
+    private static void drawCrosshairLine(
+            DrawContext ctx,
+            int x1, int y1,
+            int x2, int y2,
+            int thickness,
+            int color
+    ) {
+        int dx = x2 - x1;
+        int dy = y2 - y1;
+        int steps = Math.max(Math.abs(dx), Math.abs(dy));
+        int half = thickness / 2;
+
+        if (steps == 0) {
+            ctx.fill(x1 - half, y1 - half,
+                    x1 - half + thickness, y1 - half + thickness, color);
+            return;
+        }
+
+        for (int i = 0; i <= steps; i++) {
+            double progress = (double) i / steps;
+            int x = (int) Math.round(x1 + dx * progress);
+            int y = (int) Math.round(y1 + dy * progress);
+
+            ctx.fill(x - half, y - half,
+                    x - half + thickness, y - half + thickness, color);
+        }
     }
 }
+    
