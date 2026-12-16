@@ -1,4 +1,3 @@
-
 package dev.pulsefx.render;
 
 import dev.pulsefx.feature.Feature;
@@ -10,6 +9,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -40,6 +40,12 @@ public final class VisualEffects {
     private static int tick;
     private static int lastWorldParticleTick;
     private static int lastTargetTick;
+    private static int lastItemEspTick;
+    private static int lastTrailTick;
+    private static double lastPlayerX;
+    private static double lastPlayerY;
+    private static double lastPlayerZ;
+    private static boolean hasLastPlayerPosition;
 
     // Запрещает создание экземпляров класса.
     private VisualEffects() {}
@@ -74,6 +80,7 @@ public final class VisualEffects {
         if (mc.world == null || mc.player == null) {
             wasOnGround = true;
             JUMP_RINGS.clear();
+            hasLastPlayerPosition = false;
             return;
         }
 
@@ -132,6 +139,8 @@ public final class VisualEffects {
         // Обновляют визуальные эффекты вокруг цели и игроков.
         updateTargetEsp(mc);
         updateChinaHat(mc);
+        updateItemEsp(mc);
+        updateTrails(mc);
     }
 
     // ФУНКЦИЯ JUMP CIRCLE:
@@ -272,6 +281,111 @@ public final class VisualEffects {
             }
         }
     }
+                // ФУНКЦИЯ ITEM ESP:
+    // Показывает положение выброшенных предметов частицами.
+    private static void updateItemEsp(MinecraftClient mc) {
+        Feature esp = get("Item ESP");
+
+        if (esp == null || !esp.enabled()) return;
+        if (tick - lastItemEspTick < 4) return;
+
+        lastItemEspTick = tick;
+
+        double range = 32.0;
+        double radius = Math.max(0.15, Math.min(1.0, esp.size() * 0.3));
+
+        // ФУНКЦИЯ ITEM ESP:
+        // Ищет выброшенные предметы рядом с игроком.
+        for (ItemEntity item : mc.world.getEntitiesByClass(
+                ItemEntity.class,
+                mc.player.getBoundingBox().expand(range),
+                entity -> entity.isAlive()
+        )) {
+            double x = item.getX();
+            double y = item.getY() + item.getHeight() + 0.12;
+            double z = item.getZ();
+
+            // ФУНКЦИЯ ITEM ESP:
+            // Создаёт частицы вокруг предмета.
+            int points = Math.max(4,
+                    Math.min(12, (int) Math.round(esp.amount() / 4.0)));
+
+            for (int i = 0; i < points; i++) {
+                double angle = tick * 0.08
+                        + i * Math.PI * 2.0 / points;
+
+                mc.world.addParticleClient(
+                        ParticleTypes.HAPPY_VILLAGER,
+                        x + Math.cos(angle) * radius,
+                        y + Math.sin(angle) * 0.12,
+                        z + Math.sin(angle) * radius,
+                        0.0, 0.015, 0.0
+                );
+            }
+        }
+    }
+
+    // ФУНКЦИЯ TRAILS:
+    // Оставляет частицы позади локального игрока во время движения.
+    private static void updateTrails(MinecraftClient mc) {
+        Feature trails = get("Trails");
+
+        if (trails == null || !trails.enabled()) {
+            hasLastPlayerPosition = false;
+            return;
+        }
+
+        if (tick - lastTrailTick < 2) return;
+
+        lastTrailTick = tick;
+
+        double x = mc.player.getX();
+        double y = mc.player.getY() + 0.15;
+        double z = mc.player.getZ();
+
+        if (!hasLastPlayerPosition) {
+            lastPlayerX = x;
+            lastPlayerY = y;
+            lastPlayerZ = z;
+            hasLastPlayerPosition = true;
+            return;
+        }
+
+        double dx = x - lastPlayerX;
+        double dy = y - lastPlayerY;
+        double dz = z - lastPlayerZ;
+
+        double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+        // ФУНКЦИЯ TRAILS:
+        // Не создаёт частицы, если игрок практически не перемещался.
+        if (distance > 0.025 && distance < 3.0) {
+            int count = Math.max(1,
+                    Math.min(12, (int) Math.round(trails.amount() / 4.0)));
+
+            for (int i = 0; i < count; i++) {
+                double progress = (double) i / count;
+
+                double particleX = lastPlayerX + dx * progress;
+                double particleY = lastPlayerY + dy * progress;
+                double particleZ = lastPlayerZ + dz * progress;
+
+                double spread = trails.size() * 0.12;
+
+                mc.world.addParticleClient(
+                        ParticleTypes.END_ROD,
+                        particleX + (RANDOM.nextDouble() - 0.5) * spread,
+                        particleY + RANDOM.nextDouble() * spread,
+                        particleZ + (RANDOM.nextDouble() - 0.5) * spread,
+                        0.0, 0.015 * trails.speed(), 0.0
+                );
+            }
+        }
+
+        lastPlayerX = x;
+        lastPlayerY = y;
+        lastPlayerZ = z;
+    }
 
     // ФУНКЦИЯ ATTACK PARTICLE:
     // Создаёт всплеск частиц вокруг атакованной сущности.
@@ -280,7 +394,6 @@ public final class VisualEffects {
 
         if (mc.world == null) return;
 
-        // Количество частиц ограничено диапазоном от 1 до 100.
         int count = Math.max(1,
                 Math.min(100, (int) feature.amount()));
 
