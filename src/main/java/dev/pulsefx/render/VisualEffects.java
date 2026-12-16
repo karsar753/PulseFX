@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
+import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -186,12 +187,16 @@ public final class VisualEffects {
 
         double radius = Math.max(0.25, esp.size() * 0.72);
 
+        ParticleEffect targetParticle =
+                "souls".equalsIgnoreCase(esp.mode())
+                        ? ParticleTypes.SOUL : ParticleTypes.END_ROD;
+
         for (int i = 0; i < points; i++) {
             double a = phase + i * Math.PI * 2.0 / points;
             double yOffset = 0.42 + Math.sin(phase + i * 0.24) * 0.12;
 
             mc.world.addParticleClient(
-                    ParticleTypes.END_ROD,
+                    targetParticle,
                     target.getX() + Math.cos(a) * radius,
                     target.getY() + target.getHeight() * yOffset,
                     target.getZ() + Math.sin(a) * radius,
@@ -200,7 +205,7 @@ public final class VisualEffects {
 
             if (i % 3 == 0) {
                 mc.world.addParticleClient(
-                        ParticleTypes.END_ROD,
+                        targetParticle,
                         target.getX() + Math.cos(a) * radius * 0.72,
                         target.getY() + target.getHeight() * 0.88,
                         target.getZ() + Math.sin(a) * radius * 0.72,
@@ -230,14 +235,26 @@ public final class VisualEffects {
             for (int i = 0; i < points; i++) {
                 double a = i * Math.PI * 2.0 / points + tick * 0.025;
 
-                mc.world.addParticleClient(
-                        hat.mode() != null && hat.mode().equalsIgnoreCase("flame")
-                                ? ParticleTypes.FLAME : ParticleTypes.SNOWFLAKE,
-                        player.getX() + Math.cos(a) * radius,
-                        y,
-                        player.getZ() + Math.sin(a) * radius,
-                        0, 0.002, 0
-                );
+                double px = player.getX() + Math.cos(a) * radius;
+                double pz = player.getZ() + Math.sin(a) * radius;
+                String mode = hat.mode() == null ? "snow"
+                        : hat.mode().toLowerCase(java.util.Locale.ROOT);
+
+                if ("green_snow".equals(mode)) {
+                    mc.world.addParticleClient(
+                            ParticleTypes.HAPPY_VILLAGER,
+                            px, y, pz, 0, 0.002, 0
+                    );
+                    mc.world.addParticleClient(
+                            ParticleTypes.SNOWFLAKE,
+                            px, y + 0.015, pz, 0, 0.004, 0
+                    );
+                } else {
+                    mc.world.addParticleClient(
+                            "flame".equals(mode) ? ParticleTypes.FLAME : ParticleTypes.SNOWFLAKE,
+                            px, y, pz, 0, 0.002, 0
+                    );
+                }
             }
         }
     }
@@ -392,21 +409,24 @@ public final class VisualEffects {
     }
 
     // ФУНКЦИЯ VISUAL EFFECTS:
-    // Создаёт снежинку с заданной скоростью движения.
+    // Создаёт частицу с заданной скоростью движения.
     private static void spawnStyle(
             MinecraftClient mc,
             Feature feature,
             double x, double y, double z,
             double vx, double vy, double vz
     ) {
-        net.minecraft.particle.ParticleEffect particle = switch (
+        ParticleEffect particle = switch (
                 feature.mode() == null ? "" : feature.mode().toLowerCase(java.util.Locale.ROOT)) {
             case "stars", "scanner" -> ParticleTypes.END_ROD;
+            case "souls" -> ParticleTypes.SOUL;
             case "cosmic" -> RANDOM.nextBoolean() ? ParticleTypes.END_ROD : ParticleTypes.FALLING_WATER;
+            case "fire", "flame" -> ParticleTypes.FLAME;
             case "poison" -> ParticleTypes.HAPPY_VILLAGER;
-            case "flame" -> ParticleTypes.FLAME;
+            case "snow" -> ParticleTypes.SNOWFLAKE;
             default -> ParticleTypes.SNOWFLAKE;
         };
+
         mc.world.addParticleClient(particle, x, y, z,
                 vx * .35, Math.abs(vy) * .25, vz * .35);
     }
@@ -444,4 +464,4 @@ public final class VisualEffects {
             this.points = points;
         }
     }
-                    }
+}
