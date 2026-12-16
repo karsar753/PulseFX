@@ -20,7 +20,6 @@ public final class PulseScreen extends Screen {
     private static final int WW = 780, WH = 420;
     private static final float UI_SCALE = 0.72f;
 
-    // ФУНКЦИЯ МЕНЮ: преобразование координат мыши с учётом масштаба интерфейса.
     private double logicalX(double value) {
         return width / 2.0 + (value - width / 2.0) / UI_SCALE;
     }
@@ -29,7 +28,6 @@ public final class PulseScreen extends Screen {
         return height / 2.0 + (value - height / 2.0) / UI_SCALE;
     }
 
-    // ФУНКЦИЯ МЕНЮ: состояние выбранной категории и выбранной функции.
     private String activeCategory = "VISUALS";
     private Feature selected;
     private boolean waitingForBind;
@@ -39,7 +37,6 @@ public final class PulseScreen extends Screen {
         super(Text.literal("PulseFX"));
     }
 
-    // ФУНКЦИЯ МЕНЮ: вычисление левого верхнего угла окна.
     private int left() {
         return width / 2 - WW / 2;
     }
@@ -48,12 +45,10 @@ public final class PulseScreen extends Screen {
         return height / 2 - WH / 2;
     }
 
-    // ФУНКЦИЯ Client Color: получение текущего акцентного цвета.
     private int accent() {
         return PulseColors.accent();
     }
 
-    // ФУНКЦИЯ МЕНЮ: формирование списка функций выбранной категории.
     private List<Feature> visible() {
         List<Feature> list = new ArrayList<>();
 
@@ -74,7 +69,6 @@ public final class PulseScreen extends Screen {
         return list;
     }
 
-    // ФУНКЦИЯ МЕНЮ: отрисовка окна PulseFX, категорий и списка функций.
     @Override
     public void render(DrawContext ctx, int mx, int my, float delta) {
         var matrices = ctx.getMatrices();
@@ -88,7 +82,6 @@ public final class PulseScreen extends Screen {
         int mouseX = (int) logicalX(mx);
         int mouseY = (int) logicalY(my);
 
-        // Современная тёмная оболочка меню с отдельной боковой панелью.
         ctx.fill(0, 0, width, height, 0xB9000000);
         PulseDraw.rounded(ctx, x, y, WW, WH, 20, 0xF010141C);
         PulseDraw.rounded(ctx, x + 1, y + 1, WW - 2, WH - 2, 19, 0xF010141C);
@@ -102,7 +95,6 @@ public final class PulseScreen extends Screen {
                 x + 18, y + 37, 0xFF7F8998);
         PulseDraw.rounded(ctx, x + 16, y + 54, 94, 2, 1, a);
 
-        // Категории оформлены как компактная навигация.
         for (int i = 0; i < CATEGORIES.length; i++) {
             int by = y + 82 + i * 48;
             boolean active = activeCategory.equals(CATEGORIES[i]);
@@ -140,7 +132,6 @@ public final class PulseScreen extends Screen {
                 x + WW - 101, y + 23, 0xFFB8C1CD);
         ctx.fill(x + 143, y + 62, x + WW - 16, y + 63, 0xFF252C37);
 
-        // ФУНКЦИЯ МЕНЮ: отрисовка карточек зарегистрированных функций.
         List<Feature> features = visible();
 
         int listX = x + 143;
@@ -192,7 +183,6 @@ public final class PulseScreen extends Screen {
                     Text.literal(desc),
                     rx + 10, ry + 25, 0xFF8994A3);
 
-            // ФУНКЦИЯ МЕНЮ: переключатель включения/выключения функции.
             int sx = rx + colW - 42;
             int sy = ry + 12;
 
@@ -208,7 +198,6 @@ public final class PulseScreen extends Screen {
                     listX + 10, listY + 12, 0xFFAAAAAA);
         }
 
-        // ФУНКЦИЯ МЕНЮ: открытие панели настроек выбранной функции.
         if (selected != null
                 && selected.category().equalsIgnoreCase(activeCategory)) {
 
@@ -221,7 +210,6 @@ public final class PulseScreen extends Screen {
             }
         }
 
-        // ФУНКЦИЯ БИНДОВ: подсказка при назначении клавиши.
         if (waitingForBind) {
             ctx.fill(x + 140, y + WH - 38,
                     x + WW - 12, y + WH - 12, 0xFF202936);
@@ -234,7 +222,6 @@ public final class PulseScreen extends Screen {
         super.render(ctx, mx, my, delta);
     }
 
-    // ФУНКЦИЯ HUD: отрисовка переключателей отображаемых строк.
     private void drawHudSettings(DrawContext ctx, int px, int py,
                                  int a, Feature f) {
         PulseDraw.rounded(ctx, px, py, 222, 300, 18, 0xFF131922);
@@ -258,7 +245,6 @@ public final class PulseScreen extends Screen {
                 f.showXyz()
         };
 
-        // ФУНКЦИЯ HUD: отображение переключателей отдельных строк.
         for (int i = 0; i < labels.length; i++) {
             int yy = py + 58 + i * 35;
 
@@ -277,7 +263,6 @@ public final class PulseScreen extends Screen {
         }
     }
 
-    // ФУНКЦИЯ FRIENDS: отрисовка панели друзей.
     private void drawFriends(DrawContext ctx, int px, int py, int a) {
         PulseDraw.rounded(ctx, px, py, 222, 300, 18, 0xFF131922);
         ctx.fill(px, py, px + 222, py + 2, a);
@@ -296,7 +281,6 @@ public final class PulseScreen extends Screen {
                 Text.literal("/pulsefx friend list"), px + 12, py + 135, 0xFFB8C1CD);
     }
 
-    // ФУНКЦИЯ МЕНЮ: проверка, нужна ли функции отдельная панель настроек.
     private boolean hasSettingsPanel(Feature f) {
         return !java.util.Set.of(
                 "No Fire", "Target Info", "Item Cooldown", "Potions List",
@@ -308,14 +292,14 @@ public final class PulseScreen extends Screen {
         ).contains(f.name());
     }
 
-    // ФУНКЦИЯ Client Color: проверка наличия выбора цветовой темы.
     private boolean hasModeSelector(Feature f) {
         return f.name().equals("Client Color") || f.name().equals("Item Glow")
                 || f.name().equals("Item ESP") || f.name().equals("Trails")
-                || f.name().equals("Custom Crosshair");
+                || f.name().equals("Custom Crosshair")
+                || java.util.Set.of("Target ESP", "World Particle", "Attack Particle",
+                        "Jump Circle", "China Hat").contains(f.name());
     }
 
-    // ФУНКЦИЯ Client Color: перевод названия цветовой темы на русский.
     private String modeLabel(Feature f) {
         if (f.name().equals("Item Glow")) {
             return switch (f.mode().toLowerCase(Locale.ROOT)) {
@@ -372,10 +356,20 @@ public final class PulseScreen extends Screen {
                 default -> "Красный";
             };
         }
+        if (java.util.Set.of("Target ESP", "World Particle", "Attack Particle",
+                "Jump Circle", "China Hat").contains(f.name())) {
+            return switch (f.mode() == null ? "" : f.mode().toLowerCase(Locale.ROOT)) {
+                case "scanner" -> "Scanner";
+                case "stars" -> "Stars";
+                case "cosmic" -> "Cosmic";
+                case "poison" -> "Poison";
+                case "flame" -> "Flame";
+                default -> "Default";
+            };
+        }
         return f.mode();
     }
 
-    // ФУНКЦИЯ Client Color: переход к следующему цвету темы.
     private String nextClientColor(String current) {
         return switch (current.toLowerCase(Locale.ROOT)) {
             case "red" -> "blue";
@@ -399,9 +393,8 @@ public final class PulseScreen extends Screen {
         };
     }
 
-    // ФУНКЦИИ Item ESP, Trails и Custom Crosshair: выбор следующего режима.
     private String nextVisualMode(Feature f) {
-        String current = f.mode().toLowerCase(Locale.ROOT);
+        String current = f.mode() == null ? "" : f.mode().toLowerCase(Locale.ROOT);
         return switch (f.name()) {
             case "Item ESP" -> switch (current) {
                 case "box" -> "glow";
@@ -419,11 +412,15 @@ public final class PulseScreen extends Screen {
                 case "circle" -> "cross";
                 default -> "plus";
             };
+            case "Target ESP" -> "scanner";
+            case "World Particle" -> "stars";
+            case "Attack Particle" -> "cosmic";
+            case "Jump Circle" -> "poison";
+            case "China Hat" -> "flame";
             default -> current;
         };
     }
 
-    // НАСТРОЙКИ ФУНКЦИЙ: вертикальные позиции ползунков в панели.
     private int[] settingOffsets(Feature f) {
         return switch (f.name()) {
             case "Target ESP" -> new int[]{78, 172};
@@ -445,7 +442,6 @@ public final class PulseScreen extends Screen {
         };
     }
 
-    // НАСТРОЙКИ ФУНКЦИЙ: подписи параметров каждой функции.
     private String[] settingLabels(Feature f) {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
@@ -455,7 +451,7 @@ public final class PulseScreen extends Screen {
             case "Auto Clicker" -> new String[]{"Интервал (тики)"};
             case "View Model" -> new String[]{
                     "Левая рука — масштаб",
-                    "Левая рука — X",
+                                        "Левая рука — X",
                     "Левая рука — Y",
                     "Левая рука — Z",
                     "Левая рука — поворот",
@@ -472,7 +468,7 @@ public final class PulseScreen extends Screen {
             default -> new String[]{"Размер", "Скорость", "Количество"};
         };
     }
-        // НАСТРОЙКИ ФУНКЦИЙ: отрисовка панели режимов и ползунков.
+
     private void drawSettings(DrawContext ctx, int px, int py,
                               Feature f, int a) {
         int panelHeight = f.name().equals("View Model") ? 400 : 340;
@@ -485,7 +481,6 @@ public final class PulseScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, Text.literal(f.name()),
                 px + 12, py + 30, 0xFFFFFFFF);
 
-        // ФУНКЦИЯ Item Glow: отображение выбора режима свечения.
         if (f.name().equals("Item Glow")) {
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal("Режим: " + modeLabel(f) + "  [клик]"),
@@ -496,7 +491,6 @@ public final class PulseScreen extends Screen {
             return;
         }
 
-        // ФУНКЦИЯ Client Color: отображение текущей цветовой темы.
         if (f.name().equals("Client Color")) {
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal("Цвет: " + modeLabel(f) + "  [клик]"),
@@ -507,9 +501,10 @@ public final class PulseScreen extends Screen {
             return;
         }
 
-        // ФУНКЦИИ Item ESP, Trails и Custom Crosshair: выбор режима.
         if (f.name().equals("Item ESP") || f.name().equals("Trails")
-                || f.name().equals("Custom Crosshair")) {
+                || f.name().equals("Custom Crosshair")
+                || java.util.Set.of("Target ESP", "World Particle", "Attack Particle",
+                        "Jump Circle", "China Hat").contains(f.name())) {
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal("Тип: " + modeLabel(f) + "  [клик]"),
                     px + 12, py + 82, 0xFFE0E0E5);
@@ -545,7 +540,6 @@ public final class PulseScreen extends Screen {
         }
     }
 
-    // НАСТРОЙКИ ФУНКЦИЙ: получение значения ползунка.
     private double sliderValue(Feature f, int index) {
         if (f.name().equals("View Model")) {
             boolean left = index < 5;
@@ -582,7 +576,6 @@ public final class PulseScreen extends Screen {
         };
     }
 
-    // НАСТРОЙКИ ФУНКЦИЙ: минимальные и максимальные значения.
     private double[] sliderRange(Feature f, int index) {
         if (f.name().equals("View Model")) {
             return switch (index % 5) {
@@ -621,7 +614,6 @@ public final class PulseScreen extends Screen {
         };
     }
 
-    // НАСТРОЙКИ ФУНКЦИЙ: форматирование значений.
     private String formatSettingValue(Feature f, int index, double value) {
         if (f.name().equals("Auto Clicker")) {
             return Integer.toString((int) Math.round(value));
@@ -632,7 +624,6 @@ public final class PulseScreen extends Screen {
         return String.format(Locale.ROOT, "%.1f", value);
     }
 
-    // НАСТРОЙКИ ФУНКЦИЙ: изменение значения при перетаскивании ползунка.
     private void updateSlider(double mouseX, double mouseY) {
         if (selected == null || !hasSettingsPanel(selected)) return;
 
@@ -685,7 +676,6 @@ public final class PulseScreen extends Screen {
         }
     }
 
-    // ФУНКЦИЯ МЕНЮ: проверка, находится ли курсор внутри панели настроек.
     private boolean inSettings(int mx, int my) {
         int px = left() + 545;
         int py = top() + 76;
@@ -697,7 +687,6 @@ public final class PulseScreen extends Screen {
                 && my >= py && my <= py + height;
     }
 
-    // УПРАВЛЕНИЕ МЕНЮ: обработка кликов, переключателей и выбора функций.
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         int mx = (int) logicalX(click.x());
@@ -709,7 +698,6 @@ public final class PulseScreen extends Screen {
 
         if (waitingForBind) return true;
 
-        // ФУНКЦИЯ МЕНЮ: переключение категорий.
         if (button == 0 && mx >= x + 10 && mx <= x + 116) {
             for (int i = 0; i < CATEGORIES.length; i++) {
                 int by = y + 82 + i * 48;
@@ -731,7 +719,6 @@ public final class PulseScreen extends Screen {
         int rh = 51;
         int rows = 6;
 
-        // ФУНКЦИЯ МЕНЮ: выбор функции или включение её переключателя.
         if (button == 0 && mx >= lx && mx <= lx + cw * 2 + 8) {
             int col = (mx - lx) / (cw + 8);
             int row = (my - ly) / rh;
@@ -759,7 +746,6 @@ public final class PulseScreen extends Screen {
             }
         }
 
-        // ФУНКЦИЯ FRIENDS: переключение онлайн-списка.
         if (button == 0 && selected != null
                 && selected.name().equals("Friends")
                 && inSettings(mx, my)) {
@@ -773,7 +759,6 @@ public final class PulseScreen extends Screen {
             return true;
         }
 
-        // ФУНКЦИЯ HUD: переключение отображаемых строк.
         if (button == 0 && selected != null
                 && selected.name().equals("HUD")
                 && inSettings(mx, my)) {
@@ -800,7 +785,6 @@ public final class PulseScreen extends Screen {
             return true;
         }
 
-        // НАСТРОЙКИ ФУНКЦИЙ: обработка кликов по ползункам и выбору цвета.
         if (button == 0 && selected != null && inSettings(mx, my)) {
             int px = x + 545;
             int py = y + 76;
@@ -817,7 +801,6 @@ public final class PulseScreen extends Screen {
                 }
             }
 
-            // ФУНКЦИЯ Item Glow: переключение режима свечения.
             if (selected.name().equals("Item Glow")
                     && my >= py + 65 && my <= py + 145) {
                 selected.setMode(selected.mode().equalsIgnoreCase("glint")
@@ -826,7 +809,6 @@ public final class PulseScreen extends Screen {
                 return true;
             }
 
-            // ФУНКЦИЯ Client Color: переключение цветовой темы.
             if (selected.name().equals("Client Color")
                     && my >= py + 65 && my <= py + 145) {
                 selected.setMode(nextClientColor(selected.mode()));
@@ -834,10 +816,11 @@ public final class PulseScreen extends Screen {
                 return true;
             }
 
-            // ФУНКЦИИ Item ESP, Trails и Custom Crosshair: смена типа.
             if ((selected.name().equals("Item ESP")
                     || selected.name().equals("Trails")
-                    || selected.name().equals("Custom Crosshair"))
+                    || selected.name().equals("Custom Crosshair")
+                    || java.util.Set.of("Target ESP", "World Particle", "Attack Particle",
+                            "Jump Circle", "China Hat").contains(selected.name()))
                     && my >= py + 65 && my <= py + 125) {
                 selected.setMode(nextVisualMode(selected));
                 ConfigManager.save();
@@ -847,7 +830,6 @@ public final class PulseScreen extends Screen {
             return true;
         }
 
-        // ФУНКЦИЯ БИНДОВ: открытие назначения клавиши средней кнопкой мыши.
         if (button == 2) {
             int row = (my - (y + 76)) / 51;
             int col = (mx - (x + 143)) / 198;
@@ -869,7 +851,6 @@ public final class PulseScreen extends Screen {
         return super.mouseClicked(click, doubled);
     }
 
-    // ФУНКЦИЯ МЕНЮ: изменение ползунка при перетаскивании мышью.
     @Override
     public boolean mouseDragged(Click click,
                                 double deltaX, double deltaY) {
@@ -884,7 +865,6 @@ public final class PulseScreen extends Screen {
         return super.mouseDragged(click, deltaX, deltaY);
     }
 
-    // ФУНКЦИЯ МЕНЮ: прокрутка списка функций.
     @Override
     public boolean mouseScrolled(double mx, double my,
                                  double horizontal, double vertical) {
@@ -893,7 +873,6 @@ public final class PulseScreen extends Screen {
         return true;
     }
 
-    // БИНДЫ: назначение клавиш функциям и сохранение настроек.
     @Override
     public boolean keyPressed(KeyInput input) {
         int key = input.key();
@@ -910,7 +889,6 @@ public final class PulseScreen extends Screen {
             return true;
         }
 
-        // ФУНКЦИЯ CONFIG: ручное сохранение клавишей S.
         if (key == GLFW.GLFW_KEY_S) {
             ConfigManager.save();
             return true;
@@ -919,9 +897,8 @@ public final class PulseScreen extends Screen {
         return super.keyPressed(input);
     }
 
-    // ФУНКЦИЯ МЕНЮ: игра не ставится на паузу при открытии PulseFX.
     @Override
     public boolean shouldPause() {
         return false;
     }
-                       }
+                }
