@@ -17,7 +17,7 @@ public final class FeatureManager {
         add("World Particle", "Включает снег в мире.", "VISUALS");
         add("China Hat", "Нимб над игроком и друзьями.", "VISUALS");
         add("Item Physics", "Физика выброшенных предметов.", "VISUALS");
-        add("Item ESP", "Подсвечивает выброшенные предметы.", "VISUALS");
+        add("Item ESP", "3D-обводка выброшенных предметов.", "VISUALS");
         add("Trails", "Оставляет визуальный след за игроком.", "VISUALS");
         add("Client Color", "Цветовая тема PulseFX.", "VISUALS");
 
@@ -101,8 +101,6 @@ public final class FeatureManager {
             f.setSpeed(1.0);
             f.setSize(3.0);
         });
-
-        find("Item ESP").ifPresent(f -> f.setMode("box"));
 
         find("Trails").ifPresent(f -> f.setMode("particles"));
     }
