@@ -225,7 +225,6 @@ public final class PulseScreen extends Screen {
         if (waitingForBind) {
             ctx.fill(x + 140, y + WH - 38,
                     x + WW - 12, y + WH - 12, 0xFF202936);
-
             ctx.drawTextWithShadow(textRenderer,
                     Text.literal("НАЖМИ КЛАВИШУ ДЛЯ БИНДА — ESC ОТМЕНА"),
                     x + 151, y + WH - 29, 0xFFFFFF55);
@@ -311,7 +310,9 @@ public final class PulseScreen extends Screen {
 
     // ФУНКЦИЯ Client Color: проверка наличия выбора цветовой темы.
     private boolean hasModeSelector(Feature f) {
-        return f.name().equals("Client Color") || f.name().equals("Item Glow");
+        return f.name().equals("Client Color") || f.name().equals("Item Glow")
+                || f.name().equals("Item ESP") || f.name().equals("Trails")
+                || f.name().equals("Custom Crosshair");
     }
 
     // ФУНКЦИЯ Client Color: перевод названия цветовой темы на русский.
@@ -321,6 +322,31 @@ public final class PulseScreen extends Screen {
                 case "glint" -> "Glow Glint";
                 case "neon" -> "Neon Outline";
                 default -> "Neon Outline";
+            };
+        }
+        if (f.name().equals("Item ESP")) {
+            return switch (f.mode().toLowerCase(Locale.ROOT)) {
+                case "box" -> "Рамка";
+                case "glow" -> "Свечение";
+                case "outline" -> "Контур";
+                default -> "Рамка";
+            };
+        }
+        if (f.name().equals("Trails")) {
+            return switch (f.mode().toLowerCase(Locale.ROOT)) {
+                case "line" -> "Линия";
+                case "ribbon" -> "Лента";
+                case "particles" -> "Частицы";
+                default -> "Частицы";
+            };
+        }
+        if (f.name().equals("Custom Crosshair")) {
+            return switch (f.mode().toLowerCase(Locale.ROOT)) {
+                case "dot" -> "Точка";
+                case "circle" -> "Круг";
+                case "cross" -> "Крест";
+                case "plus" -> "Плюс";
+                default -> "Плюс";
             };
         }
         if (f.name().equals("Client Color")) {
@@ -373,10 +399,36 @@ public final class PulseScreen extends Screen {
         };
     }
 
+    // ФУНКЦИИ Item ESP, Trails и Custom Crosshair: выбор следующего режима.
+    private String nextVisualMode(Feature f) {
+        String current = f.mode().toLowerCase(Locale.ROOT);
+        return switch (f.name()) {
+            case "Item ESP" -> switch (current) {
+                case "box" -> "glow";
+                case "glow" -> "outline";
+                default -> "box";
+            };
+            case "Trails" -> switch (current) {
+                case "particles" -> "line";
+                case "line" -> "ribbon";
+                default -> "particles";
+            };
+            case "Custom Crosshair" -> switch (current) {
+                case "plus" -> "dot";
+                case "dot" -> "circle";
+                case "circle" -> "cross";
+                default -> "plus";
+            };
+            default -> current;
+        };
+    }
+
     // НАСТРОЙКИ ФУНКЦИЙ: вертикальные позиции ползунков в панели.
     private int[] settingOffsets(Feature f) {
         return switch (f.name()) {
             case "Target ESP" -> new int[]{78, 172};
+            case "Item ESP" -> new int[]{132, 190};
+            case "Trails", "Custom Crosshair" -> new int[]{132, 190, 248};
             case "Auto Clicker" -> new int[]{125};
             case "View Model" -> new int[]{
                     54, 84, 114, 144, 174,
@@ -396,6 +448,9 @@ public final class PulseScreen extends Screen {
     private String[] settingLabels(Feature f) {
         return switch (f.name()) {
             case "Target ESP" -> new String[]{"Расстояние", "Призраки"};
+            case "Item ESP" -> new String[]{"Размер рамки", "Толщина"};
+            case "Trails" -> new String[]{"Длина следа", "Скорость", "Толщина"};
+            case "Custom Crosshair" -> new String[]{"Размер", "Толщина", "Промежуток"};
             case "Auto Clicker" -> new String[]{"Интервал (тики)"};
             case "View Model" -> new String[]{
                     "Левая рука — масштаб",
@@ -442,154 +497,8 @@ public final class PulseScreen extends Screen {
         }
 
         // ФУНКЦИЯ Client Color: отображение текущей цветовой темы.
-        if (f.name().equals("Client Color")) {
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal("Цвет клиента: " + modeLabel(f) + "  [клик]"),
-                    px + 12, py + 82, 0xFFE0E0E5);
-            ctx.drawTextWithShadow(textRenderer,
-                    Text.literal("Выбери цвет оформления PulseFX"),
-                    px + 12, py + 105, 0xFF8994A3);
-            return;
-        }
-
-        int[] offsets = settingOffsets(f);
-        String[] labels = settingLabels(f);
-
-        // НАСТРОЙКИ ФУНКЦИЙ: получение текущих значений параметров.
-        for (int i = 0; i < offsets.length; i++) {
-            double value = switch (f.name()) {
-                case "Target ESP" -> i == 0 ? f.size() : f.amount();
-                case "Auto Clicker" -> f.intervalTicks();
-                case "View Model" -> {
-                    boolean left = i < 5;
-                    yield switch (i % 5) {
-                        case 0 -> f.viewModelScale(left);
-                        case 1 -> f.viewModelX(left);
-                        case 2 -> f.viewModelY(left);
-                        case 3 -> f.viewModelZ(left);
-                        default -> f.viewModelRotation(left);
-                    };
-                }
-                default -> i == 0 ? f.size() : i == 1 ? f.speed() : f.amount();
-            };
-
-            double min = f.name().equals("View Model")
-                    ? (i % 5 == 0 ? 0.5 : i % 5 == 4 ? -180.0 : -1.0)
-                    : f.name().equals("Auto Clicker") ? 1
-                    : i == 0 ? ((f.name().equals("Jump Circle")
-                    || f.name().equals("China Hat")) ? 1 : 0.1)
-                    : f.name().equals("World Particle") && i == 2 ? 25
-                    : f.name().equals("Jump Circle") && i == 2 ? 2
-                    : f.name().equals("China Hat") && i == 2 ? 10 : 1;
-
-            double max = f.name().equals("View Model")
-                    ? (i % 5 == 0 ? 2.0 : i % 5 == 4 ? 180.0 : 1.0)
-                    : f.name().equals("Auto Clicker") ? 100
-                    : i == 0 ? ((f.name().equals("Jump Circle")
-                    || f.name().equals("China Hat")) ? 3 : 10)
-                    : f.name().equals("Attack Particle") && i == 2 ? 100
-                    : f.name().equals("World Particle") && i == 2 ? 250
-                    : f.name().equals("Jump Circle") && i == 2 ? 5
-                    : f.name().equals("China Hat") && i == 2 ? 40
-                    : f.name().equals("Target ESP") && i == 1 ? 5 : 10;
-
-            slider(ctx, px, py + offsets[i], labels[i], value, min, max, a);
-        }
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("СКМ по функции: бинд"),
-                px + 12, py + (f.name().equals("View Model") ? 376 : 326),
-                0xFF8994A3);
-    }
-
-    // ФУНКЦИЯ МЕНЮ: отрисовка одного ползунка настройки.
-    private void slider(DrawContext ctx, int px, int py,
-                        String label, double value,
-                        double min, double max, int a) {
-        int bx = px + 12;
-        int by = py + 24;
-        int bw = 196;
-
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal(label + ": "
-                        + String.format(Locale.ROOT, "%.1f", value)),
-                px + 12, py + 5, 0xFFE0E0E5);
-
-        PulseDraw.rounded(ctx, bx, by, bw, 5, 3, 0xFF394553);
-
-        int fw = (int) (bw * Math.max(0,
-                Math.min(1, (value - min) / (max - min))));
-
-        PulseDraw.rounded(ctx, bx, by, Math.max(1, fw), 5, 3, a);
-        ctx.fill(bx + fw - 4, by - 3,
-                bx + fw + 4, by + 8, 0xFFFFFFFF);
-    }
-
-    // НАСТРОЙКИ ФУНКЦИЙ: обработка перетаскивания ползунков.
-    private void updateSlider(double mx, double my) {
-        if (selected == null) return;
-
-        int px = left() + 545;
-        int py = top() + 76;
-        int[] offsets = settingOffsets(selected);
-
-        for (int i = 0; i < offsets.length; i++) {
-            int by = py + offsets[i] + 24;
-            if (my < by - 7 || my > by + 10) continue;
-
-            double r = Math.max(0,
-                    Math.min(1, (mx - (px + 12)) / 196.0));
-
-            double min = selected.name().equals("View Model")
-                    ? (i % 5 == 0 ? 0.5 : i % 5 == 4 ? -180.0 : -1.0)
-                    : selected.name().equals("Auto Clicker") ? 1
-                    : i == 0 ? ((selected.name().equals("Jump Circle")
-                    || selected.name().equals("China Hat")) ? 1 : 0.1)
-                    : selected.name().equals("World Particle") && i == 2 ? 25
-                    : selected.name().equals("Jump Circle") && i == 2 ? 2
-                    : selected.name().equals("China Hat") && i == 2 ? 10 : 1;
-
-            double max = selected.name().equals("View Model")
-                    ? (i % 5 == 0 ? 2.0 : i % 5 == 4 ? 180.0 : 1.0)
-                    : selected.name().equals("Auto Clicker") ? 100
-                    : i == 0 ? ((selected.name().equals("Jump Circle")
-                    || selected.name().equals("China Hat")) ? 3 : 10)
-                    : selected.name().equals("Attack Particle") && i == 2 ? 100
-                    : selected.name().equals("World Particle") && i == 2 ? 250
-                    : selected.name().equals("Jump Circle") && i == 2 ? 5
-                    : selected.name().equals("China Hat") && i == 2 ? 40
-                    : selected.name().equals("Target ESP") && i == 1 ? 5 : 10;
-
-            double value = min + r * (max - min);
-
-            // ФУНКЦИЯ VIEW MODEL: изменение параметров левой или правой руки.
-            if (selected.name().equals("View Model")) {
-                boolean left = i < 5;
-
-                switch (i % 5) {
-                    case 0 -> selected.setViewModelScale(left, value);
-                    case 1 -> selected.setViewModelX(left, value);
-                    case 2 -> selected.setViewModelY(left, value);
-                    case 3 -> selected.setViewModelZ(left, value);
-                    case 4 -> selected.setViewModelRotation(left, value);
-                }
-            } else if (selected.name().equals("Auto Clicker")) {
-                selected.setIntervalTicks((int) Math.round(value));
-            } else if (selected.name().equals("Target ESP")) {
-                if (i == 0) selected.setSize(value);
-                else selected.setAmount(value);
-            } else {
-                if (i == 0) selected.setSize(value);
-                else if (i == 1) selected.setSpeed(value);
-                else selected.setAmount(value);
-            }
-
-            ConfigManager.save();
-            return;
-        }
-    }
-
-    // ФУНКЦИЯ МЕНЮ: проверка, находится ли курсор внутри панели настроек.
+        if (f.name().equals("Client Color"
+            // ФУНКЦИЯ МЕНЮ: проверка, находится ли курсор внутри панели настроек.
     private boolean inSettings(int mx, int my) {
         int px = left() + 545;
         int py = top() + 76;
@@ -738,6 +647,16 @@ public final class PulseScreen extends Screen {
                 return true;
             }
 
+            // ФУНКЦИИ Item ESP, Trails и Custom Crosshair: смена типа.
+            if ((selected.name().equals("Item ESP")
+                    || selected.name().equals("Trails")
+                    || selected.name().equals("Custom Crosshair"))
+                    && my >= py + 65 && my <= py + 125) {
+                selected.setMode(nextVisualMode(selected));
+                ConfigManager.save();
+                return true;
+            }
+
             return true;
         }
 
@@ -818,4 +737,4 @@ public final class PulseScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-                }
+}
