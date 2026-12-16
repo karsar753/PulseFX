@@ -115,12 +115,10 @@ public final class PulseScreen extends Screen {
                     active ? 0xFFFFFFFF : 0xFF9AA4B2);
         }
 
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal("RIGHT SHIFT  •  CLOSE"),
+        ctx.drawTextWithShadow(textRenderer, Text.literal("RIGHT SHIFT  •  CLOSE"),
                 x + 13, y + WH - 27, 0xFF687383);
 
-        ctx.drawTextWithShadow(textRenderer,
-                Text.literal(activeCategory),
+        ctx.drawTextWithShadow(textRenderer, Text.literal(activeCategory),
                 x + 146, y + 20, 0xFFF3F5F8);
         ctx.drawTextWithShadow(textRenderer,
                 Text.literal("Управление визуальными функциями"),
@@ -358,12 +356,35 @@ public final class PulseScreen extends Screen {
         }
         if (java.util.Set.of("Target ESP", "World Particle", "Attack Particle",
                 "Jump Circle", "China Hat").contains(f.name())) {
-            return switch (f.mode() == null ? "" : f.mode().toLowerCase(Locale.ROOT)) {
-                case "scanner" -> "Scanner";
-                case "stars" -> "Stars";
-                case "cosmic" -> "Cosmic";
-                case "poison" -> "Poison";
-                case "flame" -> "Flame";
+            String mode = f.mode() == null ? "" : f.mode().toLowerCase(Locale.ROOT);
+            return switch (f.name()) {
+                case "Target ESP" -> switch (mode) {
+                    case "souls" -> "Souls";
+                    case "scanner" -> "Scanner";
+                    default -> "Souls";
+                };
+                case "World Particle" -> switch (mode) {
+                    case "stars" -> "Stars";
+                    case "snow" -> "Snow";
+                    default -> "Snow";
+                };
+                case "Attack Particle" -> switch (mode) {
+                    case "cosmic" -> "Cosmic";
+                    case "fire" -> "Fire";
+                    case "snow" -> "Snow";
+                    default -> "Snow";
+                };
+                case "Jump Circle" -> switch (mode) {
+                    case "poison" -> "Poison";
+                    case "snow" -> "Snow";
+                    default -> "Snow";
+                };
+                case "China Hat" -> switch (mode) {
+                    case "flame" -> "Flame";
+                    case "green_snow" -> "Green snow";
+                    case "snow" -> "Snow";
+                    default -> "Snow";
+                };
                 default -> "Default";
             };
         }
@@ -412,18 +433,28 @@ public final class PulseScreen extends Screen {
                 case "circle" -> "cross";
                 default -> "plus";
             };
-            case "Target ESP" -> "scanner";
-            case "World Particle" -> "stars";
-            case "Attack Particle" -> "cosmic";
-            case "Jump Circle" -> "poison";
-            case "China Hat" -> "flame";
+            case "Target ESP" -> current.equals("souls") ? "scanner" : "souls";
+            case "World Particle" -> current.equals("snow") ? "stars" : "snow";
+            case "Attack Particle" -> switch (current) {
+                case "snow" -> "cosmic";
+                case "cosmic" -> "fire";
+                default -> "snow";
+            };
+            case "Jump Circle" -> current.equals("snow") ? "poison" : "snow";
+            case "China Hat" -> switch (current) {
+                case "snow" -> "flame";
+                case "flame" -> "green_snow";
+                default -> "snow";
+            };
             default -> current;
         };
     }
 
     private int[] settingOffsets(Feature f) {
         return switch (f.name()) {
-            case "Target ESP" -> new int[]{78, 172};
+            case "Target ESP" -> new int[]{112, 190};
+            case "World Particle", "Attack Particle", "Jump Circle", "China Hat"
+                    -> new int[]{112, 170, 228};
             case "Item ESP" -> new int[]{132, 190};
             case "Trails", "Custom Crosshair" -> new int[]{132, 190, 248};
             case "Auto Clicker" -> new int[]{125};
@@ -433,7 +464,7 @@ public final class PulseScreen extends Screen {
                     204, 234, 264, 294, 324
             };
             case "No Fire", "Target Info", "Item Cooldown", "Potions List",
-                    "Armor Display", "Hit Color", "Totem Tracker", "Kill Tracker", "Fast EXP", "Zoom",
+                                     "Armor Display", "Hit Color", "Totem Tracker", "Kill Tracker", "Fast EXP", "Zoom",
                     "Particle Optimizer", "Entity Optimizer", "Weather Optimizer",
                     "Animation Optimizer", "Smart Optimizer", "Chunk Optimizer",
                     "FPS Optimizer", "Extreme FPS"
@@ -901,4 +932,4 @@ public final class PulseScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-                }
+            }
