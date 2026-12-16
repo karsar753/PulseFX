@@ -24,7 +24,6 @@ public final class FeatureManager {
         add("HUD", "Отображение ника, пинга, FPS, MSK, XYZ.", "HUD");
 
         add("No Fire", "Убирает огонь с экрана.", "RENDER");
-        add("Custom Crosshair", "Настраиваемый прицел в центре экрана.", "RENDER");
 
         add("Jump Circle", "Круг при приземлении.", "VISUALS");
 
