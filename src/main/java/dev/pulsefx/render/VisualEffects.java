@@ -402,7 +402,7 @@ public final class VisualEffects {
         net.minecraft.particle.ParticleEffect particle = switch (
                 feature.mode() == null ? "" : feature.mode().toLowerCase(java.util.Locale.ROOT)) {
             case "stars", "scanner" -> ParticleTypes.END_ROD;
-            case "cosmic" -> RANDOM.nextBoolean() ? ParticleTypes.END_ROD : ParticleTypes.WATER;
+            case "cosmic" -> RANDOM.nextBoolean() ? ParticleTypes.END_ROD : ParticleTypes.FALLING_WATER;
             case "poison" -> ParticleTypes.HAPPY_VILLAGER;
             case "flame" -> ParticleTypes.FLAME;
             default -> ParticleTypes.SNOWFLAKE;
