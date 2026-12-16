@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -31,7 +30,6 @@ public final class VisualEffects {
     private static int tick;
     private static int lastWorldParticleTick;
     private static int lastTargetTick;
-    private static int lastItemEspTick;
     private static int lastTrailTick;
 
     private static double lastPlayerX;
@@ -118,7 +116,6 @@ public final class VisualEffects {
 
         updateTargetEsp(mc);
         updateChinaHat(mc);
-        updateItemEsp(mc);
         updateTrails(mc);
     }
 
@@ -243,117 +240,7 @@ public final class VisualEffects {
         }
     }
 
-    // ITEM ESP: отображение выброшенных предметов выбранным режимом.
-    private static void updateItemEsp(MinecraftClient mc) {
-        Feature esp = get("Item ESP");
-
-        if (esp == null || !esp.enabled()) return;
-        if (tick - lastItemEspTick < 4) return;
-
-        lastItemEspTick = tick;
-
-        double range = 32.0;
-        double scale = Math.max(0.35, Math.min(2.5, esp.size() * 0.45));
-        double thickness = Math.max(0.5, Math.min(5.0, esp.thickness()));
-        String mode = esp.mode() == null ? "box"
-                : esp.mode().toLowerCase(java.util.Locale.ROOT);
-
-        for (ItemEntity item : mc.world.getEntitiesByClass(
-                ItemEntity.class,
-                mc.player.getBoundingBox().expand(range),
-                Entity::isAlive
-        )) {
-            double halfWidth = Math.max(0.16, item.getWidth() * 0.75) * scale;
-            double minX = item.getX() - halfWidth;
-            double maxX = item.getX() + halfWidth;
-            double minY = item.getY();
-            double maxY = item.getY() + item.getHeight() + 0.18 * scale;
-            double minZ = item.getZ() - halfWidth;
-            double maxZ = item.getZ() + halfWidth;
-
-            switch (mode) {
-                case "glow" -> spawnItemGlow(mc, item, halfWidth, maxY, thickness);
-                case "outline" -> spawnItemOutline(mc, minX, maxX, maxY,
-                        minZ, maxZ, thickness);
-                default -> spawnItemBox(mc, minX, maxX, minY, maxY,
-                        minZ, maxZ, thickness);
-            }
-        }
-    }
-
-    // ITEM ESP — BOX: частицы по всем рёбрам объёмной рамки.
-    private static void spawnItemBox(
-            MinecraftClient mc,
-            double minX, double maxX, double minY, double maxY,
-            double minZ, double maxZ,
-            double thickness
-    ) {
-        int steps = Math.max(3, Math.min(10, (int) Math.ceil(3 + thickness * 1.4)));
-        for (int i = 0; i <= steps; i++) {
-            double t = (double) i / steps;
-            double x = minX + (maxX - minX) * t;
-            double z = minZ + (maxZ - minZ) * t;
-
-            addEspParticle(mc, x, minY, minZ);
-            addEspParticle(mc, x, minY, maxZ);
-            addEspParticle(mc, x, maxY, minZ);
-            addEspParticle(mc, x, maxY, maxZ);
-            addEspParticle(mc, minX, minY + (maxY - minY) * t, minZ);
-            addEspParticle(mc, minX, minY + (maxY - minY) * t, maxZ);
-            addEspParticle(mc, maxX, minY + (maxY - minY) * t, minZ);
-            addEspParticle(mc, maxX, minY + (maxY - minY) * t, maxZ);
-            addEspParticle(mc, minX, minY, z);
-            addEspParticle(mc, maxX, minY, z);
-            addEspParticle(mc, minX, maxY, z);
-            addEspParticle(mc, maxX, maxY, z);
-        }
-    }
-
-    // ITEM ESP — OUTLINE: верхний контур и вертикальные углы.
-    private static void spawnItemOutline(
-            MinecraftClient mc,
-            double minX, double maxX, double y,
-            double minZ, double maxZ,
-            double thickness
-    ) {
-        int steps = Math.max(4, Math.min(14, (int) Math.ceil(4 + thickness * 2)));
-        for (int i = 0; i <= steps; i++) {
-            double t = (double) i / steps;
-            double x = minX + (maxX - minX) * t;
-            double z = minZ + (maxZ - minZ) * t;
-            addEspParticle(mc, x, y, minZ);
-            addEspParticle(mc, x, y, maxZ);
-            addEspParticle(mc, minX, y, z);
-            addEspParticle(mc, maxX, y, z);
-        }
-        addEspParticle(mc, minX, y - 0.25, minZ);
-        addEspParticle(mc, minX, y - 0.25, maxZ);
-        addEspParticle(mc, maxX, y - 0.25, minZ);
-        addEspParticle(mc, maxX, y - 0.25, maxZ);
-    }
-
-    // ITEM ESP — GLOW: облако частиц вокруг предмета.
-    private static void spawnItemGlow(
-            MinecraftClient mc, ItemEntity item,
-            double radius, double topY, double thickness
-    ) {
-        int count = Math.max(8, Math.min(36, (int) Math.round(8 + thickness * 5)));
-        for (int i = 0; i < count; i++) {
-            double angle = RANDOM.nextDouble() * Math.PI * 2.0;
-            double distance = RANDOM.nextDouble() * radius * 1.8;
-            double x = item.getX() + Math.cos(angle) * distance;
-            double y = item.getY() + RANDOM.nextDouble() * Math.max(0.2, topY - item.getY());
-            double z = item.getZ() + Math.sin(angle) * distance;
-            mc.world.addParticleClient(ParticleTypes.HAPPY_VILLAGER,
-                    x, y, z, 0.0, 0.006, 0.0);
-        }
-    }
-
-    private static void addEspParticle(MinecraftClient mc, double x, double y, double z) {
-        mc.world.addParticleClient(ParticleTypes.END_ROD,
-                x, y, z, 0.0, 0.004, 0.0);
-    }
-        // ФУНКЦИЯ TRAILS:
+    // ФУНКЦИЯ TRAILS:
     // Создаёт частицы, линию или ленту между предыдущей и текущей позицией.
     private static void updateTrails(MinecraftClient mc) {
         Feature trails = get("Trails");
@@ -412,6 +299,7 @@ public final class VisualEffects {
         for (int i = 0; i < count; i++) {
             double t = (double) i / count;
             double spread = width * 2.2;
+
             mc.world.addParticleClient(ParticleTypes.END_ROD,
                     lastPlayerX + dx * t + (RANDOM.nextDouble() - 0.5) * spread,
                     lastPlayerY + dy * t + RANDOM.nextDouble() * spread,
@@ -427,8 +315,10 @@ public final class VisualEffects {
     ) {
         int points = Math.max(count, (int) Math.ceil(distance * 18));
         points = Math.min(36, points);
+
         for (int i = 0; i <= points; i++) {
             double t = (double) i / points;
+
             mc.world.addParticleClient(ParticleTypes.END_ROD,
                     lastPlayerX + dx * t,
                     lastPlayerY + dy * t,
@@ -445,6 +335,7 @@ public final class VisualEffects {
         double horizontal = Math.sqrt(dx * dx + dz * dz);
         double sideX = horizontal > 1.0E-5 ? -dz / horizontal : 1.0;
         double sideZ = horizontal > 1.0E-5 ? dx / horizontal : 0.0;
+
         int points = Math.max(count, (int) Math.ceil(distance * 12));
         points = Math.min(30, points);
 
