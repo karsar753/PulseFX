@@ -40,7 +40,7 @@ public final class FeatureManager {
         add("Zoom", "Приближение при удержании C.", "RENDER");
         add("Totem Tracker", "Уведомления о срабатывании тотема у игроков.", "RENDER");
         add("Kill Tracker", "Отслеживает убийства игроков.", "RENDER");
-        add("Auto Clicker", "Автоматическое надатие ЛКМ.", "RENDER");
+        add("Auto Clicker", "Автоматическое нажатие ЛКМ.", "RENDER");
 
         // OPTIMIZATION
 
@@ -98,10 +98,14 @@ public final class FeatureManager {
 
         find("China Hat").ifPresent(f -> {
             f.setMode("snow");
-            f.setAmount(50);
+            f.setAmount(30);
             f.setSpeed(1.0);
             f.setSize(3.0);
         });
+
+        find("Item ESP").ifPresent(f -> f.setMode("box"));
+
+        find("Trails").ifPresent(f -> f.setMode("particles"));
     }
 
     private static void add(String name, String description, String category) {
