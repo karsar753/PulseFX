@@ -1,4 +1,3 @@
-
 package dev.pulsefx.hud;
 
 import dev.pulsefx.feature.Feature;
@@ -158,21 +157,32 @@ public final class PulseHud {
 
             mouseWasDown = down;
         });
-
-        // ФУНКЦИЯ HUD: регистрация отрисовки информационной панели.
+                    // ФУНКЦИЯ HUD И CUSTOM CROSSHAIR:
+        // Регистрирует отрисовку элементов интерфейса.
         HudRenderCallback.EVENT.register((DrawContext ctx,
                 net.minecraft.client.render.RenderTickCounter tickCounter) -> {
 
-            // ФУНКЦИЯ HUD: получение настроек HUD из FeatureManager.
+            MinecraftClient mc = MinecraftClient.getInstance();
+
+            // ФУНКЦИЯ CUSTOM CROSSHAIR:
+            // Отрисовывает прицел независимо от состояния HUD.
+            Feature crosshair = FeatureManager.find("Custom Crosshair")
+                    .orElse(null);
+
+            if (crosshair != null && crosshair.enabled()
+                    && mc.player != null) {
+                drawCustomCrosshair(ctx, mc, crosshair);
+            }
+
+            // ФУНКЦИЯ HUD:
+            // Получение настроек HUD из FeatureManager.
             Feature hud = FeatureManager.find("HUD").orElse(null);
 
             if (hud == null || !hud.enabled()) return;
-
-            MinecraftClient mc = MinecraftClient.getInstance();
-
             if (mc.player == null) return;
 
-            // ФУНКЦИЯ HUD: получение пинга игрока.
+            // ФУНКЦИЯ HUD:
+            // Получение пинга игрока.
             int ping = -1;
 
             if (mc.getNetworkHandler() != null) {
@@ -184,25 +194,22 @@ public final class PulseHud {
                 }
             }
 
-            // ФУНКЦИЯ HUD: формирование списка строк для отображения.
+            // ФУНКЦИЯ HUD:
+            // Формирование списка строк для отображения.
             java.util.List<String> lines = new java.util.ArrayList<>();
 
-            // ФУНКЦИЯ HUD: отображение ника игрока.
             if (hud.showName()) {
                 lines.add("Ник: " + mc.player.getName().getString());
             }
 
-            // ФУНКЦИЯ HUD: отображение пинга.
             if (hud.showPing()) {
                 lines.add("Пинг: " + (ping < 0 ? "—" : ping + " ms"));
             }
 
-            // ФУНКЦИЯ HUD: отображение FPS.
             if (hud.showFps()) {
                 lines.add("FPS: " + mc.getCurrentFps());
             }
 
-            // ФУНКЦИЯ HUD: отображение московского времени.
             if (hud.showMsk()) {
                 String moscowTime = java.time.ZonedDateTime.now(
                         java.time.ZoneId.of("Europe/Moscow")
@@ -211,7 +218,6 @@ public final class PulseHud {
                 lines.add("MSK: " + moscowTime);
             }
 
-            // ФУНКЦИЯ HUD: отображение координат игрока.
             if (hud.showXyz()) {
                 var pos = mc.player.getBlockPos();
 
@@ -219,16 +225,19 @@ public final class PulseHud {
                         + pos.getY() + " " + pos.getZ());
             }
 
-            // ФУНКЦИЯ HUD: дополнительная пустая строка.
+            // ФУНКЦИЯ HUD:
+            // Дополнительная пустая строка.
             lines.add("");
 
-            // ФУНКЦИЯ HUD: вычисление координат и размеров панели.
+            // ФУНКЦИЯ HUD:
+            // Вычисление координат и размеров панели.
             int x = hudX;
             int y = hudY;
             int width = 190;
             int height = 18 + lines.size() * 12;
 
-            // ФУНКЦИЯ HUD: применение масштаба при отрисовке.
+            // ФУНКЦИЯ HUD:
+            // Применение масштаба при отрисовке.
             var matrices = ctx.getMatrices();
 
             matrices.pushMatrix();
@@ -236,7 +245,8 @@ public final class PulseHud {
             matrices.scale(hudScale, hudScale);
             matrices.translate(-x, -y);
 
-            // ФУНКЦИЯ HUD: отрисовка фоновой панели.
+            // ФУНКЦИЯ HUD:
+            // Отрисовка фоновой панели.
             PulseDraw.rounded(
                     ctx,
                     x,
@@ -247,7 +257,8 @@ public final class PulseHud {
                     0xD9101013
             );
 
-            // ФУНКЦИЯ HUD: рамка вокруг панели в режиме редактирования.
+            // ФУНКЦИЯ HUD:
+            // Рамка вокруг панели в режиме редактирования.
             if (mc.currentScreen instanceof ChatScreen) {
                 ctx.fill(
                         x - 2,
@@ -258,13 +269,16 @@ public final class PulseHud {
                 );
             }
 
-            // ФУНКЦИЯ Client Color: получение акцентного цвета интерфейса.
+            // ФУНКЦИЯ CLIENT COLOR:
+            // Получение акцентного цвета интерфейса.
             int accent = PulseColors.accent();
 
-            // ФУНКЦИЯ HUD: цветная верхняя полоса панели.
+            // ФУНКЦИЯ HUD:
+            // Цветная верхняя полоса панели.
             ctx.fill(x, y, x + width, y + 2, accent);
 
-            // ФУНКЦИЯ HUD: отображение логотипа PFX.
+            // ФУНКЦИЯ HUD:
+            // Отображение логотипа PFX.
             ctx.drawTextWithShadow(
                     mc.textRenderer,
                     Text.literal("PFX"),
@@ -273,7 +287,8 @@ public final class PulseHud {
                     accent
             );
 
-            // ФУНКЦИЯ HUD: разделитель логотипа и названия клиента.
+            // ФУНКЦИЯ HUD:
+            // Разделитель логотипа и названия клиента.
             ctx.drawTextWithShadow(
                     mc.textRenderer,
                     Text.literal("|"),
@@ -282,7 +297,8 @@ public final class PulseHud {
                     0xFFB7B7B7
             );
 
-            // ФУНКЦИЯ HUD: отображение названия PulseFX.
+            // ФУНКЦИЯ HUD:
+            // Отображение названия PulseFX.
             ctx.drawTextWithShadow(
                     mc.textRenderer,
                     Text.literal("PulseFX BETA"),
@@ -291,7 +307,8 @@ public final class PulseHud {
                     accent
             );
 
-            // ФУНКЦИЯ HUD: маркер изменения размера в режиме редактирования.
+            // ФУНКЦИЯ HUD:
+            // Маркер изменения размера в режиме редактирования.
             if (mc.currentScreen instanceof ChatScreen) {
                 ctx.fill(
                         x + width - 7,
@@ -302,7 +319,8 @@ public final class PulseHud {
                 );
             }
 
-            // ФУНКЦИЯ HUD: отрисовка информационных строк.
+            // ФУНКЦИЯ HUD:
+            // Отрисовка информационных строк.
             int textY = y + 23;
 
             for (String line : lines) {
@@ -319,8 +337,76 @@ public final class PulseHud {
                 textY += 12;
             }
 
-            // ФУНКЦИЯ HUD: завершение преобразований матрицы.
+            // ФУНКЦИЯ HUD:
+            // Завершение преобразований матрицы.
             matrices.popMatrix();
         });
+    }
+
+    // ФУНКЦИЯ CUSTOM CROSSHAIR:
+    // Отрисовывает четыре линии прицела в центре экрана.
+    private static void drawCustomCrosshair(
+            DrawContext ctx,
+            MinecraftClient mc,
+            Feature crosshair
+    ) {
+        int centerX = mc.getWindow().getScaledWidth() / 2;
+        int centerY = mc.getWindow().getScaledHeight() / 2;
+
+        // ФУНКЦИЯ CUSTOM CROSSHAIR:
+        // Размер и толщина берутся из настроек функции.
+        int length = Math.max(2,
+                Math.min(20, (int) Math.round(crosshair.size() * 4.0)));
+
+        int thickness = Math.max(1,
+                Math.min(5, (int) Math.round(crosshair.thickness())));
+
+        // ФУНКЦИЯ CUSTOM CROSSHAIR:
+        // Расстояние между центром и линиями прицела.
+        int gap = Math.max(2, length / 3);
+
+        // ФУНКЦИЯ CLIENT COLOR:
+        // Использует цвет выбранной темы PulseFX.
+        int color = PulseColors.accent();
+
+        // ФУНКЦИЯ CUSTOM CROSSHAIR:
+        // Левая линия.
+        ctx.fill(
+                centerX - gap - length,
+                centerY - thickness / 2,
+                centerX - gap,
+                centerY - thickness / 2 + thickness,
+                color
+        );
+
+        // ФУНКЦИЯ CUSTOM CROSSHAIR:
+        // Правая линия.
+        ctx.fill(
+                centerX + gap,
+                centerY - thickness / 2,
+                centerX + gap + length,
+                centerY - thickness / 2 + thickness,
+                color
+        );
+
+        // ФУНКЦИЯ CUSTOM CROSSHAIR:
+        // Верхняя линия.
+        ctx.fill(
+                centerX - thickness / 2,
+                centerY - gap - length,
+                centerX - thickness / 2 + thickness,
+                centerY - gap,
+                color
+        );
+
+        // ФУНКЦИЯ CUSTOM CROSSHAIR:
+        // Нижняя линия.
+        ctx.fill(
+                centerX - thickness / 2,
+                centerY + gap,
+                centerX - thickness / 2 + thickness,
+                centerY + gap + length,
+                color
+        );
     }
 }
